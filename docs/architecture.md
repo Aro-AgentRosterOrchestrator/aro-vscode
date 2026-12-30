@@ -36,6 +36,10 @@ flowchart LR
 | Models | Copilot | Perform model calls for an active session |
 | Tool execution | Copilot | Invoke and report tools within session controls |
 
+For the POC roster, `Implementer` is the sole primary, active, Copilot-backed
+member. `Reviewer` is an optional future member and is not selected, invoked,
+or approval-authoritative during this flow.
+
 ## Boundary rules
 
 - The GUI and audit never infer an approval merely from a successful route.
@@ -45,6 +49,15 @@ flowchart LR
 - Routing must remain inspectable without reading model-private state.
 - The adapter preserves correlation identifiers for request, approval,
   session, tool attempt, and audit entry.
+- The approved file proposal is immutable and binds the disposable workspace,
+  canonical relative path, before/after hashes and content, operation kind,
+  authorized approver, expiry, idempotency key, and single use.
+- The adapter invokes the approved operation only after the current file hash
+  equals the bound before-hash; the write is atomic and followed by
+  postcondition verification.
+- A completed idempotency key returns its result and cannot dispatch another
+  tool execution. An ambiguous attempt is reconciled by authoritative state
+  and target hash.
 - Persistence must survive extension reload sufficiently to reconstruct the
   displayed state and identify uncertain operations.
 
@@ -57,12 +70,22 @@ authority.
 
 ## Failure model
 
-Every action is classified as not started, started with known progress,
-terminal with a known result, or outcome unknown. Network loss or extension
-termination can separate a Copilot-observed event from an Aro-persisted event.
-The adapter therefore favors idempotency keys, correlation, and reconciliation
-where a validated SDK mechanism supports them. It never supplies a universal
-rollback promise.
+Every proposal is classified as proposed, awaiting approval, approved/rejected
+or expired, applying, applied, failed/stale, or outcome unknown. Network loss or
+extension termination can separate a Copilot-observed event from an
+Aro-persisted event. Reconciliation reads authoritative session/tool state
+where available and the target bytes. An after-hash means completed; a
+before-hash means no observed effect and may permit resumption of the same
+single-use operation only before expiry; any other hash is stale and is never
+overwritten.
+
+The concrete flow changes only `fixtures/copilot-marker.ts` in a fresh
+disposable workspace. Compensation is a separately approved inverse proposal
+that atomically restores the exact preimage only if the file still equals the
+forward postimage. It cannot overwrite later user changes. Checkpoints and Git
+are independent optional aids, not the correctness mechanism for apply,
+retry, or compensation. See the [POC plan](poc-plan.md) for exact content and
+state transitions.
 
 ## Security posture
 

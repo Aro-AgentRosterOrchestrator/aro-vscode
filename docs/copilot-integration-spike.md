@@ -63,18 +63,57 @@ remains docs-only until the phase gate is passed.
 
 ## Spike scenario
 
-Use the single planned MVP flow:
+Use exactly the flow specified in the [POC plan](poc-plan.md):
 
-1. Aro selects one roster member and records the routing reason.
-2. Aro presents a concrete, side-effecting action and waits for approval.
-3. A validated Copilot session executes that approved action.
-4. The spike captures structured lifecycle and tool events.
-5. The action is exercised across success, rejection, cancellation, timeout,
-   disconnect, process restart, and a tool-side failure.
-6. Evidence is reconciled against the Aro audit state.
+1. For every run, create a fresh disposable workspace containing an existing
+   `fixtures/copilot-marker.ts` with the plan's exact preimage hash.
+2. Route the request to the sole active roster member, `Implementer`. Do not
+   invoke the inactive optional `Reviewer`.
+3. Create an immutable proposal that contains the workspace identity, canonical
+   relative path, complete before/after content and hashes,
+   `replace-file-if-unchanged` operation kind, authorized local-user account
+   identifier, absolute ten-minute expiry, and single-use approval with one
+   idempotency key.
+4. Present that proposal and wait. Wrong approver, expiry, rejection, and
+   mutation must all prevent the side-effecting tool call.
+5. Start a real Copilot SDK session and execute the approved file tool. Check
+   the current hash equals the bound before-hash immediately before an atomic
+   write, then verify the bound after-hash.
+6. Capture structured lifecycle and tool events and reconcile them against the
+   Aro audit state.
+7. Exercise success, duplicate completion, rejection, wrong approver, expiry,
+   cancellation, timeout, disconnect, extension restart, process restart,
+   stale precondition, tool-side failure, and separately approved compensation.
+
+The expected side effect is exactly one file changing to the exact
+`pocMarker()` postimage in the plan; no other file may change.
 
 No test should substitute `vscode.lm`, Chat command markers, a mock claiming to
-be Copilot, or a local script with different failure semantics.
+be Copilot, or a local script with different failure semantics. Checkpoints
+and Git are optional observational recovery aids and do not replace the
+proposal contract.
+
+## Retry and compensation experiment
+
+After a normal completion, replay the same idempotency key and prove that no
+tool executes again. For ambiguous failures, first re-read authoritative
+session/tool state and the file:
+
+- after-hash is `applied` and must not replay;
+- before-hash may resume the same key while its approval remains valid;
+- an unrelated hash is stale, rejects, and is never overwritten; and
+- insufficient evidence remains `outcome unknown`.
+
+To exercise compensation, create a distinct inverse proposal with a new
+proposal ID and key. Its before side is the exact forward postimage and its
+after side is the exact forward preimage. Require the same separate approval
+and single-use rules. Run it once from the untouched postimage to prove exact
+preimage restoration. Run it again from a manually changed postimage and prove
+that stale detection preserves the subsequent change.
+
+The spike must capture the state transition for every attempt, including
+`proposed`, `awaiting approval`, `approved`, `applying`, `applied`,
+`outcome unknown`, `stale`, and `compensated` as applicable.
 
 ## Evidence
 
@@ -99,7 +138,14 @@ Adopt the SDK as the POC harness only when the evidence shows:
 
 - an authoritative session boundary;
 - a pre-execution approval point with exact scope;
+- enforcement of the exact immutable proposal, including canonical path,
+  complete content, both hashes, operation kind, approver, expiry, and single
+  use;
 - observable tool and terminal outcomes;
+- an idempotency key that prevents replay after completion;
+- atomic, hash-preconditioned apply and no write on stale input;
+- reconciliation of an ambiguous result without unsafe repetition;
+- a separately approved inverse that preserves subsequent user edits;
 - usable correlation and restart reconciliation;
 - a supported authentication path; and
 - honest representation of cancellation and uncertain outcomes.

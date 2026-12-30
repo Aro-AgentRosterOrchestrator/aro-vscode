@@ -25,10 +25,21 @@ approvals, user interface, and audit.
 The first vertical slice is:
 
 - one repository;
-- one configurable roster;
-- one real, end-to-end flow;
+- one configured roster with one active Copilot-backed **Implementer** (an
+  optional **Reviewer** is defined only for later phases and is inactive);
+- one real, end-to-end flow: a Copilot SDK session changes one existing
+  fixture file in a disposable workspace by adding the exact
+  `pocMarker()` function described in the [POC plan](docs/poc-plan.md);
 - visible routing, approval, execution, and recovery state; and
 - a durable audit record of the decisions made.
+
+The proposal and approval bind the disposable workspace, canonical relative
+path, complete before and after content and SHA-256 hashes, operation kind,
+authorized approver, expiry, and single-use permission. Execution uses an
+idempotency key, a matching-hash precondition, and an atomic write. Compensation
+is a separately approved inverse proposal; it restores the exact preimage only
+when the file still has the forward proposal's after-hash. This POC therefore
+does not promise generic rollback or overwrite subsequent user changes.
 
 The GUI is the daily interaction surface. A CLI may support development,
 diagnostics, and automation, but it is not the daily UI. The POC explicitly
