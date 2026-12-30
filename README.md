@@ -1,5 +1,11 @@
 # Aro for VS Code
 
+> **Archived POC design record — not an approved or current implementation plan.**
+> This detailed plan is preserved for a future spec-driven coding project and
+> remains useful as requirements and validation input. Implementation must
+> start from a separately approved spec and executable validation, not from
+> this archive.
+
 Aro is a proposed GUI-first VS Code extension for defining one agent roster,
 routing work, recording decisions, and presenting approval and recovery
 controls. This repository contains the documentation for a proof of concept
@@ -46,10 +52,12 @@ diagnostics, and automation, but it is not the daily UI. The POC explicitly
 does not use Copilot Chat command markers as an inter-agent bridge and does
 not use `vscode.lm` as the orchestration harness.
 
-## Status
+## Status and future use
 
-Planning and validation only. No compatibility commitment or production
-readiness is implied.
+This is a preserved POC planning archive, not authorization to implement.
+Before future use, convert the relevant material into an approved, testable
+spec and establish executable validation for each requirement. No compatibility
+commitment or production readiness is implied.
 
 ## Official references
 

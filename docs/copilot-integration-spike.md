@@ -1,4 +1,9 @@
-# Copilot SDK integration spike
+# Archived Copilot SDK integration spike
+
+> **Status: archived validation reference, not an approved or current
+> implementation plan.** Preserve these questions for a future spec-driven
+> project, but begin any spike only under a separately approved spec with
+> executable validation.
 
 ## Purpose
 

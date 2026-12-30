@@ -1,4 +1,8 @@
-# POC architecture
+# Archived POC architecture
+
+> **Status: archived design reference, not an approved or current implementation
+> plan.** Any future implementation must derive from a separately approved spec
+> and executable validation, while retaining only applicable requirements.
 
 ## Design principle
 

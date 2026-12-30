@@ -1,4 +1,9 @@
-# Aro VS Code POC plan
+# Archived Aro VS Code POC plan
+
+> **Status: archived reference, not an approved or current implementation
+> plan.** The complete design is preserved for a future spec-driven coding
+> project. Start implementation only from a separately approved spec with
+> executable validation; this document alone does not authorize any work.
 
 ## Goal
 
