@@ -1,16 +1,12 @@
 # Open questions
 
-1. Which output-specific criteria extend the five common rubric criteria?
+## P2 — After evidence
 
-   **Confirmed base:** objective completion, constraint compliance,
-   verifiability, completeness, and unresolved risk use the common 0–4 scale.
+1. Does the monitored human-fixture calibration mechanism improve quality
+   without adding unacceptable user interruption or latency?
 
-   **Suggestion:** Add output-specific criteria only when the base criteria
-   cannot express the requirement.
-
-2. How is judge calibration itself tested without a circular judge loop?
-
-   **Suggestion:** Maintain a human-reviewed fixture set with known expected
-   verdicts and compare every judge version against it through the regression
-   runner.
+   **Initial experiment:** Maintain a human-reviewed fixture set, compare
+   every judge version through regression, and treat production overrides as
+   explicit fixture candidates. Re-challenge the mechanism if monitoring
+   shows harm to normal flow.
 

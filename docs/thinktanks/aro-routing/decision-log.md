@@ -370,6 +370,25 @@ classification.
 host facts, automatic inference, and user policy into one undifferentiated
 claim.
 
+### Domain agents use role baselines, not broad tool loading
+
+Reader, Writer, Operator, and Publisher remain permission-role baselines.
+They do not imply that every compatible tool or MCP server is loaded.
+
+Copilot remains authoritative for runtime tool and MCP availability. Aro
+prepares a task-scoped eligible capability set and relies on the host to load
+only what the selected route requires. A newly discovered server does not
+automatically become eligible or active for any agent.
+
+Tool and MCP context cost is measured. Lazy preparation, capability narrowing,
+and bounded relevance limits are preferred over globally enabling all
+capabilities.
+
+Current documentation supports defining the tool restriction, MCP tool
+selection, skills, model, and agent selection when a custom-agent session is
+created. It does not prove that an already running session can be safely
+reconfigured or that narrower tools produce a specific token saving.
+
 ### The catalog overlays Copilot discovery
 
 **Decision:** Copilot remains authoritative for loaded runtime objects,
@@ -438,6 +457,25 @@ automatic trust.
 
 **Reason:** Routing must bind to the exact artifact that was reviewed, not only
 its display name or version label.
+
+### Skill identity is stable across sources
+
+A skill is identified by:
+
+```text
+sourceType
+sourceId
+skillName
+version
+sha256
+```
+
+Host-native IDs and source URIs remain provenance. A digest change creates a
+new identity version and invalidates previous approval.
+
+Only Aro-owned `aro-agents` and `aro-skills` extension or plugin origins are
+inherently trusted. User, Workspace, marketplace, and third-party artifacts
+remain untrusted or become trusted through explicit verification and policy.
 
 ### Digest changes revoke future use
 

@@ -1,5 +1,7 @@
 # Open questions
 
+## P1 — During implementation
+
 1. Which handoff scenarios form the initial regression corpus?
 
    **Suggestion:** Cover direct route, planner split, preflight replan,
@@ -18,19 +20,21 @@
    default, allow only fixture paths, and fail the run on any out-of-scope
    mutation.
 
-4. What cost budget applies to a manual benchmark run?
-
-   **Suggestion:** Require the user to choose a maximum run count and
-   estimated cost before execution; stop automatically at the lower of that
-   limit or a configured safety ceiling.
-
-5. Which Copilot extension-host APIs can be exercised by the runner?
+4. Which Copilot extension-host APIs can be exercised by the runner?
 
    **Suggestion:** Test only versioned supported APIs selected through an
    integration spike. Treat unavailable APIs as explicit blockers, not
    emulated mocks.
 
-6. How are flaky agent results represented statistically?
+## P2 — After evidence
+
+1. What cost budget applies to a manual benchmark run?
+
+   **Suggestion:** Require the user to choose a maximum run count and
+   estimated cost before execution; stop automatically at the lower of that
+   limit or a configured safety ceiling.
+
+2. How are flaky agent results represented statistically?
 
    **Suggestion:** Run repeatable scenarios multiple times and report pass
    rate, verdict variance, latency distribution, and cost distribution.

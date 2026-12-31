@@ -1,5 +1,7 @@
 # Open questions
 
+## P2 — After evidence
+
 1. How often may low-risk catchphrases repeat before becoming distracting?
 
    **Suggestion:** Use at most one phrase per major state transition and never

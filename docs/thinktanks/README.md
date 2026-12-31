@@ -6,6 +6,7 @@ must not be treated as implementation authorization.
 
 ## Active proposals
 
+- [Implementation-readiness triage](implementation-readiness.md)
 - [Aro routing and dispatch](aro-routing/README.md)
 - [Aro personality](aro-personality/README.md)
 - [Aro Evolution](aro-evolution/README.md)

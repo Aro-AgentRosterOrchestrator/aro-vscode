@@ -14,4 +14,5 @@ changes.
 - [Summary](summary.md)
 - [Decision log](decision-log.md)
 - [Open questions](open-questions.md)
+- [Copilot tool-scope evidence](copilot-tool-scope-evidence.md)
 
