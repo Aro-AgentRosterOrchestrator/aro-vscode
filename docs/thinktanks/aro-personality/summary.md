@@ -45,6 +45,40 @@ Produce a design document and implementation plan.
 Approve / Reject
 ```
 
+## Learned communication preferences
+
+Aro may remember repeated or strongly expressed communication preferences
+without interrupting the user for every adjustment.
+
+Example:
+
+> The user repeatedly asks for concise responses without headings.
+
+Aro records this as a tentative learned preference with source and confidence.
+It may apply it by default, but it remains visible and correctable in
+preferences.
+
+Corrections may define scope naturally:
+
+- “Only for this session.”
+- “Stop doing that from now on.”
+- “That was wrong.”
+- “Use this for this workspace.”
+- “Keep this permanently.”
+
+Preference states are:
+
+- **Session:** temporary and applied only now.
+- **Learned User:** tentative, persisted, and reversible.
+- **Explicit permanent:** user-confirmed durable behavior.
+- **Rejected:** do not infer or reapply this behavior.
+
+Silence does not confirm a learned preference. A later explicit correction
+changes its scope or deactivates it.
+
+Learned preferences may change communication only. They cannot expand tools,
+permissions, trust, approval, routing authority, or substantive behavior.
+
 ## Boundaries
 
 - Personality never replaces evidence.

@@ -9,6 +9,10 @@
 Compare routing and handoff behavior across code, definition, policy, and model
 changes.
 
+The user-supplied RSI transcript informed the requirement that learning claims
+face repeatable evaluations and reversible comparison. It is design input, not
+authoritative evidence.
+
 ## Documents
 
 - [Summary](summary.md)

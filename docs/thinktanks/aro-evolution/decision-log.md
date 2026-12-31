@@ -52,3 +52,23 @@ Repeated structured failures and judged evidence can create an Evolution
 proposal directly. Isolated natural-language feedback and ambiguous judge
 evidence require human confirmation before proposal.
 
+### Evolution proposals declare confidence
+
+Each proposal records evidence strength, evaluation coverage, expected impact,
+risk, reversibility, sample size, and independent signals.
+
+Frequent weak evidence may create an investigation, but not a definition
+change.
+
+### Learning has explicit authority classes
+
+Mission context, experience evidence, provenance metadata, policy proposals,
+and definition changes are distinct learning classes. Advancing to a higher
+class requires stronger evidence and its corresponding governance.
+
+### Evolution cannot self-certify
+
+The proposing agent cannot be the sole proposer, evaluator, and approver of
+its own change. Independent evaluation or human-confirmed ground truth is
+required before approval.
+

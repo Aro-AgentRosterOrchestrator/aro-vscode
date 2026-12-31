@@ -9,6 +9,9 @@
 Define read-only preflight and quality evaluation without granting judges
 execution authority.
 
+The user-supplied RSI transcript informed the use of independent evaluation as
+the ceiling for learning. It is design input, not authoritative evidence.
+
 ## Documents
 
 - [Summary](summary.md)

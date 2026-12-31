@@ -19,3 +19,9 @@
    profiles. Keep the underlying state, evidence, actions, and warning wording
    structurally identical.
 
+4. How many repeated observations are needed before a communication preference
+   becomes a tentative User preference?
+
+   **Suggestion:** Require two comparable explicit corrections or one strong
+   “always” statement, while retaining an explicit opt-out.
+

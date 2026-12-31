@@ -37,6 +37,53 @@ recommended improvement, source request, and correlation identity.
 Repeated gaps normally produce skill proposals. A new agent is proposed only
 when trust, permission, model, tool, or context boundaries genuinely differ.
 
+## Proposal confidence
+
+Every Evolution proposal includes:
+
+- evidence strength;
+- evaluation coverage;
+- expected impact;
+- risk;
+- reversibility;
+- sample size; and
+- independent verification signals.
+
+A frequent weak signal may recommend investigation, but it is not sufficient
+to justify changing a definition.
+
+## Learning classes
+
+Learned information has a limited authority level:
+
+- **Context learning:** clarified intent and decisions scoped to the mission.
+- **Experience evidence:** observations used only for future recommendations.
+- **Provenance learning:** catalog classification and compatibility updates.
+- **Policy learning:** proposed ranking, threshold, or approval-policy changes.
+- **Definition Evolution:** proposed changes to an agent or skill.
+
+Moving from a lower authority class to a higher class requires stronger
+evidence and the corresponding governance.
+
+## No self-certification
+
+The proposing agent cannot be the sole creator, evaluator, and approver of its
+own change. A separate evaluator, deterministic checks, or human-confirmed
+ground truth must support the proposal before approval.
+
+The governed loop is:
+
+```text
+Observation
+→ Evidence
+→ Proposal
+→ Independent evaluation
+→ Human approval
+→ Versioned change
+→ Regression
+→ Continue, compensate, or reject
+```
+
 After approval, the user may choose manual or automatic application for
 eligible exact change classes. Automatic application still binds one approved
 versioned operation and digest; it does not grant blanket approval for future

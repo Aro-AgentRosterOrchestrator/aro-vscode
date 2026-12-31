@@ -28,7 +28,7 @@ These are tuning, host-evolution, or validation questions:
 
 - Skills-over-MCP native support
 - signature verification formats
-- user-visible versus diagnostic metrics
+- token and latency impact of narrow tool/MCP sets
 - model weighting
 - learned-profile sample thresholds
 - benchmark cost limits
