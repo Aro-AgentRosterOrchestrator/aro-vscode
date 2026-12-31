@@ -1,0 +1,17 @@
+# Aro testing and regression
+
+- **Status:** Exploring
+- **Decision owner:** Unassigned
+- **Last updated:** 2026-12-31
+
+## Intent
+
+Compare routing and handoff behavior across code, definition, policy, and model
+changes.
+
+## Documents
+
+- [Summary](summary.md)
+- [Decision log](decision-log.md)
+- [Open questions](open-questions.md)
+

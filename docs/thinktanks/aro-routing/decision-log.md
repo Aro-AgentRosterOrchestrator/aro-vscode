@@ -18,22 +18,6 @@ state, and observability.
 **Reason:** Tool access should reflect responsibility. Substantive tools belong
 to specialists.
 
-### Aro has a superhero-robot personality
-
-**Decision:** Aro is presented as the user's dedicated superhero robot:
-exceptional, calm, protective, concise, and slightly larger than life.
-
-Aro may use short catchphrases in communication, including occasional
-randomized alternatives for low-risk states such as dispatch, waiting, and
-success.
-
-Critical messages about risk, denial, failure, uncertainty, or approval use
-stable wording and remain explicit. Personality never replaces evidence or
-claims specialist work as Aro's own.
-
-**Reason:** The voice gives Aro a recognizable identity while preserving
-trust, operational clarity, and the user's authority.
-
 ### Aro listens while preparing
 
 **Decision:** Aro supports incremental conversation and may prepare
@@ -50,21 +34,6 @@ dispatch.
 **Reason:** Aro remains responsive and useful without acting before the
 intent and required authority are clear.
 
-### Gaps arrive with one recommendation
-
-**Decision:** When preparation identifies a gap, Aro presents the gap, one
-recommended solution, and a concise approve or reject action.
-
-Aro avoids option menus unless the choice materially affects scope, security,
-cost, destructive behavior, external publication, architecture direction, or
-intent that cannot be inferred safely.
-
-The user is not required to justify a rejection. Aro prepares another safe
-recommendation.
-
-**Reason:** Ordinary uncertainty should be resolved by the system, reserving
-the user's attention for genuinely consequential decisions.
-
 ### Planning may be asynchronous
 
 **Decision:** Aro may send request analysis to a Planning specialist
@@ -77,8 +46,14 @@ asynchronously and continue when the planner returns a correlated result.
 **Decision:** Aro may dispatch directly only when the request has one clear
 domain, one eligible specialist, and one clear output.
 
+Direct routing is additionally limited to requests with no unresolved
+dependencies, decomposition need, or unapproved side effects. The decision
+uses structured request and catalog checks only. If any condition is uncertain,
+Aro uses the Planning specialist.
+
 **Reason:** The system should avoid unnecessary planning overhead without
-speculating through ambiguity.
+speculating through ambiguity. Direct routing is a conservative optimization,
+not a semantic shortcut.
 
 ### Planning is a dedicated responsibility
 
@@ -86,6 +61,39 @@ speculating through ambiguity.
 specialist, not Aro.
 
 **Reason:** Decomposition is semantic work, not thin coordination.
+
+### Planner output is intentionally small
+
+**Decision:** Each planned task contains five required fields:
+
+- domain
+- objective
+- expected output
+- dependencies
+- risk level
+
+Constraints may be added when non-obvious. The planner may also suggest skills.
+
+Suggested skills are advisory evidence for catalog resolution, missing-skill
+detection, and metrics. They do not select, authorize, or grant skills to an
+agent.
+
+**Reason:** The contract is sufficient for deterministic coordination without
+duplicating the specialist's implementation plan.
+
+### Provisional task splitting
+
+**Decision:** The Planning specialist may split a request before assigning
+final domains when it identifies independent outputs, sequential dependencies,
+different effect boundaries, different risk levels, separate artifacts, or
+distinct approval needs.
+
+Every provisional task receives a governed domain before dispatch. An
+unclassified task returns `NO_RIGHT_FIT`. The planner does not split merely to
+make tasks smaller.
+
+**Reason:** Splitting should reflect route and governance boundaries, not
+arbitrary task size.
 
 ### Specialists plan before substantive work
 
@@ -108,17 +116,166 @@ metrics without interpreting substantive decisions.
 **Decision:** If the Preflight Judge determines that a plan is too complex, Aro
 returns it to the Planning specialist with the original task and judge reasons.
 
+The primary replan signals are:
+
+- the plan spans multiple distinct domains;
+- it produces independent sub-deliverables;
+- dependency order is unclear;
+- required tools or permissions cross the specialist's boundary;
+- risky and non-risky operations are combined;
+- the result cannot be verified as one expected output; or
+- a governed task budget is exceeded.
+
+The result is also classified as routing-quality evidence so Aro can
+distinguish a difficult specialist plan from an avoidable planner omission.
+
 **Reason:** Scope assessment belongs to the judge; decomposition belongs to the
 planner.
 
-### Generalist is a last resort
+### Clarification is routed by ownership
 
-**Decision:** Aro may route to a Generalist only when no eligible domain
-specialist fits.
+**Decision:** A `CLARIFICATION_REQUIRED` result concerning user intent is
+sent to the user. A gap concerning decomposition returns to the Planning
+specialist. If ownership is ambiguous, the planner receives one attempt to
+resolve it before Aro asks the user.
 
-The fallback must be explicit and create a missing-agent signal.
+**Reason:** The user should not be interrupted for uncertainty the planner can
+safely resolve.
 
-**Reason:** It preserves delivery while making capability gaps visible.
+### Approval is bound to external effect
+
+**Decision:** Read-only preparation does not require execution approval when
+it remains inside existing host and user scope. Operations with consequential
+external effects do.
+
+Four classes govern the lifecycle:
+
+- automatic read-only work;
+- task approval for a bounded accepted outcome;
+- side-effect approval for mutations; and
+- publication approval for installation or external release.
+
+Approval binds exact scope and does not follow automatically from successful
+routing or preflight.
+
+**Reason:** Approval should protect user authority without blocking ordinary
+analysis and coordination.
+
+### Miscellaneous agents are the last-resort family
+
+**Decision:** A broad Generalist is replaced by Miscellaneous agents separated
+by trust boundary, such as reader, writer, operator, and publisher roles.
+
+Aro may use one only when no eligible domain specialist fits, selecting the
+Miscellaneous agent with the minimum required permissions. The fallback must be
+explicit and create a missing-agent signal.
+
+Copilot remains authoritative for runtime permissions; Aro records the
+effective boundary and must not represent unavailable permissions as usable.
+
+**Reason:** Best-effort delivery remains available without creating one
+privileged escape-hatch agent.
+
+### `NO_RIGHT_FIT` requires best-effort recovery
+
+**Decision:** `NO_RIGHT_FIT` must not end in a bare refusal. Aro explains the
+gap, selects the strongest safe fallback, reduces scope when required, and
+continues toward the most useful authorized result.
+
+The fallback must be visible and produce a missing-agent or missing-skill
+signal. Aro recommends a durable improvement for the next occurrence.
+
+Best effort never broadens permissions, bypasses policy, or authorizes a side
+effect. A blocked mutation may become analysis, planning, or a draft.
+
+**Reason:** The user requested a result and should receive maximum safe value,
+not merely a refusal.
+
+### Missing capabilities require repeated evidence for Evolution
+
+**Decision:** One missing agent or skill is recorded as evidence, not
+immediately converted into an update proposal.
+
+Repeated gaps with the same classified pattern may cross a governed threshold
+and create an Evolution proposal requiring human approval.
+
+**Reason:** One-off anomalies should improve the catalog without causing
+continuous definition churn.
+
+### Aro owns routing state; Copilot owns execution state
+
+**Decision:** Aro persists request, task, route, dependency, approval,
+expected-output, and display-recovery state. It references Copilot lifecycle
+and execution identities rather than duplicating them.
+
+Aro adds an attempt or idempotency primitive only when the supported Copilot
+boundary has no authoritative equivalent. It does not recreate session
+history, streaming, cancellation, tool state, or execution identity.
+
+After interruption, Aro reconciles against Copilot before retrying. It may
+recover completion, resume observation, continue an unstarted logical
+operation, or retain `outcome unknown`. It never replays blindly.
+
+Exact restart and event guarantees remain gated by executable Copilot harness
+evidence.
+
+**Reason:** Aro needs recoverability without mirroring private or unsupported
+Copilot state.
+
+### Quality is judged separately from execution
+
+**Decision:** Every substantive task passes a read-only Quality Judge before
+Aro presents mission completion. Execution evidence and quality evidence are
+reported separately.
+
+Execution may be agent-attested, Copilot-reported, host-observed, or
+postcondition-verified. Quality may be accepted, require rework, be rejected,
+or return `NO_RIGHT_FIT`.
+
+Judge and workflow events produce advisory metrics for later Evolution. They
+do not silently alter trust, routing, agents, or skills.
+
+**Reason:** A completed operation can still be poor, while an uncertain
+execution can still produce an independently verified artifact.
+
+### Metrics influence proposals, not active policy
+
+**Decision:** Aro collects routing, replan, judge, fallback, completion,
+and capability-gap metrics for recommendations.
+
+Metrics do not silently change active ranking, trust, agents, or skills.
+Changing ranking requires a governed policy update. Changing a definition
+requires an approved Evolution proposal. Subsequent metrics compare the new
+and previous versions.
+
+**Reason:** Learning must be observable, reversible, and attributable rather
+than becoming hidden self-modification.
+
+### Performance is a monitored trade-off
+
+**Decision:** Aro measures latency and quality together. Performance work may
+propose safe caching, event-driven invalidation, parallel read-only
+preparation, lazy loading, or bounded reconciliation.
+
+No optimization silently removes authority, provenance, preflight, quality, or
+evidence requirements.
+
+**Reason:** Routing correctness must remain governed, while added mechanisms
+must justify their cost.
+
+### Multi-specialist results use a Synthesis specialist
+
+**Decision:** A dedicated Synthesis specialist combines accepted outputs from
+multiple specialists into one attributable result. Aro only coordinates the
+synthesis and checks completeness.
+
+The synthesized result passes the Quality Judge before presentation.
+
+This role begins as an experiment and is subject to quality and latency
+metrics.
+
+**Reason:** Aro must not become the substantive aggregator simply because it
+coordinated the work.
 
 ### Static, versioned domains
 
@@ -139,6 +296,10 @@ list:
 
 **Reason:** Agents loaded in Copilot can be preclassified, giving Aro a
 governed first routing filter without runtime semantic classification.
+
+The list is stable for a product version. New specialties normally become
+skills. A new domain requires a distinct, recurring policy, agent, trust, or
+metric boundary rather than merely a new subject area.
 
 ### `NO_RIGHT_FIT`
 
@@ -195,6 +356,32 @@ audit.
 **Reason:** Automatic discovery keeps onboarding inexpensive, while user
 review corrects imperfect inference.
 
+### Catalog metadata preserves provenance
+
+**Decision:** Catalog values distinguish declared, observed, inferred,
+user-overridden, and verified metadata. Aro retains every source value and
+selects one visible effective value for routing.
+
+Host-observed evidence has precedence for runtime facts. Verified values
+outrank inference. User overrides outrank automatic inference for governed
+classification.
+
+**Reason:** Routing can remain explainable without collapsing publisher claims,
+host facts, automatic inference, and user policy into one undifferentiated
+claim.
+
+### The catalog overlays Copilot discovery
+
+**Decision:** Copilot remains authoritative for loaded runtime objects,
+available tools and skills, supported models, effective permissions, and
+resolved identity. Aro records references to exposed metadata and timestamps.
+
+Aro adds only governed domain classification, user override, task suitability,
+trust, verification, policy, routing evidence, and approval data. Unsupported
+fields remain unknown rather than being scraped or emulated.
+
+**Reason:** Aro must not create a replacement Copilot registry.
+
 ### Agents and skills are independent catalog entities
 
 **Decision:** Skills are not permanently embedded in or allowlisted by an
@@ -220,18 +407,18 @@ agent-packaged skills, and agent-plugin skills remain supported sources.
 **Reason:** Skills-over-MCP is additive and must not require existing skill
 definitions to be replaced.
 
-### Skills-over-MCP is a gated source
+### Copilot owns skill distribution
 
-**Decision:** Aro may design for skills published through the MCP Skills
-extension, but must not assume native support in the target VS Code and
-Copilot environment.
+**Decision:** Aro follows Copilot's supported skill sources: local skills and
+skills bundled in agent plugins. MCP servers are cataloged as tool and
+capability providers, not assumed to be skill loaders.
 
-Adoption requires executable evidence that the host can discover, retrieve,
-verify, and load such skills.
+The `io.modelcontextprotocol/skills` extension is excluded from the current
+contract until Copilot explicitly supports it and an integration spike proves
+the full lifecycle. Aro introduces no shim.
 
-**Reason:** MCP server support and the Skills-over-MCP extension are related
-but distinct capabilities. Discovery through MCP does not grant trust or
-authorization.
+**Reason:** The design should use the host's supported customization path
+instead of duplicating or emulating it.
 
 ### Unreviewed skills remain visible
 
@@ -252,10 +439,23 @@ automatic trust.
 **Reason:** Routing must bind to the exact artifact that was reviewed, not only
 its display name or version label.
 
-## Proposed, not confirmed
+### Digest changes revoke future use
 
-### Preflight for the Generalist
+**Decision:** A changed agent or skill digest immediately stops new activation
+of that identity. Historical evidence remains preserved.
 
-The Generalist will likely follow the same plan and preflight lifecycle as
-domain specialists. This remains to be confirmed.
+In-flight use is reconciled, the new digest is separately classified, and
+future routing remains blocked until the new version is reviewed and approved.
+Aro may continue the route only with another eligible reviewed candidate.
+
+**Reason:** Trust is bound to reviewed bytes, while historical audit must
+remain immutable and attributable.
+
+### Miscellaneous agents follow normal preflight
+
+**Decision:** Miscellaneous fallback agents use the same specialist-plan,
+Preflight Judge, approval, and Quality Judge lifecycle as domain specialists.
+Last-resort priority changes neither governance nor verification requirements.
+
+**Reason:** A fallback route must not become a control bypass.
 

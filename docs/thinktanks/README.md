@@ -7,4 +7,9 @@ must not be treated as implementation authorization.
 ## Active proposals
 
 - [Aro routing and dispatch](aro-routing/README.md)
+- [Aro personality](aro-personality/README.md)
+- [Aro Evolution](aro-evolution/README.md)
+- [Aro judging](aro-judging/README.md)
+- [Aro model policy](aro-models/README.md)
+- [Aro testing and regression](aro-testing/README.md)
 
