@@ -29,7 +29,10 @@
   "files": [
     "package.json",
     "README.md",
-    "out/**/*.js",
+    "out/extension.js",
+    "out/control-plane-lifecycle.js",
+    "out/evidence.js",
+    "out/probe-contract.js",
     "probe/versions.json"
   ],
   "contributes": {
@@ -82,17 +85,18 @@
   },
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.json",
+    "build:gates": "tsc -p tsconfig.gates.json",
     "clean": "node ./scripts/clean.mjs",
     "prepack": "npm run build",
-    "test": "npm run build && node --test test/*.test.cjs",
+    "test": "npm run build && npm run build:gates && node --test test/*.test.cjs",
     "test:host": "npm run build && node ./scripts/run-host-tests.mjs && node ./scripts/verify-phase1-closure.mjs ./test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0 ./evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
     "test:ahp-observation": "node ./scripts/run-ahp-observation.mjs",
     "lint": "tsc -p tsconfig.json --noEmit",
     "evidence:verify": "npm run build && node ./scripts/verify-evidence.mjs",
     "ahp:evidence:verify": "node ./scripts/verify-ahp-observation.mjs",
     "closure:verify": "npm run build && node ./scripts/verify-phase1-closure.mjs",
-    "phase2:verify": "npm run build && node ./scripts/verify-phase2-gate.mjs",
-    "phase3:verify": "npm run build && node ./scripts/verify-phase3-gate.mjs",
+    "phase2:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase2-gate.mjs",
+    "phase3:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase3-gate.mjs",
     "package:check": "node ./scripts/check-package.mjs"
   },
   "devDependencies": {

@@ -3,10 +3,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const lifecycle = require("../out/control-plane-lifecycle");
+const lifecycle = require("../.task-temp/gate-out/test/support/control-plane-acceptance");
 const {
   validatePhase2GateFixture,
-} = require("../out/control-plane-phase2-gate");
+} = require("../.task-temp/gate-out/test/support/control-plane-phase2-gate");
 
 const fixture = JSON.parse(
   fs.readFileSync(
@@ -68,6 +68,23 @@ test("malformed Judge and completion evidence fail closed without throwing", () 
     ok: false,
     code: "INVALID_CONTRACT",
   });
+});
+
+test("Phase 2 acceptance timestamps reject impossible calendar dates", () => {
+  const cases = [
+    ["domainCatalog", "publishedAt", lifecycle.validateDomainCatalog],
+    ["specialistPlan", "plannedAt", lifecycle.validateSpecialistPlan],
+    ["judgeResult", "judgedAt", lifecycle.validateJudgeResult],
+    ["completion", "completedAt", lifecycle.validateCompletion],
+  ];
+  for (const [contractName, field, validate] of cases) {
+    const invalid = structuredClone(fixture.contracts[contractName]);
+    invalid[field] = "2027-02-30T00:00:00Z";
+    assert.deepEqual(validate(invalid), {
+      ok: false,
+      code: "INVALID_CONTRACT",
+    });
+  }
 });
 
 test("Task planning detail and dependency identity are validated", () => {

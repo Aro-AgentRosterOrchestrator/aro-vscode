@@ -8,10 +8,14 @@ const allowedExact = new Set([
   "package.json",
   "README.md",
   "probe/versions.json",
+  "out/extension.js",
+  "out/control-plane-lifecycle.js",
+  "out/evidence.js",
+  "out/probe-contract.js",
 ]);
 const leaked = report.files
   .map(({ path }) => path)
-  .filter((path) => !allowedExact.has(path) && !/^out\/.*\.js$/.test(path));
+  .filter((path) => !allowedExact.has(path));
 
 if (leaked.length > 0) {
   throw new Error(
@@ -20,14 +24,19 @@ if (leaked.length > 0) {
 }
 
 const packaged = new Set(report.files.map(({ path }) => path));
+for (const staleModule of [
+  "out/artifact-catalog.js",
+  "out/control-plane-phase2-gate.js",
+  "out/control-plane-phase3-gate.js",
+]) {
+  if (packaged.has(staleModule)) {
+    throw new Error(`Package payload includes stale gate module: ${staleModule}`);
+  }
+}
 const missing = [...allowedExact].filter((path) => !packaged.has(path));
 if (missing.length > 0) {
   throw new Error(`Package payload is missing required runtime files: ${missing.join(", ")}`);
 }
-if (!packaged.has("out/extension.js")) {
-  throw new Error("Package payload is missing the compiled extension entry point");
-}
-
 console.log(
   `Package payload accepted: ${report.files.length} files, ${report.size} bytes`,
 );

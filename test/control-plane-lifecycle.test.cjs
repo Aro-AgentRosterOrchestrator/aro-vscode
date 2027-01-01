@@ -170,6 +170,45 @@ test("minimal contracts and outcome vocabulary validate independently", () => {
   ]);
 });
 
+test("runtime UTC timestamps reject impossible calendar dates", () => {
+  const impossible = "2027-02-30T00:00:00Z";
+  const request = structuredClone(fixture.input.request);
+  request.submittedAt = impossible;
+  assert.deepEqual(validateRequest(request), {
+    ok: false,
+    code: "INVALID_CONTRACT",
+  });
+
+  const approval = structuredClone(fixture.input.approval);
+  approval.approvedAt = impossible;
+  assert.deepEqual(validateApproval(approval), {
+    ok: false,
+    code: "INVALID_CONTRACT",
+  });
+
+  const result = runDispatchReadyDryRun(fixture.input);
+  const evidence = structuredClone(result.evidence[0]);
+  evidence.observedAt = impossible;
+  assert.deepEqual(validateEvidence(evidence), {
+    ok: false,
+    code: "INVALID_CONTRACT",
+  });
+
+  const outcome = structuredClone(result.outcome);
+  outcome.observedAt = impossible;
+  assert.deepEqual(validateOutcome(outcome), {
+    ok: false,
+    code: "INVALID_CONTRACT",
+  });
+
+  const event = structuredClone(result.lifecycle.history[0]);
+  event.occurredAt = impossible;
+  assert.deepEqual(reduceLifecycleState(null, event), {
+    ok: false,
+    code: "INVALID_CONTRACT",
+  });
+});
+
 test("execution and quality evidence must be externally authoritative", () => {
   const evidence = runDispatchReadyDryRun(fixture.input).evidence[0];
   const execution = {

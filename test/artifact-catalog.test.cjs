@@ -7,7 +7,7 @@ const {
   ArtifactCatalogRuntime,
   identityIdForArtifact,
   validateArtifactIdentity,
-} = require("../out/artifact-catalog");
+} = require("../.task-temp/gate-out/test/support/artifact-catalog");
 
 const fixture = JSON.parse(
   fs.readFileSync(

@@ -20,7 +20,15 @@ accepted by the separate
 [Phase 2 acceptance record](production-plan/phase-2-acceptance.md) and
 machine-validated by `npm run phase2:verify`. The PASS is limited to v1
 contracts, ownership declarations, transition fixtures, code catalogs, Preflight
-outcome consumers, and the existing DispatchReady-only reducer.
+outcome consumers, and the existing DispatchReady-only reducer. Declarative
+Phase 2 and Phase 3 gate contracts and validators live under `test/support/`
+and compile only into the ignored gate-output directory; they are not extension
+runtime or package code.
+
+The package payload is explicitly limited to `out/extension.js`,
+`out/control-plane-lifecycle.js`, `out/evidence.js`, and
+`out/probe-contract.js`, plus package metadata and the approved version
+manifest.
 
 ## Future capability boundary
 

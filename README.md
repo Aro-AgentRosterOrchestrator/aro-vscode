@@ -31,8 +31,9 @@ npm test
 [production plan status](docs/production-plan/execution-progress.md).
 
 The published npm/extension payload is an explicit runtime allowlist:
-`package.json`, this README, compiled `out/**/*.js`, and
-`probe/versions.json`. Source, scripts, schemas, configuration, TypeScript
+`package.json`, this README, `out/extension.js`,
+`out/control-plane-lifecycle.js`, `out/evidence.js`, `out/probe-contract.js`,
+and `probe/versions.json`. Source, scripts, schemas, configuration, TypeScript
 configuration, editor settings, tests, and documentation are development-only.
 
 ## Portable Phase 1 evidence

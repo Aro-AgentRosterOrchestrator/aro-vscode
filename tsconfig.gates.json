@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".task-temp/gate-out",
+    "types": []
+  },
+  "include": [
+    "src/control-plane-lifecycle.ts",
+    "test/support/**/*.ts"
+  ]
+}

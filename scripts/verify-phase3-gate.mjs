@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 
-import { ArtifactCatalogRuntime } from "../out/artifact-catalog.js";
-import { validatePhase3GateFixture } from "../out/control-plane-phase3-gate.js";
+import { ArtifactCatalogRuntime } from "../.task-temp/gate-out/test/support/artifact-catalog.js";
+import { validatePhase3GateFixture } from "../.task-temp/gate-out/test/support/control-plane-phase3-gate.js";
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

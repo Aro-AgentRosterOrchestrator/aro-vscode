@@ -3,11 +3,13 @@
 **Status:** Phase 2 Control-plane Gate **PASS**
 under the [Phase 2 acceptance record](phase-2-acceptance.md).
 
-`src/control-plane-lifecycle.ts` is the canonical module for the strict version
-1 DomainCatalog, code-catalog, Request, Task, Dependency, SpecialistPlan, Route,
-Approval, Evidence, Outcome, JudgeResult, Completion, ownership, and Preflight
-consumer contracts. `schema/control-plane/lifecycle.v1.schema.json` is the
-single strict schema vocabulary; `src/control-plane-phase2-gate.ts` is a
+`src/control-plane-lifecycle.ts` is the bounded runtime module for the strict
+version-1 Request, Task, Route, Approval, Evidence, and Outcome contracts used
+by the dispatch-ready dry run. The declarative DomainCatalog, code catalog,
+Dependency, SpecialistPlan, JudgeResult, Completion, ownership, and Preflight
+contracts and validators are gate-only support under `test/support/`.
+`schema/control-plane/lifecycle.v1.schema.json` remains the single strict
+schema vocabulary; `test/support/control-plane-phase2-gate.ts` is the
 fixture-only verifier for the complete Phase 2 evidence packet.
 
 The bounded executable transition model remains intentionally finite, with the

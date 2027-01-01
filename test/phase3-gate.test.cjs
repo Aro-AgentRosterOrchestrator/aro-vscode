@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const { validatePhase3GateFixture } = require("../out/control-plane-phase3-gate");
+const { validatePhase3GateFixture } = require("../.task-temp/gate-out/test/support/control-plane-phase3-gate");
 
 const fixture = JSON.parse(
   fs.readFileSync(

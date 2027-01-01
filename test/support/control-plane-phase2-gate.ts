@@ -21,7 +21,7 @@ import {
   validateSpecialistPlan,
   validateTask,
   type ControlPlaneValidationResult,
-} from "./control-plane-lifecycle";
+} from "./control-plane-acceptance";
 
 type ObjectValue = Record<string, unknown>;
 
