@@ -325,3 +325,56 @@ export interface SkillsMcpObservation {
   };
   readonly blocker: string;
 }
+
+export interface HostGateEvidence {
+  readonly task: "P001" | "P002" | "P003" | "P004" | "P005" | "P006" | "P007";
+  readonly recordKind: string;
+  readonly validationId:
+    | "VAL-001"
+    | "VAL-002"
+    | "VAL-003"
+    | "VAL-004"
+    | "VAL-005"
+    | "VAL-016"
+    | null;
+  readonly status: "Implemented" | "Partial" | "Blocked";
+  readonly artifactUri: null;
+  readonly artifactDigest: null;
+  readonly operationPerformed: boolean;
+  readonly result: string;
+}
+
+export interface HostGateBlocker {
+  readonly task: "P002" | "P003" | "P005" | "P006" | "P007" | "P008";
+  readonly validationId: "VAL-001" | "VAL-003" | "VAL-004" | "VAL-005" | "VAL-016" | null;
+  readonly requiredEvidence: string;
+  readonly requiredDecision: string | null;
+  readonly status: "Unknown" | "Blocked";
+  readonly reason: string;
+  readonly releaseClass: "P1" | "P2";
+}
+
+export interface HostBoundaryGate {
+  readonly recordKind: "p008-host-boundary-gate";
+  readonly schemaVersion: 1;
+  readonly task: "P008";
+  readonly observedAt: string;
+  readonly identity: ProbeIdentity;
+  readonly probeVersion: string;
+  readonly apiTypes: {
+    readonly package: string;
+    readonly version: string;
+    readonly exactTargetMatch: boolean;
+  };
+  readonly status: "Blocked";
+  readonly stopTheLine: true;
+  readonly permittedNextPlanTask: null;
+  readonly evidence: readonly HostGateEvidence[];
+  readonly blockers: readonly HostGateBlocker[];
+  readonly safety: {
+    readonly mocksUsed: false;
+    readonly privateApisUsed: false;
+    readonly unknownConvertedToSupported: false;
+  };
+  readonly reason: string;
+}

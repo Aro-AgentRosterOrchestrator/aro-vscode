@@ -10,6 +10,7 @@ import type {
   CostObservation,
   CostProbeInput,
   CostSample,
+  HostBoundaryGate,
   LifecycleNoOperationDecision,
   LifecyclePhase,
   NonModelCapabilityKind,
@@ -1125,6 +1126,186 @@ async function observeSkillsMcp(
   };
 }
 
+async function observeHostGate(
+  context: vscode.ExtensionContext,
+): Promise<HostBoundaryGate> {
+  const identity = await observeIdentity(context);
+  const manifest = await readVersionManifest(context);
+
+  return {
+    recordKind: "p008-host-boundary-gate",
+    schemaVersion: 1,
+    task: "P008",
+    observedAt: new Date().toISOString(),
+    identity,
+    probeVersion: identity.probeVersion,
+    apiTypes: {
+      package: manifest.apiTypes.package,
+      version: manifest.apiTypes.version,
+      exactTargetMatch: manifest.apiTypes.version === manifest.vscode.version,
+    },
+    status: "Blocked",
+    stopTheLine: true,
+    permittedNextPlanTask: null,
+    evidence: [
+      {
+        task: "P001",
+        recordKind: "probe-version",
+        validationId: null,
+        status: "Implemented",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "Pinned probe identity and Extension Host launch configuration exist; no gate artifact was captured.",
+      },
+      {
+        task: "P002",
+        recordKind: "boundary-observation",
+        validationId: "VAL-001",
+        status: "Partial",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "Public model/tool surfaces are observable at code level; required exact-target facts remain unknown and no raw artifact was captured.",
+      },
+      {
+        task: "P003",
+        recordKind: "capability-observation",
+        validationId: "VAL-003",
+        status: "Partial",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "Requested/available state is attributable, but selected/effective states remain unknown and no raw artifact was captured.",
+      },
+      {
+        task: "P004",
+        recordKind: "mutation-decision",
+        validationId: "VAL-002",
+        status: "Implemented",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "Live capability mutation is fail-closed as creation-only; no mutation artifact was required or captured.",
+      },
+      {
+        task: "P005",
+        recordKind: "cost-observation",
+        validationId: "VAL-004",
+        status: "Partial",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "A bounded tokenization proxy exists; generation latency, host-context delta, and behavior remain unknown with no captured run.",
+      },
+      {
+        task: "P006",
+        recordKind: "p006-no-operation-decision",
+        validationId: "VAL-005",
+        status: "Blocked",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "No cancellation, restart, disconnect, or reconciliation operation was authorized, so no raw lifecycle trace exists.",
+      },
+      {
+        task: "P007",
+        recordKind: "p007-no-operation-support-decision",
+        validationId: "VAL-016",
+        status: "Blocked",
+        artifactUri: null,
+        artifactDigest: null,
+        operationPerformed: false,
+        result:
+          "Native Skills-over-MCP support is unknown and VAL-016 remains open/excluded with no shim.",
+      },
+    ],
+    blockers: [
+      {
+        task: "P002",
+        validationId: "VAL-001",
+        requiredEvidence:
+          "Exact-target public API/type scope and supported API observations",
+        requiredDecision: null,
+        status: "Unknown",
+        reason:
+          "The VS Code 1.151.1 target is compiled against @types/vscode 1.150.0, and required host facts remain unknown.",
+        releaseClass: "P1",
+      },
+      {
+        task: "P003",
+        validationId: "VAL-003",
+        requiredEvidence:
+          "Requested, available, selected, and effective capability observations",
+        requiredDecision: null,
+        status: "Unknown",
+        reason:
+          "Selected and effective agent, tool, MCP, skill, and model state are not observed.",
+        releaseClass: "P1",
+      },
+      {
+        task: "P005",
+        validationId: "VAL-004",
+        requiredEvidence:
+          "Controlled token, generation-latency, and behavior measurements",
+        requiredDecision: null,
+        status: "Unknown",
+        reason:
+          "Only a public-tool-contract tokenization proxy is available; no authorized model execution occurred.",
+        releaseClass: "P1",
+      },
+      {
+        task: "P006",
+        validationId: "VAL-005",
+        requiredEvidence:
+          "Correlated cancellation, timeout, restart, disconnect, and reconciliation traces",
+        requiredDecision:
+          "Explicit authorization for the required lifecycle operations",
+        status: "Blocked",
+        reason:
+          "Lifecycle operation authorization and authoritative session identity are unavailable.",
+        releaseClass: "P1",
+      },
+      {
+        task: "P007",
+        validationId: "VAL-016",
+        requiredEvidence:
+          "Native Skills-over-MCP support or accepted P2 fallback disposition",
+        requiredDecision:
+          "Approved VAL-016 release disposition for the exact target versions",
+        status: "Unknown",
+        reason:
+          "Native support is unproven and VAL-016 remains open/excluded.",
+        releaseClass: "P2",
+      },
+      {
+        task: "P008",
+        validationId: null,
+        requiredEvidence:
+          "Versioned raw command outputs, artifact URIs/digests, and independent closure review",
+        requiredDecision: "Evidence closure record for every P1 and P2 gate",
+        status: "Blocked",
+        reason:
+          "The repository contains probe implementations but no captured raw command outputs for gate closure.",
+        releaseClass: "P1",
+      },
+    ],
+    safety: {
+      mocksUsed: false,
+      privateApisUsed: false,
+      unknownConvertedToSupported: false,
+    },
+    reason:
+      "G1 is not closed. P009 and later plan tasks must not advance until required P1 evidence is produced and every P2 residual risk is explicitly dispositioned for the target versions.",
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
   const identityDisposable = vscode.commands.registerCommand(
@@ -1209,6 +1390,17 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const hostGateDisposable = vscode.commands.registerCommand(
+    "aro.probe.host-gate",
+    async (): Promise<HostBoundaryGate> => {
+      const observation = await observeHostGate(context);
+
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
+
+      return observation;
+    },
+  );
 
   context.subscriptions.push(
     output,
@@ -1219,5 +1411,6 @@ export function activate(context: vscode.ExtensionContext): void {
     costDisposable,
     lifecycleDisposable,
     skillsMcpDisposable,
+    hostGateDisposable,
   );
 }

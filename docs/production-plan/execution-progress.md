@@ -85,6 +85,18 @@
   checks, protected-source checks, and independent review pass. No skill, MCP,
   verification, invocation, or restart operation was performed.
 
+## P008 - Close the Host Boundary Gate
+
+- **Status:** Blocked
+- **Decision:** Stop the line. No P009 or later plan task is permitted.
+- **Evidence:** `aro.probe.host-gate` consolidates P001-P007, names each P1/P2
+  blocker, and sets `permittedNextPlanTask: null`.
+- **Blockers:** Exact 1.151.1 API/type evidence, model execution cost and
+  behavior evidence, authorized lifecycle traces, and a VAL-016 disposition.
+- **Validation:** The blocked gate builds, packages, passes audit and review, and
+  does not claim missing artifacts or downstream authorization. No test,
+  model request, lifecycle operation, or P009 work was performed.
+
 ## P003 - Observe effective capabilities
 
 - **Status:** Implemented
