@@ -15,6 +15,9 @@ Phase 5 is a contract-only PASS recorded by the
 [Phase 5 acceptance record](phase-5-acceptance.md) at base revision `80363d5`.
 Phase 6 in-memory routing, scheduling, and fallback is recorded by the
 [Phase 6 acceptance record](phase-6-acceptance.md) at base revision `82246a1`.
+Phase 7 model-policy, Phase 8 judging, and Phase 9 Evolution behavior are
+bounded by their separate acceptance records as development-only,
+contract-gate evidence; none adds a runtime authority or external operation.
 No host, dispatch, planner, Judge, model, tool, MCP, skill, session, publication,
 or external-effect behavior is authorized. Phase 4 authorizes only local
 `DispatchReady` workspaceState persistence, Phase 5 only its non-runtime
@@ -224,7 +227,7 @@ The future gate sequence and its required evidence remain:
 | 6 | Routing Gate | PASS under the Phase 6 acceptance record: conservative eligibility, deterministic specialist-plan-gated scheduling, exhaustive bounded fallback, visible gaps, and no execution pass `npm run phase6:verify`. |
 | 7 | Model Policy Gate | CONTRACT-ONLY PASS at base `1ebcf59`: strict synthetic policy, precedence, fallback, evidence, weighting, learned-policy, and independent-review gates pass `npm run phase7:verify`; host observation, selection, execution, real evidence, and policy mutation remain Excluded. |
 | 8 | Quality Gate | CONTRACT-ONLY PASS under the Phase 8 acceptance record: deterministic supplied-artifact Preflight/Quality evaluation, recovery, Synthesis, disagreement, Phase 7 independence degradation, and experimental calibration pass `npm run phase8:verify`; all model, host, runtime, route, approval, mutation, dispatch, publication, and production-evidence behavior remains Excluded. |
-| 9 | Evolution Gate | Gap evidence, independent proposals, apply, regression, and compensation remain gated. |
+| 9 | Evolution Gate | CONTRACT-ONLY PASS under the Phase 9 acceptance record: append-only thresholds, digest-bound proposals, synthetic role labels, exact simulation, regression, guarded compensation, and retention gates pass `npm run phase9:verify`; all catalog, artifact, activation, host, model, tool, session, network, publication, runtime, and policy effects remain Excluded, and VAL-019/020/021 remain synthetic P2-open. |
 | 10 | Trust Gate | Preferences, diagnostics, and security/privacy controls remain gated. |
 | 11 | Regression Gate | Integrated fixtures, supported-host E2E, cost, quota, timeout, and flakiness evidence remain gated. |
 | 12 | Distribution Gate | Reproducible packaging, migration/provenance, and publication remain gated. |
@@ -432,6 +435,32 @@ The future gate sequence and its required evidence remain:
   routing, approval, policy activation, artifact mutation, publication, and
   all production or real-human calibration evidence. VAL-008, VAL-018, and
   VAL-026 remain open for production evidence.
+
+## P037-P040 - Phase 9 controlled Evolution contracts
+
+- **Status:** Contract-only implementation PASS under the
+  [Phase 9 acceptance record](phase-9-acceptance.md).
+- **Evidence:** `test/gates/control-plane-phase9-gate.ts`,
+  `test/fixtures/phase-9-gate.json`,
+  `schema/control-plane/evolution-gate.v1.schema.json`, focused tests, and
+  `npm run phase9:verify`.
+- **P037:** capability gaps are attributable and append-only, with three
+  comparable skill failures and five comparable agent gaps; one explicit agent
+  permission/model/tool/trust/context boundary gap is separately recognized.
+- **P038:** versioned proposals reuse Phase 3 digest-bound artifact identity,
+  bind the proposal and exact approved operation by digest, and reject a
+  proposer/evaluator/human-approver role collision.
+- **P039:** Phase 8-approved quality evidence feeds simulated skill and agent
+  cycles with immutable pre/post identities, before/after regression, exact
+  simulated application, and a guarded inverse that refuses a later current
+  state.
+- **P040:** confidence, role separation, and learning-class retention are
+  bounded synthetic studies with immutable audit history and no silent expiry;
+  none can activate policy.
+- **Excluded:** all real or synthetic catalog/repository/artifact mutation,
+  activation, human approval persistence, host/model/tool/session/network/
+  publication/runtime effects, and production Evolution authority. VAL-019,
+  VAL-020, and VAL-021 remain synthetic and P2-open.
 
 ## Portable Phase 1 evidence
 
