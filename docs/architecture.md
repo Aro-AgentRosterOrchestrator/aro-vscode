@@ -3,12 +3,20 @@
 ## Current worktree boundary
 
 `src/extension.ts` composes the existing host-evidence commands and the
-`aro.controlPlane.dryRun` command. The dry run delegates only to
-`runDispatchReadyDryRun` in `src/control-plane-lifecycle.ts`. That function
-validates supplied data, performs one in-memory exact-domain route calculation,
-requires narrow approval, and ends at `DispatchReady`. It has no host, dispatch,
-persistence, network, model, tool, MCP, publication, UI, or external-effect
-path.
+`aro.controlPlane.dryRun` command. The dry run delegates to
+`runDispatchReadyDryRun` in `src/control-plane-lifecycle.ts`, then persists an
+approved `DispatchReady` result through `src/durable-lifecycle-ledger.ts`.
+The pure calculation validates supplied data, selects one exact-domain route,
+requires narrow approval, and stops at `DispatchReady`. The ledger is the only
+persistence path: it writes a strict, integrity-checked snapshot to the
+single-workspace VS Code `workspaceState`. Neither module has a host, dispatch,
+network, model, tool, MCP, publication, or external-effect path.
+
+The ledger stores local identity, attempt, idempotency, route/approval binding,
+four-state lifecycle history, and append-only sequence/checksum metadata. It
+fails closed on corruption, stale attempts, conflicts, and unknown versions.
+It does not store host-private state and does not implement migration,
+cancellation, recovery, reconciliation, or replay.
 
 The existing `aro.probe.*` commands retain the version-pinned no-operation
 host-boundary evidence role. They are observations, not production
@@ -23,12 +31,14 @@ contracts, ownership declarations, transition fixtures, code catalogs, Preflight
 outcome consumers, and the existing DispatchReady-only reducer. Declarative
 Phase 2 and Phase 3 gate contracts and validators live under `test/gates/`
 and compile only into the ignored gate-output directory; they are not extension
-runtime or package code.
+runtime or package code. Phase 4 is separately bounded by the
+[Phase 4 acceptance record](production-plan/phase-4-acceptance.md) and
+`npm run phase4:verify`.
 
 The package payload is explicitly limited to `out/extension.js`,
-`out/control-plane-lifecycle.js`, `out/evidence.js`, and
-`out/probe-contract.js`, plus package metadata and the approved version
-manifest.
+`out/control-plane-lifecycle.js`, `out/durable-lifecycle-ledger.js`,
+`out/evidence.js`, and `out/probe-contract.js`, plus package metadata and the
+approved version manifest.
 
 ## Future capability boundary
 
@@ -43,7 +53,8 @@ ADR, rather than treating this dry run as general implementation authority.
 ```mermaid
 flowchart LR
   Evidence["Existing Phase 1 host evidence"] --> DryRun["DispatchReady dry run (implemented)"]
-  Plan["Production plan and ADR phase gates"] --> Gates["Future Phases 3–13 (blocked)"]
+  DryRun --> Ledger["Local workspaceState ledger (implemented)"]
+  Plan["Production plan and ADR phase gates"] --> Gates["Future Phases 5–13 (blocked)"]
   Gates -. "must be explicitly authorized" .-> Future["Future implementation (absent)"]
 ```
 

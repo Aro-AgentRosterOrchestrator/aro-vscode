@@ -39,9 +39,32 @@ import {
   runDispatchReadyDryRun,
   type DispatchReadyDryRunResult,
 } from "./control-plane-lifecycle";
+import {
+  DurableLifecycleLedger,
+  type DispatchReadyAttempt,
+  type DurableLifecycleErrorCode,
+} from "./durable-lifecycle-ledger";
 
 const PROBE_EXTENSION_ID = "aro-agent-roster-orchestrator.aro-vscode";
 const COPILOT_EXTENSION_ID = "GitHub.copilot-chat";
+
+type DurableDispatchReadyDryRunResult =
+  | DispatchReadyDryRunResult
+  | (Extract<DispatchReadyDryRunResult, { readonly ok: true }> & {
+      readonly persistence: {
+        readonly schema: "aro-durable-lifecycle-append";
+        readonly duplicate: boolean;
+        readonly eventId: string;
+        readonly sequence: number;
+        readonly attemptId: string;
+        readonly attemptNumber: number;
+        readonly idempotencyKey: string;
+      };
+    })
+  | {
+      readonly ok: false;
+      readonly code: DurableLifecycleErrorCode;
+    };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -1605,10 +1628,26 @@ async function capturePhase1Batch(
 
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
+  const durableLifecycleLedger = new DurableLifecycleLedger(
+    context.workspaceState,
+  );
   const controlPlaneDryRunDisposable = vscode.commands.registerCommand(
     "aro.controlPlane.dryRun",
-    async (input?: unknown): Promise<DispatchReadyDryRunResult> => {
+    async (
+      input?: unknown,
+    ): Promise<DurableDispatchReadyDryRunResult> => {
       let commandInput = input;
+      let suppliedAttempt: DispatchReadyAttempt | undefined;
+      if (
+        isRecord(commandInput) &&
+        Object.hasOwn(commandInput, "input") &&
+        Object.hasOwn(commandInput, "attempt") &&
+        isRecord(commandInput.attempt)
+      ) {
+        suppliedAttempt =
+          commandInput.attempt as unknown as DispatchReadyAttempt;
+        commandInput = commandInput.input;
+      }
       if (commandInput === undefined) {
         const selection = await vscode.window.showOpenDialog({
           canSelectFiles: true,
@@ -1627,12 +1666,23 @@ export function activate(context: vscode.ExtensionContext): void {
             await vscode.workspace.fs.readFile(file),
           );
           const parsed: unknown = JSON.parse(document);
-          commandInput =
-            isRecord(parsed) && "input" in parsed ? parsed.input : parsed;
+          if (
+            isRecord(parsed) &&
+            Object.hasOwn(parsed, "input") &&
+            Object.hasOwn(parsed, "attempt") &&
+            isRecord(parsed.attempt)
+          ) {
+            suppliedAttempt =
+              parsed.attempt as unknown as DispatchReadyAttempt;
+            commandInput = parsed.input;
+          } else {
+            commandInput =
+              isRecord(parsed) && "input" in parsed ? parsed.input : parsed;
+          }
         } catch (error: unknown) {
           const reason =
             error instanceof Error ? error.message : "Unknown file error";
-          await vscode.window.showErrorMessage(
+          void vscode.window.showErrorMessage(
             `Aro could not read the selected JSON: ${reason}`,
           );
           return { ok: false, code: "INVALID_CONTRACT" };
@@ -1640,23 +1690,80 @@ export function activate(context: vscode.ExtensionContext): void {
       }
 
       const result = runDispatchReadyDryRun(commandInput);
+      let persistence:
+        | {
+            readonly schema: "aro-durable-lifecycle-append";
+            readonly duplicate: boolean;
+            readonly eventId: string;
+            readonly sequence: number;
+            readonly attemptId: string;
+            readonly attemptNumber: number;
+            readonly idempotencyKey: string;
+          }
+        | undefined;
+      if (
+        result.ok &&
+        result.disposition === "approved"
+      ) {
+        const persisted = await durableLifecycleLedger.append(
+          commandInput,
+          result,
+          suppliedAttempt,
+        );
+        output.appendLine(
+          JSON.stringify(
+            persisted.ok
+              ? {
+                  ledger: "durable-lifecycle",
+                  duplicate: persisted.duplicate,
+                  eventId: persisted.event.eventId,
+                  sequence: persisted.event.sequence,
+                }
+              : persisted,
+            null,
+            2,
+          ),
+        );
+        if (!persisted.ok) {
+          output.show(true);
+          void vscode.window.showErrorMessage(
+            `Aro route check failed closed while persisting the dispatch-ready snapshot: ${persisted.code}`,
+          );
+          return persisted;
+        }
+        persistence = {
+          schema: "aro-durable-lifecycle-append",
+          duplicate: persisted.duplicate,
+          eventId: persisted.event.eventId,
+          sequence: persisted.event.sequence,
+          attemptId: persisted.event.attempt.attemptId,
+          attemptNumber: persisted.event.attempt.attemptNumber,
+          idempotencyKey: persisted.event.attempt.idempotencyKey,
+        };
+      }
 
       output.appendLine(JSON.stringify(result, null, 2));
       output.show(true);
       if (!result.ok) {
-        await vscode.window.showErrorMessage(
+        void vscode.window.showErrorMessage(
           `Aro route check failed: ${result.code}`,
         );
       } else if (result.disposition === "planning") {
-        await vscode.window.showInformationMessage(
+        void vscode.window.showInformationMessage(
           `Aro requires planning: ${result.outcome.outcome}`,
         );
       } else {
-        await vscode.window.showInformationMessage(
+        void vscode.window.showInformationMessage(
           "Aro route is ready at the dispatch boundary. Nothing was dispatched.",
         );
       }
 
+      if (persistence !== undefined && result.ok) {
+        return {
+          ...result,
+          persistence,
+        };
+      }
       return result;
     },
   );

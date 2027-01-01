@@ -317,8 +317,9 @@ work without duplicating Copilot or performing substantive agent work.
 ### Blockers and open decisions
 
 - No blocker remains for the contract-only Control-plane Gate.
-- Persistence technology remains a Phase 4 decision; Phase 2 creates no
-  persistence or migration engine.
+- Phase 2 created no persistence or migration engine; Phase 4 subsequently
+  resolved the bounded local storage decision as single-workspace
+  `workspaceState` with no migration.
 - Any future contract generation requires a separately approved owner and
   compatibility decision under the P011 v1-only policy.
 
@@ -432,40 +433,61 @@ delivery, and ambiguous outcomes without inventing execution truth.
 
 ### Deliverables
 
-- Durable control-plane ledger.
-- Idempotency keys, attempt identities, and attempt history.
-- Prepared, proposed, approved, dispatched, executing, completed, failed,
-  cancelled, stale, and `outcome unknown` states.
-- Copilot session and execution references without private host-state copies.
-- Append-only audit history and state migration.
-- Restart, crash, disconnect, duplicate, and reconciliation logic.
-- No-blind-replay checks for externally effective operations.
+- Strict v1 local control-plane ledger in single-workspace VS Code
+  `workspaceState`.
+- Idempotency keys, attempt identities, identity binding, sequence numbers,
+  checksums, integrity verification, and append-only audit history.
+- Durable `DispatchReady` snapshots produced only from the current bounded
+  calculation, with only `Prepared`, `Proposed`, `Approved`, and
+  `DispatchReady` local states.
+- Exact approval scope/route binding, stale-attempt rejection, duplicate
+  exact-redelivery no-op, corruption failure, and unknown-version failure.
+- P018 disposition fixtures that close missing correlation, missing
+  authoritative evidence, cancellation, disconnect, and host recovery as
+  `Excluded` with `outcome unknown` and no replay.
+- No host-private session or execution state and no host operation.
 
 ### Acceptance criteria
 
-- Duplicate delivery cannot duplicate an external effect.
-- Restart cannot manufacture completion.
-- Missing authoritative evidence remains `outcome unknown`.
-- Cancellation does not imply rollback.
-- Recovery preserves exact approval scope and target identity.
-- State transitions remain traceable after migration.
+- Duplicate local delivery is an exact no-op.
+- Corrupt or unknown-version state fails closed and is never repaired in place.
+- Missing host evidence remains `outcome unknown`; no externally effective work
+  is replayed, recovered, cancelled, or reconciled.
+- Exact approval scope and route/identity bindings survive workspace restart.
+- Every persisted local event is append-only and integrity checked.
+- Only the four pre-dispatch local states are generated.
 
 ### Blockers and open decisions
 
-- Host-observable reconciliation identifiers and outcome semantics.
-- Recovery behavior for unavailable correlation.
-- Durable storage retention and backup policy.
+- Host cancellation, restart, disconnect, recovery, execution correlation,
+  reconciliation, replay, and authoritative outcome remain Excluded by Phase 1.
+- No migration exists until a real future persisted version is approved with a
+  source-to-target migration contract.
+- Host operation and terminal lifecycle behavior remain outside this gate.
+
+### Gate
+
+**Durability Gate:** `npm run phase4:verify` validates strict local
+`workspaceState` persistence, integrity, concurrent instance serialization,
+no-op redelivery, stale-attempt and corruption failure, fractional timestamp
+compatibility, and Phase 3 compatibility. `npm run test:host` separately
+validates the real dry-run command integration with VS Code `workspaceState`.
+
+**Disposition:** **Implemented under the**
+[Phase 4 acceptance record](phase-4-acceptance.md). P018 host reconciliation is
+closed as `Excluded`, not implemented: missing evidence remains `outcome
+unknown`, and no externally effective work is replayed.
+
+Unavailable correlation is therefore a closed fail-closed disposition, not an
+open recovery path. Workspace-state retention and backup are VS Code ownership
+and remain bounded by later production-hardening requirements; Phase 4 neither
+claims backup guarantees nor invents host recovery.
 
 ### Non-goals
 
 - Replaying Copilot commands optimistically.
 - Pretending local control-plane state is execution truth.
 - Automatic rollback of arbitrary external effects.
-
-### Gate
-
-**Durability Gate:** Restart and disconnect scenarios prove idempotence and
-cannot convert an unknown outcome into a completed or retry-safe claim.
 
 ## Phase 5 — Tools, MCP, session, and approval boundaries
 

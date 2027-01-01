@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aro.invalid/schema/control-plane/durable-lifecycle.v1.schema.json",
+  "title": "Aro durable local lifecycle ledger v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schemaVersion", "events", "integrity"],
+  "properties": {
+    "schema": { "const": "aro-durable-lifecycle-ledger" },
+    "schemaVersion": { "const": 1 },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "eventCount", "headChecksum"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "eventCount": { "type": "integer", "minimum": 0 },
+        "headChecksum": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "eventId",
+        "sequence",
+        "occurredAt",
+        "previousChecksum",
+        "checksum",
+        "attempt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-durable-lifecycle-event" },
+        "schemaVersion": { "const": 1 },
+        "eventId": { "$ref": "#/$defs/id" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "occurredAt": { "$ref": "#/$defs/dateTime" },
+        "previousChecksum": { "$ref": "#/$defs/sha256" },
+        "checksum": { "$ref": "#/$defs/sha256" },
+        "attempt": { "$ref": "#/$defs/attempt" }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "attemptId",
+        "attemptNumber",
+        "idempotencyKey",
+        "identity",
+        "inputDigest",
+        "calculationDigest",
+        "state",
+        "snapshot"
+      ],
+      "properties": {
+        "schema": { "const": "aro-control-plane-attempt" },
+        "schemaVersion": { "const": 1 },
+        "attemptId": { "$ref": "#/$defs/id" },
+        "attemptNumber": { "type": "integer", "minimum": 1 },
+        "idempotencyKey": { "$ref": "#/$defs/id" },
+        "identity": { "$ref": "#/$defs/identity" },
+        "inputDigest": { "$ref": "#/$defs/sha256" },
+        "calculationDigest": { "$ref": "#/$defs/sha256" },
+        "state": { "const": "DispatchReady" },
+        "snapshot": { "$ref": "#/$defs/snapshot" }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "taskId", "correlationId", "routeId"],
+      "properties": {
+        "requestId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "routeId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "approvalId",
+        "routeId",
+        "taskId",
+        "correlationId",
+        "status",
+        "scope",
+        "approvedBy",
+        "approvedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-approval" },
+        "schemaVersion": { "const": 1 },
+        "approvalId": { "$ref": "#/$defs/id" },
+        "routeId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "status": { "const": "granted" },
+        "scope": { "const": "prepare-route-to-dispatch-ready" },
+        "approvedBy": { "type": "string", "minLength": 1 },
+        "approvedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "routeId",
+        "taskId",
+        "correlationId",
+        "state",
+        "domain",
+        "specialistId",
+        "approvalId",
+        "reason"
+      ],
+      "properties": {
+        "schema": { "const": "aro-route" },
+        "schemaVersion": { "const": 1 },
+        "routeId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "state": { "const": "DispatchReady" },
+        "domain": {
+          "enum": [
+            "Product",
+            "Experience",
+            "Architecture",
+            "Code",
+            "Infrastructure",
+            "Data",
+            "AI",
+            "Security",
+            "Research",
+            "Content",
+            "Coordination"
+          ]
+        },
+        "specialistId": { "$ref": "#/$defs/id" },
+        "approvalId": { "$ref": "#/$defs/id" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "evidenceId",
+        "requestId",
+        "taskId",
+        "correlationId",
+        "kind",
+        "authority",
+        "summary",
+        "observedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-control-plane-evidence" },
+        "schemaVersion": { "const": 1 },
+        "evidenceId": { "$ref": "#/$defs/id" },
+        "requestId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": ["routing", "approval", "execution", "quality"]
+        },
+        "authority": {
+          "enum": ["aro", "external-authoritative"]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "observedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "outcomeId",
+        "taskId",
+        "correlationId",
+        "outcome",
+        "reason",
+        "observedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-control-plane-outcome" },
+        "schemaVersion": { "const": 1 },
+        "outcomeId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "outcome": { "const": "APPROVED" },
+        "reason": { "type": "string", "minLength": 1 },
+        "observedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "lifecycleEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "owner",
+        "entity",
+        "requestId",
+        "taskId",
+        "routeId",
+        "correlationId",
+        "eventId",
+        "idempotencyKey",
+        "occurredAt",
+        "predecessorState",
+        "successorState",
+        "approval"
+      ],
+      "properties": {
+        "schema": { "const": "aro-lifecycle-event" },
+        "schemaVersion": { "const": 1 },
+        "owner": { "enum": ["Aro", "Human"] },
+        "entity": { "enum": ["request", "task"] },
+        "requestId": { "$ref": "#/$defs/id" },
+        "taskId": { "type": ["string", "null"] },
+        "routeId": { "type": ["string", "null"] },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "eventId": { "$ref": "#/$defs/id" },
+        "idempotencyKey": { "$ref": "#/$defs/id" },
+        "occurredAt": { "$ref": "#/$defs/dateTime" },
+        "predecessorState": {
+          "type": ["string", "null"],
+          "enum": ["Prepared", "Proposed", "Approved", "DispatchReady", null]
+        },
+        "successorState": {
+          "enum": ["Prepared", "Proposed", "Approved", "DispatchReady"]
+        },
+        "approval": {
+          "oneOf": [
+            { "$ref": "#/$defs/approval" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "owner",
+        "entity",
+        "requestId",
+        "taskId",
+        "routeId",
+        "correlationId",
+        "state",
+        "history"
+      ],
+      "properties": {
+        "schema": { "const": "aro-lifecycle-state" },
+        "schemaVersion": { "const": 1 },
+        "owner": { "const": "Aro" },
+        "entity": { "enum": ["request", "task"] },
+        "requestId": { "$ref": "#/$defs/id" },
+        "taskId": { "type": ["string", "null"] },
+        "routeId": { "type": ["string", "null"] },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "state": { "const": "DispatchReady" },
+        "history": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lifecycleEvent" }
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "route",
+        "approval",
+        "evidence",
+        "lifecycle",
+        "externalEffects"
+      ],
+      "properties": {
+        "outcome": { "$ref": "#/$defs/outcome" },
+        "route": { "$ref": "#/$defs/route" },
+        "approval": { "$ref": "#/$defs/approval" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidence" }
+        },
+        "lifecycle": { "$ref": "#/$defs/lifecycle" },
+        "externalEffects": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  }
+}

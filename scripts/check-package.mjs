@@ -10,6 +10,7 @@ const allowedExact = new Set([
   "probe/versions.json",
   "out/extension.js",
   "out/control-plane-lifecycle.js",
+  "out/durable-lifecycle-ledger.js",
   "out/evidence.js",
   "out/probe-contract.js",
 ]);

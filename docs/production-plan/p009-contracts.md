@@ -53,9 +53,13 @@ Judge, recovery, fallback, or Synthesis work.
 P017a is the in-memory Request/Task transition reduction represented by this
 module. It preserves exact history only in memory, rejects host-private fields,
 and has no external Copilot reference or terminal execution state. P017 durable
-storage is not implemented: idempotency, state, evidence, audit history,
-`Dispatched`, recovery, reconciliation, retries, cancellation, and external
-correlation remain outside this boundary.
+storage is implemented separately by `src/durable-lifecycle-ledger.ts`: the
+real extension dry-run now calls that ledger for an approved `DispatchReady`
+calculation. The ledger persists only the current local snapshot and attempt
+wrapper in single-workspace `workspaceState`; host-private state, `Dispatched`,
+terminal states, recovery, reconciliation, retries, cancellation, external
+correlation, and host operations remain outside the boundary. See the
+[Phase 4 acceptance record](phase-4-acceptance.md).
 
 ## Fixture and tests
 

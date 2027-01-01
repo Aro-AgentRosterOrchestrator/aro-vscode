@@ -110,4 +110,49 @@ exports.run = async function run() {
       `Missing completed evidence artifact for ${item.task}`,
     );
   }
+
+  const dryRun = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        __dirname,
+        "..",
+        "fixtures",
+        "control-plane-dry-run.json",
+      ),
+      "utf8",
+    ),
+  );
+  const firstDryRun = await vscode.commands.executeCommand(
+    "aro.controlPlane.dryRun",
+    dryRun.input,
+  );
+  const duplicateDryRun = await vscode.commands.executeCommand(
+    "aro.controlPlane.dryRun",
+    dryRun.input,
+  );
+  assert.equal(firstDryRun.ok, true);
+  assert.equal(firstDryRun.boundary, "dispatch-ready");
+  assert.equal(firstDryRun.disposition, "approved");
+  assert.equal(firstDryRun.persistence.duplicate, false);
+  assert.equal(duplicateDryRun.ok, true);
+  assert.equal(duplicateDryRun.persistence.duplicate, true);
+  assert.equal(
+    duplicateDryRun.persistence.eventId,
+    firstDryRun.persistence.eventId,
+  );
+
+  const staleInput = structuredClone(dryRun.input);
+  staleInput.request.constraints.push("stale-host-smoke");
+  const staleDryRun = await vscode.commands.executeCommand(
+    "aro.controlPlane.dryRun",
+    {
+      input: staleInput,
+      attempt: {
+        attemptId: firstDryRun.persistence.attemptId,
+        attemptNumber: firstDryRun.persistence.attemptNumber,
+        idempotencyKey: "idempotency-host-smoke-stale",
+      },
+    },
+  );
+  assert.deepEqual(staleDryRun, { ok: false, code: "STALE_ATTEMPT" });
 };

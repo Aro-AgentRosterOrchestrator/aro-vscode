@@ -8,8 +8,12 @@ accepted by the separate [Phase 2 acceptance record](phase-2-acceptance.md).
 Phase 3 completion is separately bounded by the
 [Phase 3 acceptance record](phase-3-acceptance.md) at base revision
 `1e8d4b7`.
-No host, dispatch, persistence, planner, Judge, model, tool, MCP, session,
-publication, or external-effect behavior is authorized by that PASS.
+Phase 4 local durability is recorded by the
+[Phase 4 acceptance record](phase-4-acceptance.md) at base revision
+`94da96c3c36eec7035bcab351794a5a43c79cc4d`.
+No host, dispatch, planner, Judge, model, tool, MCP, session, publication, or
+external-effect behavior is authorized by the Phase 3 PASS; the separate Phase
+4 record authorizes only local `DispatchReady` workspaceState persistence.
 
 ## P000 - Record the authorization baseline
 
@@ -209,7 +213,7 @@ The future gate sequence and its required evidence remain:
 | --- | --- | --- |
 | 2 | Control-plane Gate | PASS under the Phase 2 acceptance record: strict contracts, ownership, versions, Preflight consumers, and DispatchReady-only runtime evidence pass `npm run phase2:verify`. |
 | 3 | Catalog Integrity Gate | PASS under the Phase 3 acceptance record: strict in-memory artifact identity, trust, signatures, invalidation, reconciliation, inspection, and redacted export pass `npm run phase3:verify`. |
-| 4 | Durability Gate | Persistence, idempotency, reconciliation, and migration remain gated. |
+| 4 | Durability Gate | PASS under the Phase 4 acceptance record: strict local workspaceState durability, integrity, duplicate/stale/corruption handling, Phase 3 compatibility, and excluded no-replay host recovery pass `npm run phase4:verify`. |
 | 5 | Authority Boundary Gate | Host session construction, effective capability observation, exact approval, and compensation remain gated. |
 | 6 | Routing Gate | Eligibility, Planner handoff, scheduling, and bounded fallback remain gated. |
 | 7 | Model Policy Gate | Model policy, host fallback tracing, and evidence-governed policy changes remain gated. |
@@ -293,18 +297,37 @@ The future gate sequence and its required evidence remain:
 
 ## P017a - Add the pure Request and Task lifecycle calculation
 
-- **Status:** PASS for the bounded in-memory calculation; Phase 4 durability
-  remains gated.
+- **Status:** PASS for the bounded in-memory calculation; Phase 4 now persists
+  only the approved `DispatchReady` snapshot from that calculation.
 - **Evidence:** [The consolidated P009/P010/P012/P017a record](p009-contracts.md)
   ends at `DispatchReady` and excludes dispatch, terminal execution, external
   references, persistence, and recovery.
 
 ## P017 - Implement the durable lifecycle ledger
 
-- **Status:** Gated in Phase 4.
-- **Boundary:** No ledger, storage, migration, append-only persistence, restart
-  recovery, or durable idempotency exists. Terminal completion remains
-  impossible without authoritative external execution and quality evidence.
+- **Status:** Implemented as strict v1 local workspaceState durability.
+- **Evidence:** `src/durable-lifecycle-ledger.ts`,
+  `schema/control-plane/durable-lifecycle.v1.schema.json`, Phase 4 fixtures,
+  tests, verifier, and the real `aro.controlPlane.dryRun` integration.
+- **Boundary:** The ledger stores only the current `DispatchReady` calculation,
+  exact approval/route identity, attempt metadata, local lifecycle history,
+  sequence/checksum integrity, and no external effects. It has no host-private
+  state, operation, terminal state, or migration.
+- **Validation:** Restart reconstruction, exact duplicate no-op, stale attempt,
+  idempotency conflict, corruption, unknown version, strict schema, and
+  host-private rejection are exercised without host operations.
+
+## P018 - Close ambiguity-safe host recovery
+
+- **Status:** `Excluded` under the Phase 1 boundary; no host recovery runtime
+  is implemented.
+- **Evidence:** `test/fixtures/phase-4-gate.json` and Phase 4 gate tests model
+  missing correlation, missing authoritative evidence, cancellation,
+  disconnect, and host recovery.
+- **Disposition:** Each case remains `outcome unknown`, has replay prohibited,
+  and cannot be converted into completion, retry-safe, cancellation, rollback,
+  or authoritative outcome. The local ledger performs no operation
+  reconciliation and never replays externally effective work.
 
 ## Portable Phase 1 evidence
 

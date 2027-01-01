@@ -1,21 +1,26 @@
 # Aro VS Code prototype
 
-This repository currently contains two real runtime paths:
+This repository currently contains three real runtime paths:
 
 1. version-pinned, no-mutation Extension Host/AHP evidence collection; and
-2. the in-memory Request-to-`DispatchReady` control-plane dry run.
+2. the Request-to-`DispatchReady` control-plane dry run; and
+3. strict local `workspaceState` persistence of that `DispatchReady`
+   calculation through an integrity-checked lifecycle ledger.
 
 The Phase 0 authorization is bound to revision
 `21020e3d02d83d999bb5e061c7438f3bea88aec1`. It authorizes work only within
 the recorded approved ADR boundary. Phase 2 is accepted separately by the
 [Phase 2 acceptance record](docs/production-plan/phase-2-acceptance.md), which
 names the applicable base revision, scope, approver, and exclusions.
+Phase 4 local durability is recorded separately by the
+[Phase 4 acceptance record](docs/production-plan/phase-4-acceptance.md).
 
 Everything else remains gated by the existing
 [production plan](docs/production-plan/production-plan.md) and its documented
-phase gates. Host, session, model, tool, MCP, dispatch, persistence, network,
-publication, UI, and external-effect capabilities are not implemented here;
-the absence of a runtime path is intentional, not a compatibility fallback.
+phase gates. Persistence is limited to the local pre-dispatch ledger. Host,
+session, model, tool, MCP, dispatch, network, publication, UI, and
+external-effect capabilities are not implemented here; the absence of a
+runtime path is intentional, not a compatibility fallback.
 
 ## Development
 
@@ -32,9 +37,10 @@ npm test
 
 The published npm/extension payload is an explicit runtime allowlist:
 `package.json`, this README, `out/extension.js`,
-`out/control-plane-lifecycle.js`, `out/evidence.js`, `out/probe-contract.js`,
-and `probe/versions.json`. Source, scripts, schemas, configuration, TypeScript
-configuration, editor settings, tests, and documentation are development-only.
+`out/control-plane-lifecycle.js`, `out/durable-lifecycle-ledger.js`,
+`out/evidence.js`, `out/probe-contract.js`, and `probe/versions.json`. Source,
+scripts, schemas, configuration, TypeScript configuration, editor settings,
+tests, and documentation are development-only.
 
 ## Portable Phase 1 evidence
 
