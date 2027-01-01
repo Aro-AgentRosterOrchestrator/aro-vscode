@@ -1,0 +1,16 @@
+{
+  "files.exclude": {
+    "**/.task-temp": true,
+    "**/.vscode-test": true,
+    "**/node_modules": true,
+    "**/out": true,
+    "**/test-results": true
+  },
+  "search.exclude": {
+    "**/.task-temp": true,
+    "**/.vscode-test": true,
+    "**/node_modules": true,
+    "**/out": true,
+    "**/test-results": true
+  }
+}

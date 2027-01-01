@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 
-import { validatePhase2GateFixture } from "../.task-temp/gate-out/test/support/control-plane-phase2-gate.js";
+import { validatePhase2GateFixture } from "../.task-temp/gate-out/test/gates/control-plane-phase2-gate.js";
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

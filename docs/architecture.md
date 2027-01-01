@@ -21,7 +21,7 @@ accepted by the separate
 machine-validated by `npm run phase2:verify`. The PASS is limited to v1
 contracts, ownership declarations, transition fixtures, code catalogs, Preflight
 outcome consumers, and the existing DispatchReady-only reducer. Declarative
-Phase 2 and Phase 3 gate contracts and validators live under `test/support/`
+Phase 2 and Phase 3 gate contracts and validators live under `test/gates/`
 and compile only into the ignored gate-output directory; they are not extension
 runtime or package code.
 

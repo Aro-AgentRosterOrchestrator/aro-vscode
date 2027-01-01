@@ -7,9 +7,9 @@ under the [Phase 2 acceptance record](phase-2-acceptance.md).
 version-1 Request, Task, Route, Approval, Evidence, and Outcome contracts used
 by the dispatch-ready dry run. The declarative DomainCatalog, code catalog,
 Dependency, SpecialistPlan, JudgeResult, Completion, ownership, and Preflight
-contracts and validators are gate-only support under `test/support/`.
+contracts and validators are gate-only support under `test/gates/`.
 `schema/control-plane/lifecycle.v1.schema.json` remains the single strict
-schema vocabulary; `test/support/control-plane-phase2-gate.ts` is the
+schema vocabulary; `test/gates/control-plane-phase2-gate.ts` is the
 fixture-only verifier for the complete Phase 2 evidence packet.
 
 The bounded executable transition model remains intentionally finite, with the

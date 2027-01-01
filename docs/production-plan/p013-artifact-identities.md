@@ -22,7 +22,7 @@ Only Aro-owned `aro-agents` agent origins and `aro-skills` skill origins may be
 contract admits no tool, permission, trust-grant, raw-definition, activation,
 or runtime-operation fields for skills or any other catalog record.
 
-Implementation: `test/support/artifact-catalog.ts`,
+Implementation: `test/gates/artifact-catalog.ts`,
 `schema/control-plane/artifact-catalog.v1.schema.json`, and the Phase 3 gate
 fixture. This is gate-only policy evidence in memory; it is not compiled into or
 packaged with the extension runtime and does not replace or access a host
