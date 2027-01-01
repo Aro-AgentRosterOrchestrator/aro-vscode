@@ -222,7 +222,7 @@ The future gate sequence and its required evidence remain:
 | 4 | Durability Gate | PASS under the Phase 4 acceptance record: strict local workspaceState durability, integrity, duplicate/stale/corruption handling, Phase 3 compatibility, and excluded no-replay host recovery pass `npm run phase4:verify`. |
 | 5 | Authority Boundary Gate | PASS for the fail-closed `test/gates` authority contract only. Real session construction, selection/effective/permission observation, approval persistence, tool/MCP/skill/model execution, compensation, cost/behavior, Skills-over-MCP, and side effects remain Excluded pending exact future approval. |
 | 6 | Routing Gate | PASS under the Phase 6 acceptance record: conservative eligibility, deterministic specialist-plan-gated scheduling, exhaustive bounded fallback, visible gaps, and no execution pass `npm run phase6:verify`. |
-| 7 | Model Policy Gate | Model policy, host fallback tracing, and evidence-governed policy changes remain gated. |
+| 7 | Model Policy Gate | CONTRACT-ONLY PASS at base `1ebcf59`: strict synthetic policy, precedence, fallback, evidence, weighting, learned-policy, and independent-review gates pass `npm run phase7:verify`; host observation, selection, execution, real evidence, and policy mutation remain Excluded. |
 | 8 | Quality Gate | Read-only Judges and independent Synthesis remain gated. |
 | 9 | Evolution Gate | Gap evidence, independent proposals, apply, regression, and compensation remain gated. |
 | 10 | Trust Gate | Preferences, diagnostics, and security/privacy controls remain gated. |
@@ -378,6 +378,34 @@ The future gate sequence and its required evidence remain:
 - **Excluded:** host/session/model/tool/MCP/skill execution, dispatch,
   substantive reasoning, terminal state, replay, and external effects remain
   unavailable.
+
+## P027-P032 - Phase 7 model policy contracts
+
+- **Status:** Contract-only implementation PASS under the
+  [Phase 7 acceptance record](phase-7-acceptance.md), pending the parent
+  independent audit.
+- **Evidence:** `test/gates/control-plane-phase7-gate.ts`,
+  `test/fixtures/phase-7-gate.json`,
+  `schema/control-plane/model-policy-gate.v1.schema.json`, focused tests, and
+  `npm run phase7:verify`.
+- **P027:** deterministic hard global → task → Workspace → User →
+  learned/default → Copilot fallback precedence is verified; no lower scope can
+  override a hard-global block, and host-observed availability defeats
+  declarations.
+- **P028:** evidence records require provenance, comparable version inputs,
+  freshness, refresh triggers, and revocation; stale or revoked evidence is not
+  accepted.
+- **P029:** requested, contract-resolved, and actual identities are separate;
+  deterministic fallback reasons are fixture-verified and actual remains
+  unobserved. No host call or model selection occurs.
+- **P030:** synthetic weighting retains eligibility gates, and unknown quality
+  cannot be labeled best. No cost, latency, or quality measurement is claimed.
+- **P031:** the 10-comparable-task / 70% / zero-critical / 30-confidence
+  candidate thresholds remain unvalidated and disabled.
+- **P032:** if no independently eligible, available model family exists, the
+  review contract fails closed without claiming an independent review.
+- **Excluded:** real host availability, selection, actual identity, execution,
+  measured evidence, policy activation/mutation, and all external effects.
 
 ## Portable Phase 1 evidence
 

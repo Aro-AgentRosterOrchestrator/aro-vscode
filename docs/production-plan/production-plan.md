@@ -678,6 +678,17 @@ without claiming unsupported quality or mutating policy silently.
 **Model Policy Gate:** Every model decision is host-compatible, reproducible,
 policy-compliant, and attributable with deterministic fallback.
 
+At base `1ebcf59`, the authorized contract-only slice passes
+`npm run phase7:verify` under the
+[Phase 7 acceptance record](phase-7-acceptance.md). P027-P032 strict synthetic
+fixtures verify precedence, hard-global blocking, separate requested/resolved/
+unobserved-actual identities, host-observed availability authority, unknown
+compatibility failure, evidence provenance/freshness/revocation, weighting
+eligibility, disabled unvalidated learned thresholds, and degraded review
+fail-closed behavior. This slice performs no host call, model selection,
+execution, measurement, or policy mutation. VAL-006 through VAL-010 and all
+real model behavior remain open; contract fixtures are not real-host evidence.
+
 ## Phase 8 — Judges and Synthesis
 
 ### Objective

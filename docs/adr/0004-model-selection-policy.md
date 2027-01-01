@@ -66,6 +66,13 @@ Requested-model fallback behavior also requires executable proof. See
 [VAL-006](validation-register.md#val-006-trusted-model-evidence-refresh)
 through [VAL-010](validation-register.md#val-010-learned-model-profile-thresholds).
 
+At base `1ebcf59`, the Phase 7 test-only contract gate implements the policy
+shape and fail-closed invariants without host or model operation. Synthetic
+fixtures verify the contract only; they do not close VAL-006 through VAL-010
+or authorize real-host fallback, selection, measurements, learned activation,
+or review execution. Learned-profile thresholds remain unvalidated and
+disabled.
+
 ## Decision sources
 
 - Confirmed compatibility, precedence, availability, feedback, and change

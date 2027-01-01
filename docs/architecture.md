@@ -41,7 +41,10 @@ under the [Phase 5 acceptance record](production-plan/phase-5-acceptance.md)
 and `npm run phase5:verify`; it creates no runtime path or package entry.
 Phase 6 runtime coordination is bounded by the
 [Phase 6 acceptance record](production-plan/phase-6-acceptance.md) and
-`npm run phase6:verify`.
+`npm run phase6:verify`. Phase 7 is a development-only contract boundary under
+the [Phase 7 acceptance record](production-plan/phase-7-acceptance.md) and
+`npm run phase7:verify`; it creates no runtime path, model host path, model
+selection path, or package entry.
 
 The package payload is explicitly limited to `out/extension.js`,
 `out/control-plane-lifecycle.js`, `out/durable-lifecycle-ledger.js`,
@@ -52,8 +55,10 @@ package metadata and the approved version manifest.
 
 Phase 3 and Phase 4 runtime boundaries are accepted only as documented above.
 Phase 5 has a contract-only gate PASS; its real host/runtime behavior remains
-Excluded. Phase 6 has an in-memory no-execution Routing Gate PASS. Phases 7–13
-remain documented and gated in the
+Excluded. Phase 6 has an in-memory no-execution Routing Gate PASS. Phase 7 has a
+test-only Model Policy Gate PASS bounded to synthetic contracts; actual model
+availability, selection, execution, learned activation, measurement, and review
+remain Excluded. Phases 8–13 remain documented and gated in the
 [production plan](production-plan/production-plan.md). There is no executable
 capability registry, hidden gate-inspection command, or placeholder adapter.
 Future work must enter through its named phase gate and the applicable Approved

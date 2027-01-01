@@ -23,6 +23,11 @@ execution scheduling, and bounded least-privileged fallback through
 [the Phase 6 acceptance record](docs/production-plan/phase-6-acceptance.md).
 It performs no dispatch or external operation and persists only the resulting
 Phase 4 `DispatchReady` snapshot.
+Phase 7 adds a test-only strict model-policy contract under
+[the Phase 7 acceptance record](docs/production-plan/phase-7-acceptance.md).
+It uses synthetic fixtures to verify precedence, fallback, evidence, weighting,
+disabled learned policy, and review-independence invariants without a host
+call, model selection, execution, or package entry.
 
 Everything else remains gated by the existing
 [production plan](docs/production-plan/production-plan.md) and its documented
@@ -38,6 +43,7 @@ npm ci
 npm run lint
 npm run build
 npm test
+npm run phase7:verify
 ```
 
 `npm run test:host` runs the separately bounded host probe. See
