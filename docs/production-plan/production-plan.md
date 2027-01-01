@@ -391,9 +391,11 @@ or changed artifacts from activating.
 
 ### Blockers and open decisions
 
-- Catalog storage and invalidation mechanics.
-- Artifact signature formats supported by the target host.
-- External provenance-source policy and review criteria.
+- Durable catalog storage remains a Phase 4 concern.
+- VAL-017 exact-format signed/tampered/unsigned operational proof remains open;
+  Phase 3 therefore keeps per-artifact signature support `unsupported`.
+- External provenance-source policy and approval criteria remain descriptive
+  review policy; no discovery or external activation adapter exists.
 
 ### Non-goals
 
@@ -405,6 +407,15 @@ or changed artifacts from activating.
 
 **Catalog Integrity Gate:** Changing any protected identity blocks new use and
 produces the required review and reconciliation events.
+
+**Disposition:** **PASS under the**
+[Phase 3 acceptance record](phase-3-acceptance.md).
+`npm run phase3:verify` validates strict v1 identities, Aro-only inherent trust,
+unsupported signature handling, digest-change history/review blocking,
+in-flight reconciliation, inspection, and allowlisted redacted export. This
+gate is in-memory policy only and does not authorize host activation,
+persistence, network, dispatch, model/tool/MCP/session operations, publication,
+or any external effect.
 
 ## Phase 4 — Durable Request and Task lifecycle
 

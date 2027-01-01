@@ -1,12 +1,23 @@
 # P014 digest-change review block
 
-**Status:** uncommitted worktree proposal; not accepted and Phase 3 gated.
+**Status:** Implemented within the bounded in-memory Phase 3 catalog.
 
-When a concrete catalog consumer exists, a supplied old/new identity event must
-block activation of the new digest until the exact identity is reviewed.
-Approval makes the identity eligible; rejection remains blocked.
+Registering a changed digest or version creates a different exact identity. The
+old identity remains immutable historical state. The new identity is forcibly
+`pending-review` even if a caller supplies approval, and remains ineligible for
+policy activation until that exact identity receives an explicit compatible
+review.
 
-No digest is currently discovered or computed. There is no catalog,
-persistence, in-flight reconciliation, activation implementation, host
-mutation, or execution outcome. Runtime implementation remains separate from
-the identity contract.
+The reducer emits deterministic events for:
+
+- new-identity review requirements;
+- replacement of the logical current identity;
+- reconciliation of every tracked in-flight reference to the old identity.
+
+Exact duplicate registration is idempotent. Conflicting metadata for the same
+identity, conflicting reference reuse, or a missing identity fails closed.
+Historical approval is never copied or rewritten.
+
+This reconciliation is in-memory policy bookkeeping only. It does not contact a
+host, persist, dispatch, cancel, or mutate a session, model, tool, MCP server,
+skill, or agent.

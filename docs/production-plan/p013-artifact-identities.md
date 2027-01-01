@@ -1,12 +1,28 @@
-# P013 minimal artifact identity
+# P013 artifact identity catalog
 
-**Status:** uncommitted worktree proposal; not accepted and Phase 3 gated.
+**Status:** Implemented and accepted as a bounded in-memory Phase 3 policy slice
+under [phase-3-acceptance.md](phase-3-acceptance.md).
 
-The minimum future identity requires an artifact identifier, kind, source
-identifier, version, SHA-256 digest, review state, and descriptive signature
-state. It must not carry grants, trust, provenance, locators, activation,
-catalog, discovery, or runtime policy.
+The v1 catalog has independent `agent`, `skill`, `tool`, `mcp`, and `model`
+records. Every exact identity contains:
 
-Implementation is deferred until a catalog consumer requires this contract.
-Signature state remains descriptive; P015 does not prove a `verified`
-per-artifact signature.
+- `sourceType`, `sourceId`, `name`, `version`, and lower-case SHA-256;
+- declared, observed, inferred, verified, or user-override provenance;
+- automatic, confirmed, or user-override routing provenance;
+- trust, compatibility, review, and descriptive signature metadata.
+
+The identity key is deterministic and derived from kind, source, name, version,
+and digest. Exact identity fields are immutable. Review is separate mutable
+policy metadata on that exact identity. Compatibility also carries independent
+provenance, so an explicit observed compatibility state replaces an older
+declaration without changing the exact identity.
+
+Only Aro-owned `aro-agents` agent origins and `aro-skills` skill origins may be
+`inherently-trusted`. All other origins are reviewable or blocked. The strict
+contract admits no tool, permission, trust-grant, raw-definition, activation,
+or runtime-operation fields for skills or any other catalog record.
+
+Implementation: `src/artifact-catalog.ts`,
+`schema/control-plane/artifact-catalog.v1.schema.json`, and the Phase 3 gate
+fixture. This is a policy overlay in memory; it does not replace a host registry
+or access one.

@@ -4,9 +4,10 @@
 
 The Phase 0 authorization is historical and bound to repository revision
 `21020e3d02d83d999bb5e061c7438f3bea88aec1`. The Phase 2 implementation is
-accepted by the separate [Phase 2 acceptance record](phase-2-acceptance.md)
-and has a machine-validated PASS recorded with the implementation commit. The
-record is not Phase 3+ authority.
+accepted by the separate [Phase 2 acceptance record](phase-2-acceptance.md).
+Phase 3 completion is separately bounded by the
+[Phase 3 acceptance record](phase-3-acceptance.md) at base revision
+`1e8d4b7`.
 No host, dispatch, persistence, planner, Judge, model, tool, MCP, session,
 publication, or external-effect behavior is authorized by that PASS.
 
@@ -207,7 +208,7 @@ The future gate sequence and its required evidence remain:
 | Phase | Gate | Current disposition |
 | --- | --- | --- |
 | 2 | Control-plane Gate | PASS under the Phase 2 acceptance record: strict contracts, ownership, versions, Preflight consumers, and DispatchReady-only runtime evidence pass `npm run phase2:verify`. |
-| 3 | Catalog Integrity Gate | Artifact identity, signature, invalidation, and inspection capabilities remain gated. |
+| 3 | Catalog Integrity Gate | PASS under the Phase 3 acceptance record: strict in-memory artifact identity, trust, signatures, invalidation, reconciliation, inspection, and redacted export pass `npm run phase3:verify`. |
 | 4 | Durability Gate | Persistence, idempotency, reconciliation, and migration remain gated. |
 | 5 | Authority Boundary Gate | Host session construction, effective capability observation, exact approval, and compensation remain gated. |
 | 6 | Routing Gate | Eligibility, Planner handoff, scheduling, and bounded fallback remain gated. |
@@ -257,22 +258,25 @@ The future gate sequence and its required evidence remain:
 
 ## P013 - Implement artifact identity records
 
-- **Status:** Uncommitted documentation and Phase 3 gated; no accepted catalog
-  or activation implementation exists.
-- **Evidence:** [P013 disposition](p013-artifact-identities.md) retains the
-  minimal requirements as documentation until a real catalog consumer exists.
+- **Status:** Implemented as a strict in-memory v1 catalog policy.
+- **Evidence:** [P013 record](p013-artifact-identities.md), TypeScript runtime,
+  schema, and Phase 3 fixture cover all five artifact kinds, provenance, trust,
+  review, compatibility, and signature metadata.
+- **Boundary:** The catalog is not discovery, host registry replacement,
+  persistence, activation, or capability granting.
 
 ## P014 - Enforce digest-change invalidation
 
-- **Status:** Uncommitted documentation and Phase 3 gated; no accepted
-  invalidation consumer or activation policy exists.
-- **Evidence:** [P014 disposition](p014-digest-invalidation.md) records the
-  review-block requirement without an activation consumer or runtime policy.
+- **Status:** Implemented as in-memory exact-identity policy.
+- **Evidence:** [P014 record](p014-digest-invalidation.md) and tests prove that
+  changed identities are pending review, old identities remain historical, and
+  tracked in-flight references receive reconciliation events.
+- **Validation:** Duplicate delivery is idempotent; conflicts and historical
+  activation fail closed.
 
 ## P015 - Validate signature-verification formats
 
-- **Status:** Uncommitted, unaccepted boundary evidence; the operational
-  capability and Phase 3 gate remain open.
+- **Status:** Exact-version unsupported boundary is preserved and enforced.
 - **Evidence:** [P015 signature-boundary evidence](p015-signature-boundary.md)
   records per-artifact verification as Unsupported for VS Code 1.151.1/AHP
   1.0.0 and the narrow Marketplace package-install exception.
@@ -281,11 +285,11 @@ The future gate sequence and its required evidence remain:
 
 ## P016 - Add catalog inspection and export
 
-- **Status:** Uncommitted documentation and Phase 3 gated; no accepted
-  generalized inspection/export machinery is implemented.
-- **Evidence:** [P016 disposition](p016-catalog-inspection.md) records that
-  catalog inspection/export, redaction, canonicalization, and truncation await
-  a concrete consumer and disclosure boundary.
+- **Status:** Implemented as deterministic read-only inspection and redacted
+  in-memory export.
+- **Evidence:** [P016 record](p016-catalog-inspection.md), strict export schema,
+  and tests enforce the allowlist and absence of raw source identifiers,
+  reviewer metadata, definitions, and private paths.
 
 ## P017a - Add the pure Request and Task lifecycle calculation
 
