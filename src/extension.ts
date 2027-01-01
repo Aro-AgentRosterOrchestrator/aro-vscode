@@ -1750,7 +1750,7 @@ export function activate(context: vscode.ExtensionContext): void {
         );
       } else if (result.disposition === "planning") {
         void vscode.window.showInformationMessage(
-          `Aro requires planning: ${result.outcome.outcome}`,
+          `Aro requires planning: ${result.recoverySignal ?? result.outcome.outcome}`,
         );
       } else {
         void vscode.window.showInformationMessage(

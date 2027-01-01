@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-control-plane/routing-planning/v1",
+  "title": "Aro Phase 6 routing and planning gate",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$"
+    },
+    "role": {
+      "enum": ["Reader", "Writer", "Operator", "Publisher"]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "expectedOutput"],
+      "properties": {
+        "intent": { "type": "string", "minLength": 1 },
+        "expectedOutput": { "type": "string", "minLength": 1 }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskId",
+        "correlationId",
+        "domain",
+        "expectedOutput",
+        "dependencies",
+        "suggestedSkills"
+      ],
+      "properties": {
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "domain": { "type": "string", "minLength": 1 },
+        "expectedOutput": { "type": "string", "minLength": 1 },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "suggestedSkills": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "requiredRole": { "$ref": "#/$defs/role" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["routeId", "domain", "specialistId", "externalEffect"],
+      "properties": {
+        "routeId": { "$ref": "#/$defs/id" },
+        "domain": { "type": "string", "minLength": 1 },
+        "specialistId": { "$ref": "#/$defs/id" },
+        "role": { "$ref": "#/$defs/role" },
+        "fallback": { "type": "boolean" },
+        "externalEffect": { "type": "boolean" },
+        "skills": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "planId",
+        "taskId",
+        "correlationId",
+        "specialistId",
+        "steps",
+        "dependencyIds",
+        "risk",
+        "suggestedSkills",
+        "plannedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-specialist-plan" },
+        "schemaVersion": { "const": 1 },
+        "planId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "specialistId": { "$ref": "#/$defs/id" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dependencyIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "risk": { "enum": ["low", "medium", "high", "critical"] },
+        "suggestedSkills": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "plannedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal", "taskId", "attempt", "reason"],
+      "properties": {
+        "signal": {
+          "enum": [
+            "REPLAN_REQUIRED",
+            "REWORK_REQUIRED",
+            "CLARIFICATION_REQUIRED",
+            "NO_RIGHT_FIT",
+            "REJECTED"
+          ]
+        },
+        "taskId": { "$ref": "#/$defs/id" },
+        "attempt": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "clarificationOwner": {
+          "enum": ["intent", "decomposition", "ambiguous"]
+        },
+        "requiredRole": { "$ref": "#/$defs/role" },
+        "authorizedRole": { "$ref": "#/$defs/role" },
+        "originalSpecialistId": { "$ref": "#/$defs/id" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "tasks",
+        "candidates",
+        "plans",
+        "recoveries",
+        "maxAttempts"
+      ],
+      "properties": {
+        "request": { "$ref": "#/$defs/request" },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/task" }
+        },
+        "candidates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/candidate" }
+        },
+        "plans": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/plan" }
+        },
+        "recoveries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/recovery" }
+        },
+        "maxAttempts": { "const": 3 }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "maxAttempts",
+    "direct",
+    "graph",
+    "recoveries",
+    "expectations"
+  ],
+  "properties": {
+    "schema": { "const": "aro-phase-6-gate-fixture" },
+    "schemaVersion": { "const": 1 },
+    "maxAttempts": { "const": 3 },
+    "direct": { "$ref": "#/$defs/scenario" },
+    "graph": { "$ref": "#/$defs/scenario" },
+    "recoveries": { "$ref": "#/$defs/scenario" },
+    "expectations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "directMode",
+        "graphOrder",
+        "recoveryOwners",
+        "fallbackRoute",
+        "executionPerformed",
+        "externalEffects",
+        "authorityBroadened"
+      ],
+      "properties": {
+        "directMode": { "const": "direct" },
+        "graphOrder": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "recoveryOwners": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "prefixItems": [
+            { "const": "Planning" },
+            { "const": "Specialist" },
+            { "const": "Planning" },
+            { "const": "Fallback" },
+            { "const": "Fallback" }
+          ],
+          "items": false
+        },
+        "fallbackRoute": { "$ref": "#/$defs/id" },
+        "executionPerformed": { "const": false },
+        "externalEffects": {
+          "type": "array",
+          "maxItems": 0,
+          "items": false
+        },
+        "authorityBroadened": { "const": false }
+      }
+    }
+  }
+}

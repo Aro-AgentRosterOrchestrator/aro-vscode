@@ -7,6 +7,7 @@
   },
   "include": [
     "src/control-plane-lifecycle.ts",
+    "src/routing-planner.ts",
     "src/durable-lifecycle-ledger.ts",
     "src/evidence.ts",
     "test/gates/**/*.ts"

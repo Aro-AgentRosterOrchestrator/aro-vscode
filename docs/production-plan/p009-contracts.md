@@ -30,6 +30,10 @@ transitions above are enabled by the runtime reducer: Aro prepares and proposes,
 Human approves, and Aro marks the route dispatch-ready. All other transitions
 are declarative contract evidence and do not create an execution path.
 
+Phase 6 adds in-memory routing, graph planning, and bounded recovery to this
+dry-run boundary without enabling planner reasoning, specialist execution, or
+dispatch. See the [Phase 6 acceptance record](phase-6-acceptance.md).
+
 `Dispatched`, `Executing`, `Completed`, failure, and cancellation are absent.
 Completed or any other terminal execution result cannot be created from this
 module. Aro does not own terminal execution: authoritative external execution
@@ -46,9 +50,9 @@ ownership, and transition codes. P012 contributes the version-1 `APPROVED`,
 `REPLAN_REQUIRED`, `CLARIFICATION_REQUIRED`, `NO_RIGHT_FIT`, and `REJECTED`
 outcomes. The fixture has one deterministic transition for every outcome across
 routing, Judge, recovery, and Synthesis consumers. These rows are contracts:
-the runtime still implements only `APPROVED`, `CLARIFICATION_REQUIRED`, and
-`NO_RIGHT_FIT` on its existing bounded dry-run path and performs no planner,
-Judge, recovery, fallback, or Synthesis work.
+the runtime now coordinates P024-P026 planning and fallback transitions while
+continuing to produce only in-memory coordination contracts; it does not invoke
+a planner, Judge, specialist, host, or Synthesis operation.
 
 P017a is the in-memory Request/Task transition reduction represented by this
 module. It preserves exact history only in memory, rejects host-private fields,

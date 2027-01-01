@@ -6,11 +6,14 @@
 `aro.controlPlane.dryRun` command. The dry run delegates to
 `runDispatchReadyDryRun` in `src/control-plane-lifecycle.ts`, then persists an
 approved `DispatchReady` result through `src/durable-lifecycle-ledger.ts`.
-The pure calculation validates supplied data, selects one exact-domain route,
-requires narrow approval, and stops at `DispatchReady`. The ledger is the only
-persistence path: it writes a strict, integrity-checked snapshot to the
-single-workspace VS Code `workspaceState`. Neither module has a host, dispatch,
-network, model, tool, MCP, publication, or external-effect path.
+`src/routing-planner.ts` performs the Phase 6 in-memory eligibility, graph,
+specialist-plan, and bounded fallback calculation before that boundary. The
+calculation selects a direct route only under conservative structured checks;
+otherwise it returns Planning. The ledger is the only persistence path and
+writes only the resulting strict, integrity-checked `DispatchReady` snapshot
+to single-workspace VS Code `workspaceState`. Planning schedules and recovery
+evidence remain in memory. Neither module has a host, dispatch, network, model,
+tool, MCP, skill, publication, or external-effect path.
 
 The ledger stores local identity, attempt, idempotency, route/approval binding,
 four-state lifecycle history, and append-only sequence/checksum metadata. It
@@ -36,17 +39,21 @@ runtime or package code. Phase 4 is separately bounded by the
 `npm run phase4:verify`. The Phase 5 authority policy is likewise gate-only
 under the [Phase 5 acceptance record](production-plan/phase-5-acceptance.md)
 and `npm run phase5:verify`; it creates no runtime path or package entry.
+Phase 6 runtime coordination is bounded by the
+[Phase 6 acceptance record](production-plan/phase-6-acceptance.md) and
+`npm run phase6:verify`.
 
 The package payload is explicitly limited to `out/extension.js`,
 `out/control-plane-lifecycle.js`, `out/durable-lifecycle-ledger.js`,
-`out/evidence.js`, and `out/probe-contract.js`, plus package metadata and the
-approved version manifest.
+`out/routing-planner.js`, `out/evidence.js`, and `out/probe-contract.js`, plus
+package metadata and the approved version manifest.
 
 ## Future capability boundary
 
 Phase 3 and Phase 4 runtime boundaries are accepted only as documented above.
 Phase 5 has a contract-only gate PASS; its real host/runtime behavior remains
-Excluded. Phases 6–13 remain documented and gated in the
+Excluded. Phase 6 has an in-memory no-execution Routing Gate PASS. Phases 7–13
+remain documented and gated in the
 [production plan](production-plan/production-plan.md). There is no executable
 capability registry, hidden gate-inspection command, or placeholder adapter.
 Future work must enter through its named phase gate and the applicable Approved
@@ -58,7 +65,7 @@ ADR, rather than treating this dry run as general implementation authority.
 flowchart LR
   Evidence["Existing Phase 1 host evidence"] --> DryRun["DispatchReady dry run (implemented)"]
   DryRun --> Ledger["Local workspaceState ledger (implemented)"]
-  Plan["Production plan and ADR phase gates"] --> Gates["Phase 5 runtime Excluded; Phases 6–13 blocked"]
+  Plan["Production plan and ADR phase gates"] --> Gates["Phase 5 runtime Excluded; Phase 6 Planning only; Phases 7–13 blocked"]
   Gates -. "must be explicitly authorized" .-> Future["Future implementation (absent)"]
 ```
 

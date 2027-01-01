@@ -596,11 +596,14 @@ through all fallback and recovery paths.
   missing.
 - Recovery cannot loop without bounded progress and cost controls.
 
-### Blockers and open decisions
+### Blockers and exclusions
 
-- Eligibility thresholds and cost accounting for direct routing.
-- Replan and reroute attempt limits.
-- User interruption policy for material recovery risk or cost.
+- Direct-routing thresholds are intentionally the conservative P024 structural
+  checks, not semantic reasoning or cost measurement.
+- Recovery is bounded at three attempts; material-risk or cost-driven user
+  interruption remains outside this no-execution phase.
+- Planner, specialist, host, Judge, and external execution authority remains
+  Excluded.
 
 ### Non-goals
 
@@ -610,8 +613,13 @@ through all fallback and recovery paths.
 
 ### Gate
 
-**Routing Gate:** The scenario matrix proves deterministic, bounded, and
-least-privileged routing and fallback across every required transition.
+**Disposition:** **PASS under the**
+[Phase 6 acceptance record](phase-6-acceptance.md).
+`npm run phase6:verify` proves conservative direct eligibility, deterministic
+specialist-plan-gated scheduling, every required recovery transition, bounded
+attempts, and least-privileged fallback without execution. The durable ledger
+continues to store only resulting `DispatchReady` state. Host/session/model/
+tool/MCP/skill execution, dispatch, and external effects remain Excluded.
 
 ## Phase 7 — Model policy and evidence
 

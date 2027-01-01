@@ -34,12 +34,14 @@
       {
         "routeId": "route-code-001",
         "domain": "Code",
-        "specialistId": "specialist-code-001"
+        "specialistId": "specialist-code-001",
+        "externalEffect": false
       },
       {
         "routeId": "route-security-001",
         "domain": "Security",
-        "specialistId": "specialist-security-001"
+        "specialistId": "specialist-security-001",
+        "externalEffect": false
       }
     ],
     "approval": {

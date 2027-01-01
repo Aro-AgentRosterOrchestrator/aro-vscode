@@ -1,3 +1,15 @@
+import {
+  calculateRoutingPlan,
+  validateRoutingCandidate,
+  type RecoveryRequest,
+  type RoutingCandidate,
+  type RecoverySignal,
+  type RoutingPlan,
+  type SpecialistPlan,
+  type RoutingTask,
+  type RoleBaseline,
+} from "./routing-planner";
+
 export const CONTROL_PLANE_SCHEMA_VERSION = 1 as const;
 export const DISPATCH_READY_APPROVAL_SCOPE = "prepare-route-to-dispatch-ready";
 
@@ -64,6 +76,10 @@ export interface RouteCandidate {
   readonly routeId: string;
   readonly domain: Domain;
   readonly specialistId: string;
+  readonly role?: RoleBaseline;
+  readonly fallback?: boolean;
+  readonly externalEffect?: boolean;
+  readonly skills?: readonly string[];
 }
 
 export interface RouteContract {
@@ -183,6 +199,12 @@ export interface DispatchReadyDryRunInput {
   readonly task: TaskContract;
   readonly candidates: readonly RouteCandidate[];
   readonly approval: ApprovalContract;
+  readonly routing?: {
+    readonly tasks?: readonly RoutingTask[];
+    readonly plans?: readonly SpecialistPlan[];
+    readonly recoveries?: readonly RecoveryRequest[];
+    readonly maxAttempts?: number;
+  };
 }
 
 export type DispatchReadyDryRunResult =
@@ -191,9 +213,11 @@ export type DispatchReadyDryRunResult =
       readonly boundary: "dispatch-ready";
       readonly disposition: "approved" | "planning";
       readonly outcome: OutcomeContract;
+      readonly recoverySignal: RecoverySignal | null;
       readonly route: RouteContract | null;
       readonly evidence: readonly EvidenceContract[];
       readonly lifecycle: LifecycleState | null;
+      readonly routing: RoutingPlan;
       readonly externalEffects: readonly [];
     }
   | { readonly ok: false; readonly code: ControlPlaneErrorCode };
@@ -555,10 +579,8 @@ function ownerForRuntimeTransition(
 function validateCandidate(value: unknown): value is RouteCandidate {
   return (
     isRecord(value) &&
-    exactKeys(value, ["routeId", "domain", "specialistId"]) &&
-    isId(value.routeId) &&
-    isDomain(value.domain) &&
-    isId(value.specialistId)
+    validateRoutingCandidate(value) &&
+    isDomain(value.domain)
   );
 }
 
@@ -784,10 +806,14 @@ function deepFreeze(value: unknown): void {
 export function runDispatchReadyDryRun(
   value: unknown,
 ): DispatchReadyDryRunResult {
+  const topLevelKeys =
+    isRecord(value) && Object.hasOwn(value, "routing")
+      ? ["request", "task", "candidates", "approval", "routing"]
+      : ["request", "task", "candidates", "approval"];
   if (
     !isRecord(value) ||
     containsHostPrivateState(value) ||
-    !exactKeys(value, ["request", "task", "candidates", "approval"]) ||
+    !exactKeys(value, topLevelKeys) ||
     !Array.isArray(value.candidates) ||
     !value.candidates.every(validateCandidate)
   ) {
@@ -807,28 +833,123 @@ export function runDispatchReadyDryRun(
     return failure("CORRELATION_MISMATCH");
   }
 
+  const routingConfig = isRecord(value.routing) ? value.routing : undefined;
+  if (
+    (Object.hasOwn(value, "routing") && routingConfig === undefined) ||
+    routingConfig !== undefined &&
+    ((!Object.keys(routingConfig).every((key) =>
+      ["tasks", "plans", "recoveries", "maxAttempts"].includes(key),
+    )) ||
+      (routingConfig.tasks !== undefined &&
+        !Array.isArray(routingConfig.tasks)) ||
+      (routingConfig.plans !== undefined &&
+        !Array.isArray(routingConfig.plans)) ||
+      (routingConfig.recoveries !== undefined &&
+        !Array.isArray(routingConfig.recoveries)) ||
+      (routingConfig.maxAttempts !== undefined &&
+        typeof routingConfig.maxAttempts !== "number"))
+  ) {
+    return failure("INVALID_CONTRACT");
+  }
+  const routingTasks =
+    routingConfig !== undefined && Array.isArray(routingConfig.tasks)
+      ? (routingConfig.tasks as RoutingTask[])
+      : [
+          {
+            taskId: task.taskId,
+            correlationId: task.correlationId,
+            domain: task.domain,
+            expectedOutput: task.expectedOutput,
+            dependencies: task.dependencies,
+            suggestedSkills: task.suggestedSkills,
+          },
+        ];
+  const routing = calculateRoutingPlan({
+    request,
+    tasks: routingTasks,
+    candidates: value.candidates as readonly RoutingCandidate[],
+    plans:
+      routingConfig !== undefined && Array.isArray(routingConfig.plans)
+        ? (routingConfig.plans as SpecialistPlan[])
+        : [],
+    recoveries:
+      routingConfig !== undefined && Array.isArray(routingConfig.recoveries)
+        ? (routingConfig.recoveries as RecoveryRequest[])
+        : [],
+    maxAttempts:
+      routingConfig !== undefined &&
+      typeof routingConfig.maxAttempts === "number"
+        ? routingConfig.maxAttempts
+        : 3,
+  });
+  if (!routing.ok) {
+    return failure(
+      routing.code === "INVALID_CONTRACT" ? "INVALID_CONTRACT" : "INVALID_PREDECESSOR",
+    );
+  }
+  if (
+    routingTasks.some(
+      (routingTask) =>
+        !isId(routingTask.taskId) ||
+        routingTask.correlationId !== request.correlationId,
+    ) ||
+    routingTasks.some(
+      (routingTask) =>
+        routingTask.taskId === task.taskId &&
+        (routingTask.correlationId !== task.correlationId ||
+          routingTask.domain !== task.domain),
+    )
+  ) {
+    return failure("IDENTITY_MISMATCH");
+  }
+  const lifecycleRoutingTask = routingTasks.find(
+    (routingTask) => routingTask.taskId === task.taskId,
+  );
+  if (
+    lifecycleRoutingTask === undefined ||
+    lifecycleRoutingTask.correlationId !== task.correlationId ||
+    lifecycleRoutingTask.domain !== task.domain ||
+    lifecycleRoutingTask.expectedOutput !== task.expectedOutput ||
+    stableStringify(lifecycleRoutingTask.dependencies) !==
+      stableStringify(task.dependencies) ||
+    stableStringify(lifecycleRoutingTask.suggestedSkills) !==
+      stableStringify(task.suggestedSkills)
+  ) {
+    return failure("IDENTITY_MISMATCH");
+  }
+
   const candidateIds = new Set<string>();
   for (const candidate of value.candidates) {
     if (candidateIds.has(candidate.routeId)) return failure("DUPLICATE_ID");
     candidateIds.add(candidate.routeId);
   }
   const eligible = value.candidates.filter(
-    (candidate) => candidate.domain === task.domain,
+    (candidate) =>
+      candidate.domain === task.domain && candidate.fallback !== true,
   );
   const routeCount = eligible.length;
-  if (routeCount !== 1) {
+  if (routeCount !== 1 || routing.plan.mode === "planning") {
+    const recoverySignal = routing.plan.transitions.at(-1)?.signal;
+    const outcomeName =
+      recoverySignal === "NO_RIGHT_FIT"
+        ? "NO_RIGHT_FIT"
+        : recoverySignal === "REWORK_REQUIRED"
+          ? "APPROVED"
+          : recoverySignal === "REPLAN_REQUIRED" ||
+              recoverySignal === "REJECTED"
+            ? "REPLAN_REQUIRED"
+            : "CLARIFICATION_REQUIRED";
     const outcome: OutcomeContract = {
       schema: "aro-control-plane-outcome",
       schemaVersion: 1,
       outcomeId: `outcome-${task.taskId}-planning`,
       taskId: task.taskId,
       correlationId: task.correlationId,
-      outcome:
-        routeCount === 0 ? "NO_RIGHT_FIT" : "CLARIFICATION_REQUIRED",
+      outcome: routeCount === 0 ? "NO_RIGHT_FIT" : outcomeName,
       reason:
         routeCount === 0
           ? "No candidate exactly matches the task domain."
-          : "Multiple candidates match the task domain; route selection is ambiguous.",
+          : routing.plan.eligibilityReasons.join(" "),
       observedAt: request.submittedAt,
     };
     const validation = validateOutcome(outcome);
@@ -838,9 +959,11 @@ export function runDispatchReadyDryRun(
       boundary: "dispatch-ready",
       disposition: "planning",
       outcome,
+      recoverySignal: recoverySignal ?? null,
       route: null,
       evidence: [],
       lifecycle: null,
+      routing: routing.plan,
       externalEffects: [],
     };
   }
@@ -951,9 +1074,11 @@ export function runDispatchReadyDryRun(
     boundary: "dispatch-ready",
     disposition: "approved",
     outcome,
+    recoverySignal: null,
     route,
     evidence,
     lifecycle,
+    routing: routing.plan,
     externalEffects: [],
   };
 }

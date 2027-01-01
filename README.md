@@ -18,11 +18,16 @@ The Phase 5 authority contract is a test-only fail-closed PASS, separately
 bounded by the
 [Phase 5 acceptance record](docs/production-plan/phase-5-acceptance.md); it
 adds no runtime or package authority.
+Phase 6 adds in-memory conservative routing, deterministic plan-before-
+execution scheduling, and bounded least-privileged fallback through
+[the Phase 6 acceptance record](docs/production-plan/phase-6-acceptance.md).
+It performs no dispatch or external operation and persists only the resulting
+Phase 4 `DispatchReady` snapshot.
 
 Everything else remains gated by the existing
 [production plan](docs/production-plan/production-plan.md) and its documented
 phase gates. Persistence is limited to the local pre-dispatch ledger. Host,
-session, model, tool, MCP, dispatch, network, publication, UI, and
+session, model, tool, MCP, skill, dispatch, network, publication, UI, and
 external-effect capabilities are not implemented here; the absence of a
 runtime path is intentional, not a compatibility fallback.
 

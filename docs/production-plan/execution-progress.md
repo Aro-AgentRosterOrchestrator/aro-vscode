@@ -13,10 +13,13 @@ Phase 4 local durability is recorded by the
 `94da96c3c36eec7035bcab351794a5a43c79cc4d`.
 Phase 5 is a contract-only PASS recorded by the
 [Phase 5 acceptance record](phase-5-acceptance.md) at base revision `80363d5`.
-No host, dispatch, planner, Judge, model, tool, MCP, session, publication, or
-external-effect behavior is authorized by the Phase 3 PASS; the separate Phase
-4 record authorizes only local `DispatchReady` workspaceState persistence, and
-the Phase 5 record authorizes only non-runtime authority-contract validation.
+Phase 6 in-memory routing, scheduling, and fallback is recorded by the
+[Phase 6 acceptance record](phase-6-acceptance.md) at base revision `82246a1`.
+No host, dispatch, planner, Judge, model, tool, MCP, skill, session, publication,
+or external-effect behavior is authorized. Phase 4 authorizes only local
+`DispatchReady` workspaceState persistence, Phase 5 only its non-runtime
+authority contract, and Phase 6 only in-memory coordination and planning
+contracts with explicit no-execution evidence.
 
 ## P000 - Record the authorization baseline
 
@@ -218,7 +221,7 @@ The future gate sequence and its required evidence remain:
 | 3 | Catalog Integrity Gate | PASS under the Phase 3 acceptance record: strict in-memory artifact identity, trust, signatures, invalidation, reconciliation, inspection, and redacted export pass `npm run phase3:verify`. |
 | 4 | Durability Gate | PASS under the Phase 4 acceptance record: strict local workspaceState durability, integrity, duplicate/stale/corruption handling, Phase 3 compatibility, and excluded no-replay host recovery pass `npm run phase4:verify`. |
 | 5 | Authority Boundary Gate | PASS for the fail-closed `test/gates` authority contract only. Real session construction, selection/effective/permission observation, approval persistence, tool/MCP/skill/model execution, compensation, cost/behavior, Skills-over-MCP, and side effects remain Excluded pending exact future approval. |
-| 6 | Routing Gate | Eligibility, Planner handoff, scheduling, and bounded fallback remain gated. |
+| 6 | Routing Gate | PASS under the Phase 6 acceptance record: conservative eligibility, deterministic specialist-plan-gated scheduling, exhaustive bounded fallback, visible gaps, and no execution pass `npm run phase6:verify`. |
 | 7 | Model Policy Gate | Model policy, host fallback tracing, and evidence-governed policy changes remain gated. |
 | 8 | Quality Gate | Read-only Judges and independent Synthesis remain gated. |
 | 9 | Evolution Gate | Gap evidence, independent proposals, apply, regression, and compensation remain gated. |
@@ -352,6 +355,29 @@ The future gate sequence and its required evidence remain:
   measurement, and the complete Skills-over-MCP lifecycle remain `Excluded`.
 - **Boundary:** Contract-valid is never execution-authorized. All excluded real
   behavior requires exact future authorization and a separately passing gate.
+
+## P024-P026 - Phase 6 routing, planning, and fallback
+
+- **Status:** Implemented and PASS under the
+  [Phase 6 acceptance record](phase-6-acceptance.md).
+- **Evidence:** `src/routing-planner.ts`, the `aro.controlPlane.dryRun`
+  integration, strict Phase 6 schema/fixture/gate, focused tests, and
+  `npm run phase6:verify`.
+- **P024:** direct routes require one clear task/domain/specialist/output,
+  complete skill fit, the minimum role, no dependencies, and no unapproved
+  external effect; all ambiguity produces Planning.
+- **P025:** a deterministic dependency scheduler emits plan-before-execution
+  entries only after accepting correlated specialist plans, and never
+  performs execution.
+- **P026:** all five recovery signals are bounded; fallback stays at or below
+  the authorized role, is selected least-privileged-first, and records visible
+  missing-agent/missing-skill prevention evidence.
+- **Durability:** only the unchanged Phase 4 `DispatchReady` snapshot is
+  persisted. Planning, schedules, transitions, and capability gaps remain
+  in-memory and are excluded from the durable ledger.
+- **Excluded:** host/session/model/tool/MCP/skill execution, dispatch,
+  substantive reasoning, terminal state, replay, and external effects remain
+  unavailable.
 
 ## Portable Phase 1 evidence
 

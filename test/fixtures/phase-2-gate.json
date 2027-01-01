@@ -251,8 +251,8 @@
       "suggestedSkills": []
     },
     "candidates": [
-      {"routeId":"route-code-001","domain":"Code","specialistId":"specialist-code-001"},
-      {"routeId":"route-security-001","domain":"Security","specialistId":"specialist-security-001"}
+      {"routeId":"route-code-001","domain":"Code","specialistId":"specialist-code-001","externalEffect":false},
+      {"routeId":"route-security-001","domain":"Security","specialistId":"specialist-security-001","externalEffect":false}
     ],
     "approval": {
       "schema": "aro-approval",
