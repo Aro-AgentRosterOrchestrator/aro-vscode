@@ -243,3 +243,47 @@ export interface CostObservation {
   readonly generationLatency: UnknownEvidence;
   readonly behaviorDifference: UnknownEvidence;
 }
+
+export type LifecyclePhase =
+  | "cancellation"
+  | "timeout"
+  | "restart"
+  | "disconnect"
+  | "reconciliation";
+
+export interface LifecycleScenarioDecision {
+  readonly phase: LifecyclePhase;
+  readonly status: "Blocked";
+  readonly operationAttempted: false;
+  readonly authoritativeCorrelationId: null;
+  readonly completionEvidence: "missing";
+  readonly rawTrace: "not-collected";
+  readonly replayAttempted: false;
+  readonly replayDecision: "blocked";
+}
+
+export interface LifecycleBlocker {
+  readonly requiredFact: string;
+  readonly status: "Unknown";
+  readonly reason: string;
+}
+
+export interface LifecycleNoOperationDecision {
+  readonly recordKind: "p006-no-operation-decision";
+  readonly schemaVersion: 1;
+  readonly task: "P006";
+  readonly observedAt: string;
+  readonly identity: ProbeIdentity;
+  readonly status: "Blocked";
+  readonly operationAttempted: false;
+  readonly modelOrSessionOperationAttempted: false;
+  readonly cancellationTokenCreated: false;
+  readonly authoritativeSessionIdentity: null;
+  readonly completionOutcome: "Outcome Unknown";
+  readonly authoritativeCompletionObserved: false;
+  readonly rawTrace: "not-collected";
+  readonly blindReplayAttempted: false;
+  readonly blindReplayPermitted: false;
+  readonly blockers: readonly LifecycleBlocker[];
+  readonly scenarios: readonly LifecycleScenarioDecision[];
+}

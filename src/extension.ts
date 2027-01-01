@@ -10,6 +10,8 @@ import type {
   CostObservation,
   CostProbeInput,
   CostSample,
+  LifecycleNoOperationDecision,
+  LifecyclePhase,
   NonModelCapabilityKind,
   ModelObservation,
   MutationObservation,
@@ -1016,6 +1018,66 @@ async function observeCost(
   };
 }
 
+async function recordLifecycleDecision(
+  context: vscode.ExtensionContext,
+): Promise<LifecycleNoOperationDecision> {
+  const identity = await observeIdentity(context);
+  const phases: readonly LifecyclePhase[] = [
+    "cancellation",
+    "timeout",
+    "restart",
+    "disconnect",
+    "reconciliation",
+  ];
+
+  return {
+    recordKind: "p006-no-operation-decision",
+    schemaVersion: 1,
+    task: "P006",
+    observedAt: new Date().toISOString(),
+    identity,
+    status: "Blocked",
+    operationAttempted: false,
+    modelOrSessionOperationAttempted: false,
+    cancellationTokenCreated: false,
+    authoritativeSessionIdentity: null,
+    completionOutcome: "Outcome Unknown",
+    authoritativeCompletionObserved: false,
+    rawTrace: "not-collected",
+    blindReplayAttempted: false,
+    blindReplayPermitted: false,
+    blockers: [
+      {
+        requiredFact: "authoritative-session-identity",
+        status: "Unknown",
+        reason: "No stable public session identity observation is established.",
+      },
+      {
+        requiredFact: "authorized-lifecycle-operation",
+        status: "Unknown",
+        reason:
+          "Cancellation, timeout, restart, disconnect, and reconciliation operations are not authorized.",
+      },
+      {
+        requiredFact: "authoritative-completion",
+        status: "Unknown",
+        reason:
+          "No operation ran, so no completion or outcome evidence was produced.",
+      },
+    ],
+    scenarios: phases.map((phase) => ({
+      phase,
+      status: "Blocked",
+      operationAttempted: false,
+      authoritativeCorrelationId: null,
+      completionEvidence: "missing",
+      rawTrace: "not-collected",
+      replayAttempted: false,
+      replayDecision: "blocked",
+    })),
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
   const identityDisposable = vscode.commands.registerCommand(
@@ -1078,6 +1140,17 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const lifecycleDisposable = vscode.commands.registerCommand(
+    "aro.probe.lifecycle-decision",
+    async (): Promise<LifecycleNoOperationDecision> => {
+      const observation = await recordLifecycleDecision(context);
+
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
+
+      return observation;
+    },
+  );
 
   context.subscriptions.push(
     output,
@@ -1086,5 +1159,6 @@ export function activate(context: vscode.ExtensionContext): void {
     capabilitiesDisposable,
     mutationDisposable,
     costDisposable,
+    lifecycleDisposable,
   );
 }

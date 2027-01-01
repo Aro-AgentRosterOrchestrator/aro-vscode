@@ -56,6 +56,21 @@
   checks, protected-source checks, and independent review pass. No test,
   model request, or tool invocation was performed.
 
+## P006 - Probe restart and disconnect outcomes
+
+- **Status:** Blocked - awaiting lifecycle-operation authorization
+- **Scope:** Record only a no-operation decision for cancellation, timeout,
+  restart, disconnect, and reconciliation.
+- **Evidence:** `aro.probe.lifecycle-decision` emits a blocked P006 record,
+  `Outcome Unknown`, `rawTrace: not-collected`, and replay prohibited.
+- **Stop condition:** No blind replay is attempted and no missing completion
+  fact is converted to complete.
+- **Residual:** VAL-005 remains open; real lifecycle traces require an
+  explicitly authorized host/session operation.
+- **Validation:** The blocked-decision schema, build, package payload, and
+  protected-source scope pass review. No lifecycle test or operation was
+  performed.
+
 ## P003 - Observe effective capabilities
 
 - **Status:** Implemented
