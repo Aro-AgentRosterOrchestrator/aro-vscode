@@ -1,219 +1,66 @@
 # Aro VS Code — Flat Production Plan
 
-> **Status:** Execution aid only. ADR-0001–ADR-0005 approval is complete, and
-> @SteeveGL authorizes bounded implementation within those decisions unless a
-> later ADR says otherwise. Pin VS Code and Copilot versions per spike,
-> validation run, package, or release; version pinning is evidence, not a global
-> authoring blocker. Observed, version-pinned host evidence overrides
-> assumptions.
+<!-- markdownlint-disable MD013 MD052 -->
 
-**Release policy:** Close every **P1 blocker** with reproducible evidence.
-Close every **P2 release-risk item** with evidence or record a release decision
-covering affected versions, impact, fallback, and review date.
-P1 is **VAL-001–VAL-015 plus VAL-026**; P2 is **VAL-016–VAL-025**. No
-validation item is closed by ADR approval.
-
-## Executable task list
-
-1. [ ] **Phase 0 / Authorization Gate — record completed authorization.**
-   - **Depends on:** Nothing.
-   - **Do:** Record the completed approval of ADR-0001–ADR-0005 and
-     @SteeveGL's bounded implementation authorization.
-   - **Accept/evidence:** Approved ADR dispositions, no unresolved P0,
-     and an understood stop for unsupported host behavior. Relevant
-     VS Code/Copilot versions are pinned per spike or release; neither a
-     named board nor a global target-version decision blocks coding.
-   - **Gate:** Begin bounded implementation within the approved ADRs; a later
-     ADR may narrow, supersede, or change that authorization.
-
-2. [ ] **Phase 1 / Host Boundary Gate — prove the real Extension Host
-   boundary.**
-   - **Depends on:** Task 1 / Authorization Gate.
-   - **Do:** Build a version-pinned probe for agent, tool, MCP, skill, model,
-     session, permission, cancellation, timeout, restart, disconnect, and
-     reconciliation observations; report Supported / Unknown / Unsupported.
-   - **Accept/evidence:** Runs inside the real Extension Host; raw
-     observations and a compatibility matrix reproduce for every supported
-     version; unknown completion remains `outcome unknown`; private APIs,
-     mocks, and emulation are blocked. **P1 blockers:** VAL-001 supported
-     Copilot API coverage, VAL-002 live-session mutation, VAL-003 effective
-     capability observation, and VAL-004 narrow-set cost evidence. **P2
-     release risk:** VAL-016 native Skills-over-MCP support. VAL-005 restart
-     reconciliation is also exercised here and closed across Phase 4 recovery.
-
-3. [ ] **Phase 2 / Control-plane Gate — implement durable, owned contracts.**
-   - **Depends on:** Task 2 / Host Boundary Gate.
-   - **Do:** Version domain, request, task, plan, route, dependency, approval,
-     evidence, Judge, and completion schemas; implement transition validation,
-     correlation/error codes, ownership, compatibility, and migration policy.
-   - **Accept/evidence:** Executable fixtures prove each transition has one
-     owner and valid predecessor, unauthorized transitions fail closed, and
-     Aro neither owns substantive agent behavior nor copies host-private
-     state.
-
-4. [ ] **Phase 3 / Catalog Integrity Gate — bind catalog identities and
-   trust to evidence.**
-   - **Depends on:** Task 3 / Control-plane Gate.
-   - **Do:** Implement independently attributable agent, skill, tool, MCP, and
-     model records with version, SHA-256 digest, provenance, trust, review,
-     and signature state; invalidate changed digests and support redacted
-     inspection/export.
-   - **Accept/evidence:** A protected identity change blocks new activation and
-     emits review/reconciliation events while preserving approval history;
-     skills never grant authority and runtime observations override
-     declarations. **P2 release risk:** supported signature formats.
-
-5. [ ] **Phase 4 / Durability Gate — make lifecycle recovery evidence-safe.**
-   - **Depends on:** Task 3 / Control-plane Gate.
-   - **Do:** Implement the append-only ledger, idempotency and attempt
-     identities, complete lifecycle including `outcome unknown`, migration,
-     restart/disconnect/duplicate recovery, and no-blind-replay checks.
-   - **Accept/evidence:** Executable crash/restart/disconnect tests prove no
-     duplicate external effect, no manufactured completion, preserved exact
-     approval scope, and traceable migration. **P1 blocker:** VAL-005 ambiguous
-     outcomes after restart or disconnect.
-
-6. [ ] **Phase 5 / Authority Boundary Gate — enforce exact least privilege at
-   dispatch.**
-   - **Depends on:** Tasks 4 and 5 / Catalog Integrity and Durability Gates.
-   - **Do:** Construct minimum-authority sessions; bind approval to current
-     target, digest, operation, scope, preconditions, and expiry; observe
-     effective tools and permissions; handle stale targets, denial, and
-     separately guarded compensation.
-   - **Accept/evidence:** Real-host tests prove every tool/effect is
-     available, current, scoped, and approved; prompts do not substitute for
-     tool removal; route/Judge success never grants approval. **P1 blocker:**
-     VAL-004 narrow-set token/latency impact. **P2 release risk:** VAL-016
-     native Skills-over-MCP support.
-
-7. [ ] **Phase 6 / Routing Gate — implement bounded, conservative routing and
-   fallback.**
-   - **Depends on:** Task 6 / Authority Boundary Gate.
-   - **Do:** Implement direct-route eligibility, Planning handoff, dependency
-     scheduling, specialist plan-before-execution, required recovery
-     transitions, least-privileged fallback, capability-gap evidence, and
-     bounded attempt/cost controls.
-   - **Accept/evidence:** A scenario matrix proves deterministic transitions;
-     ambiguity defaults to Planning; fallback cannot broaden authority;
-     `NO_RIGHT_FIT` and clarification paths are safe, visible, and bounded.
-     **P1 blocker:** VAL-026 stable Preflight outcome contract.
-
-8. [ ] **Phase 7 / Model Policy Gate — make model choice reproducible and
-   attributable.**
-   - **Depends on:** Task 6 / Authority Boundary Gate.
-   - **Do:** Resolve all policy scopes; record requested, resolved, and actual
-     models; check host-observed compatibility/availability; enforce evidence
-     freshness, fallback reasons, approved policy changes, and independent
-     review selection.
-   - **Accept/evidence:** Tests prove policy precedence, fail-closed
-     incompatibility, deterministic fallback, no silent policy mutation, and
-     independent review or review failure. **P1 blockers:** VAL-006 trusted
-     evidence and refresh rules, VAL-007 requested-model fallback, VAL-008
-     review-model independence, VAL-009 weighting, and VAL-010
-     learned-profile thresholds.
-
-9. [ ] **Phase 8 / Quality Gate — implement independent Judges and
-   Synthesis.**
-   - **Depends on:** Tasks 7 and 8 / Routing and Model Policy Gates.
-   - **Do:** Add read-only Preflight and Quality Judges, rubric and
-     critical-failure rules, execution-evidence semantics, independent
-     Synthesis, and attributable rework/rejection/disagreement/calibration
-     transitions.
-   - **Accept/evidence:** Regression proves Judges cannot mutate, route, or
-     approve; execution truth is separate from quality; rework returns to the
-     same specialist; substantive synthesis is independently authored.
-     **P1 blockers:** VAL-008 review-model independence and VAL-026 stable
-     Preflight outcome contract. **P2 release risk:** VAL-018 Judge-calibration
-     value.
-
-10. [ ] **Phase 9 / Evolution Gate — prove controlled, reversible catalog
-    change.**
-    - **Depends on:** Task 9 / Quality Gate.
-    - **Do:** Capture append-only gap evidence and thresholds; create
-      digest-bound proposals; enforce separated proposer/evaluator/approver
-      roles; apply exact approved operations; preserve pre/post state; gather
-      before/after regression; apply guarded inverse compensation.
-    - **Accept/evidence:** End-to-end propose/evaluate/approve/apply/regress/
-      compensate tests cover agents and skills, prevent self-certification
-      and silent activation, and never overwrite later state.
-      **P2 release risks:** VAL-019 confidence promotion, VAL-020 evaluation
-      independence, and VAL-021 learning-class retention.
-
-11. [ ] **Phase 10 / Trust Gate — complete security, privacy,
-    personalization, and diagnostics controls.**
-    - **Depends on:** Task 3 / Control-plane Gate; may run in parallel with
-      Tasks 4–10.
-    - **Do:** Implement scoped reversible preferences, stable safety
-      language, correlated/redacted diagnostics, secret and private-data
-      exclusion, retention/access controls, threat model, and incident privacy
-      handling.
-    - **Accept/evidence:** Approved and tested threat/privacy controls;
-      bounded redacted export; users can inspect/disable learned preferences;
-      no preference or telemetry input changes tools, trust, routing, model
-      policy, approval, or substantive behavior. **P2 release risks:**
-      personality repetition (VAL-022), disable states (VAL-023), tone profiles
-      (VAL-024), and communication-preference thresholds (VAL-025).
-
-12. [ ] **Phase 11 / Regression Gate — run the isolated integrated and
-    real-host matrix.**
-    - **Depends on:** Tasks 4–11, including the Trust Gate.
-    - **Do:** Version fixtures and expected-state assertions; add
-      contract/state/catalog/routing/approval/recovery/model/Judge/Evolution/
-      privacy/security tests; enforce a disposable fixture-only workspace;
-      run every supported host version and scenario; limit cost, quota,
-      timeout, and concurrency.
-    - **Accept/evidence:** Reproducible redacted machine- and human-readable
-      evidence covers every required scenario and host version; no mocks,
-      real data, secrets, publication, silent effects, or out-of-scope
-      mutation. **P1 blockers:** initial regression corpus, structured
-      assertions (VAL-011–VAL-013), benchmark cost control (VAL-014), and
-      statistical flakiness representation (VAL-015).
-
-13. [ ] **Phase 12 / Distribution Gate — build and prepare a supportable
-    package.**
-    - **Depends on:** Task 12 / Regression Gate and Task 11 / Trust Gate.
-    - **Do:** Produce a reproducible VSIX with minimal permissions, locked
-      dependencies, SBOM, compatibility matrix, available signing/provenance,
-      tested migration/downgrade/rollback, accurate claims, and separate
-      publication approval.
-    - **Accept/evidence:** Independently reviewed artifact integrity,
-      provenance, support claims, state recovery, and release-time publication
-      authorization; package contains no secrets, dumps, or unnecessary
-      authority.
-
-14. [ ] **Phase 13 / Production Gate — harden and approve production
-    operation.**
-    - **Depends on:** Tasks 12 and 13 / Regression and Distribution Gates.
-    - **Do:** Prove startup/degraded/recovery modes, resource and cost limits,
-      overload behavior, host-drift blocking, backups/integrity/corruption
-      recovery, load/soak/adversarial/fault testing, rollback/downgrade,
-      runbooks, objectives, support notices, telemetry, and escalations.
-    - **Accept/evidence:** Release evidence covers security, operations,
-      privacy, performance, and support concerns for a versioned production
-      configuration; failure cannot duplicate effects, invent outcomes, broaden
-      authority, or execute against unsupported host drift.
-
-## Final production-release checklist
-
-- [ ] ADR-0001–ADR-0005 remain Approved, and @SteeveGL's bounded implementation
-  authorization remains in effect unless a later ADR says otherwise.
-- [ ] Every supported host version has passing real Extension Host evidence;
-  no mock/private-API compatibility layer exists.
-- [ ] Aro remains a thin coordinator; all contracts and ownership boundaries
-  pass the Control-plane Gate.
-- [ ] Catalog identities, approvals, digests, trust, and lifecycle/recovery are
-  attributable, durable, and non-replaying.
-- [ ] Every external effect is exact-scope approved and preconditioned; Judges,
-  routing, and personalization cannot grant authority.
-- [ ] Model selection/fallback, independent review, Judges, Synthesis, and
-  Evolution pass the versioned regression corpus.
-- [ ] P1 evidence is closed for VAL-001–VAL-015 and VAL-026.
-- [ ] Every remaining P2 item is closed with evidence or has a recorded
-  release decision covering impact, affected versions, fallback, and review
-  date.
-- [ ] Real-host E2E, packaging, migration, downgrade, rollback, incident,
-  security, privacy, support, and operational hardening evidence is complete.
-- [ ] The release artifact and documentation accurately state compatibility,
-  limitations, provenance, and support boundaries.
-- [ ] The Production Gate and release decision approve the exact artifact,
-  configuration, and supported host versions before publication.
+1. **P000 [AUTH][COMPLETE] Preserve authorization baseline** — **Action:** carry forward the completed prerequisite record; **Output/evidence:** ADR-0001–ADR-0005 remain `Approved`, @SteeveGL authorizes bounded implementation, and no P0 is open; **Depends:** none; **Success:** coding is authorized within ADR boundaries, while unsupported host behavior remains a stop condition and versions are pinned per spike, validation, package, or release.
+2. **P001 [G1] Pin the Extension Host probe** — **Action:** create the real-host probe harness and pin its VS Code/Copilot versions; **Output/evidence:** runnable probe configuration and version manifest; **Depends:** P000; **Success:** the probe runs inside the Extension Host without mocks, shims, or private APIs.
+3. **P002 [G1][VAL-001] Prove the supported Copilot boundary** — **Action:** observe the supported agent, session, model, tool, MCP, skill, permission, cancellation, and execution APIs; **Output/evidence:** raw observations and versioned Supported/Unknown/Unsupported matrix; **Depends:** P001; **Success:** required behavior is executable and reproducible, with unsupported assumptions blocked rather than emulated.
+4. **P003 [G1][VAL-003] Observe effective capabilities** — **Action:** capture requested, available, selected, and effective agent/tool/MCP/skill/model permissions; **Output/evidence:** attributable observation fixtures for each declared capability state; **Depends:** P002; **Success:** host-observed effective state is stable and no missing fact is inferred.
+5. **P004 [G1][VAL-002] Test live capability mutation** — **Action:** probe supported mutation of active sessions and effective selections; **Output/evidence:** mutation results or an explicit creation-only behavior decision; **Depends:** P002, P003; **Success:** a safe supported boundary is proven or unsupported live mutation is fail-closed.
+6. **P005 [G1][VAL-004] Measure narrow-capability cost** — **Action:** compare broad and minimum-compatible selections using controlled versions and samples; **Output/evidence:** token, latency, and behavior measurements; **Depends:** P003; **Success:** the impact is measured reproducibly without changing authority to obtain savings.
+7. **P006 [G1][VAL-005] Probe restart and disconnect outcomes** — **Action:** exercise cancellation, timeout, restart, disconnect, and reconciliation ambiguities; **Output/evidence:** correlated raw lifecycle traces and unknown-outcome fixtures; **Depends:** P002; **Success:** missing authoritative completion remains `outcome unknown` and no blind replay is attempted.
+8. **P007 [G1][VAL-016] Assess native Skills-over-MCP support** — **Action:** probe host-native skill discovery and MCP interaction; **Output/evidence:** versioned P2 support result and fallback impact; **Depends:** P002, P003; **Success:** native support is proven, or residual risk and fallback are recorded.
+9. **P008 [G1] Close the Host Boundary Gate** — **Action:** consolidate probe evidence and stop-the-line findings; **Output/evidence:** version-pinned host compatibility matrix and blocker report; **Depends:** P002, P003, P004, P005, P006, P007; **Success:** every required observation has a supported boundary or explicit block, gap, or P2 release risk.
+10. **P009 [G2] Define versioned control-plane schemas** — **Action:** version domain, Request, Task, specialist-plan, route, dependency, approval, evidence, Judge-result, and completion contracts; **Output/evidence:** schemas and compatibility fixtures; **Depends:** P008; **Success:** contracts are independently testable and exclude host-private session state.
+11. **P010 [G2] Enforce owned state transitions** — **Action:** implement transition validation and machine-readable correlation, error, fallback, and recovery codes; **Output/evidence:** state-machine implementation and transition fixtures; **Depends:** P009; **Success:** every transition has one owner and valid predecessor, and invalid or unauthorized transitions fail closed.
+12. **P011 [G2] Define contract migration policy** — **Action:** set ownership, compatibility, and migration rules for control-plane contracts; **Output/evidence:** version policy and migration fixtures; **Depends:** P009; **Success:** old and new contract generations migrate traceably without embedding substantive agent behavior in Aro.
+13. **P012 [G2][VAL-026] Define the Preflight outcome contract** — **Action:** version exhaustive Preflight outcomes and consumer transitions; **Output/evidence:** contract fixtures for routing, Judge, recovery, and Synthesis consumers; **Depends:** P010, P011; **Success:** outcomes and transitions are deterministic, attributable, and stable across consumers.
+14. **P013 [G3] Implement artifact identity records** — **Action:** store independent agent, skill, tool, MCP, and model identities with source, version, SHA-256 digest, provenance, trust, review, and signature state; **Output/evidence:** catalog records and fixtures; **Depends:** P009; **Success:** each protected artifact is attributable and skills grant no tools, trust, or permissions.
+15. **P014 [G3] Enforce digest-change invalidation** — **Action:** create new identities on protected changes and block new activation pending review; **Output/evidence:** invalidation and in-flight reconciliation tests; **Depends:** P013, P010; **Success:** changed identities preserve historical approvals and produce required review/reconciliation events.
+16. **P015 [G3][VAL-017] Validate signature-verification formats** — **Action:** test signature formats supported by the target host and external-artifact review path; **Output/evidence:** supported-format evidence and redacted P2 risk decision; **Depends:** P013, P002; **Success:** signature status is honest and verified without an unsupported custom subsystem.
+17. **P016 [G3] Add catalog inspection and export** — **Action:** provide read-only catalog inspection and bounded redacted export; **Output/evidence:** inspection/export tests; **Depends:** P013, P014; **Success:** external artifacts are visible and reviewable without silent activation or protected-data disclosure.
+18. **P017 [G4] Implement the durable lifecycle ledger** — **Action:** persist idempotency keys, attempts, exact states, Copilot references, and append-only audit history; **Output/evidence:** ledger implementation and migration tests; **Depends:** P010, P011; **Success:** duplicate delivery, stale attempts, and migrated records remain traceable and non-replaying.
+19. **P018 [G4][VAL-005] Implement ambiguity-safe recovery** — **Action:** reconcile restart, disconnect, crash, cancellation, and unavailable-correlation cases; **Output/evidence:** real-host recovery fixtures and no-blind-replay tests; **Depends:** P006, P017, P012; **Success:** recovery preserves exact approval scope and never converts unknown into complete or retry-safe.
+20. **P019 [G5] Construct least-privileged sessions** — **Action:** select only minimum-compatible agents, tools, MCPs, skills, and models from effective host state; **Output/evidence:** session-construction tests; **Depends:** P003, P013, P017; **Success:** prompt instructions never substitute for capability removal and unsupported construction fails closed.
+21. **P020 [G5] Bind approval to exact scope** — **Action:** bind approval to current target, digest, operation, scope, preconditions, expiry, and effect class; **Output/evidence:** approval persistence and stale-target tests; **Depends:** P014, P017, P019; **Success:** approval cannot be reused for a different target, identity, operation, scope, or effect.
+22. **P021 [G5] Handle denial and compensation** — **Action:** fail closed on host denial and guard compensation as a separately scoped operation; **Output/evidence:** denial and compensation fixtures; **Depends:** P020; **Success:** routing or Judge success grants no authority, and compensation cannot broaden scope or imply rollback.
+23. **P022 [G5][VAL-004] Validate narrow-set dispatch cost** — **Action:** repeat controlled broad-versus-narrow measurements at dispatch; **Output/evidence:** integrated token, latency, and tool-scope evidence; **Depends:** P005, P019; **Success:** least privilege is retained and the integrated cost impact is reproducible.
+24. **P023 [G5][VAL-016] Close Skills-over-MCP authority risk** — **Action:** apply the native-support result to session construction and approval; **Output/evidence:** supported path tests or P2 release decision; **Depends:** P007, P019, P020; **Success:** skills alone cannot grant MCP tools or authority under any supported behavior.
+25. **P024 [G6] Implement conservative route eligibility** — **Action:** implement direct-route checks and Planning handoff for ambiguity; **Output/evidence:** eligibility and handoff fixtures; **Depends:** P020, P012; **Success:** ambiguous work defaults to Planning and no route broadens authority.
+26. **P025 [G6] Implement dependency scheduling** — **Action:** build the task graph, specialist plan-before-execution contract, and bounded scheduler; **Output/evidence:** graph and ordering tests; **Depends:** P010, P024; **Success:** dependencies schedule deterministically and execution requires an accepted plan.
+27. **P026 [G6][VAL-026] Implement bounded fallback transitions** — **Action:** handle `REPLAN_REQUIRED`, `REWORK_REQUIRED`, `CLARIFICATION_REQUIRED`, `NO_RIGHT_FIT`, `REJECTED`, and least-privileged Reader/Writer/Operator/Publisher fallback; **Output/evidence:** exhaustive scenario matrix and cost limits; **Depends:** P012, P024, P025; **Success:** fallback is visible, bounded, conservative, and cannot broaden tools, trust, approval, or scope.
+28. **P027 [G7] Implement model policy resolution** — **Action:** resolve Global, task, Workspace, User, learned/default, and host-fallback policy with host compatibility and availability; **Output/evidence:** policy trace and precedence tests; **Depends:** P003, P013, P020; **Success:** hard restrictions hold, silent mutation is blocked, and observed availability overrides declarations.
+29. **P028 [G7][VAL-006] Govern model evidence freshness** — **Action:** define provenance, comparable inputs, freshness, refresh, weighting, and revocation for trusted evidence; **Output/evidence:** versioned evidence policy and fixtures; **Depends:** P027; **Success:** unknown or stale evidence is not labeled “best” and every quality claim has an attributable source.
+30. **P029 [G7][VAL-007] Implement requested-model fallback** — **Action:** record requested, resolved, actual model, and deterministic host-substitution reason; **Output/evidence:** fallback matrix and real-host fixtures; **Depends:** P003, P027; **Success:** every fallback is attributable and reproducible without silently changing policy.
+31. **P030 [G7][VAL-009] Validate model weighting** — **Action:** test reviewed quality, cost, and latency profiles after eligibility gates; **Output/evidence:** comparable weighting results; **Depends:** P028; **Success:** weights cannot admit an ineligible or unknown-compatible model.
+32. **P031 [G7][VAL-010] Validate learned-profile thresholds** — **Action:** test sample and confidence thresholds for learned model preferences; **Output/evidence:** threshold study and validated values; **Depends:** P028; **Success:** thresholds are evidence-backed or replaced before use.
+33. **P032 [G7][VAL-008] Enforce independent review selection** — **Action:** select and record an independently eligible review model; **Output/evidence:** independence policy and diagnostic fixtures; **Depends:** P027, P028, P029; **Success:** independence is proven or the affected review fails closed.
+34. **P033 [G8] Implement read-only Judges** — **Action:** add Preflight and Quality Judges with 0–4 rubrics, critical-failure override, and execution-evidence levels; **Output/evidence:** Judge implementation and type-specific fixtures; **Depends:** P026, P032; **Success:** Judges cannot mutate, route, approve, activate policy, or conceal critical failure behind a score.
+35. **P034 [G8] Implement Synthesis and verdict recovery** — **Action:** add independent multi-specialist Synthesis and rework, rejection, disagreement, resolution, and calibration transitions; **Output/evidence:** Synthesis and transition tests; **Depends:** P025, P033; **Success:** rework returns to the same specialist, rejection invalidates the attempt, and substantive synthesis is independently authored.
+36. **P035 [G8][VAL-008][VAL-026] Prove independent Preflight and Quality flow** — **Action:** run model-independence and outcome-contract regression across Judge consumers; **Output/evidence:** attributable end-to-end Judge evidence; **Depends:** P032, P033, P034; **Success:** both validations pass or the review fails closed with stable, versioned outcomes.
+37. **P036 [G8][VAL-018] Evaluate Judge calibration value** — **Action:** compare calibration output with controlled human fixtures; **Output/evidence:** P2 calibration study and continuation decision; **Depends:** P033, P034; **Success:** calibration is evidence-backed, limited, or explicitly rejected with residual risk recorded.
+38. **P037 [G9] Capture capability-gap evidence** — **Action:** append attributable, comparable gaps and apply agent/skill promotion thresholds; **Output/evidence:** gap ledger and threshold fixtures; **Depends:** P026, P034; **Success:** one-off gaps cannot change definitions and evidence remains append-only.
+39. **P038 [G9] Implement digest-bound Evolution proposals** — **Action:** create versioned proposals with separated proposer, evaluator, and human approver; **Output/evidence:** proposal records and role-enforcement tests; **Depends:** P014, P037; **Success:** exact approved operations only, with no self-certification or silent activation.
+40. **P039 [G9] Implement Evolution apply and compensation** — **Action:** preserve immutable pre/post state, apply exact operations, regress, and use guarded inverse compensation; **Output/evidence:** apply/rollback evidence; **Depends:** P038, P017; **Success:** compensation cannot overwrite later state and every activation or rollback has a new digest-bound identity.
+41. **P040 [G9][VAL-019][VAL-020][VAL-021] Close Evolution evidence risks** — **Action:** test confidence promotion, evaluator independence, and learning-class retention; **Output/evidence:** P2 studies and release decisions where evidence is incomplete; **Depends:** P037, P038, P039; **Success:** each residual risk has bounded promotion policy, independent evidence, and an approved retention treatment.
+42. **P041 [G10] Implement reversible preferences** — **Action:** add Session, Workspace, and User-scoped communication/tone preferences with inspect, narrow, deactivate, and deletion behavior; **Output/evidence:** preference persistence and scope tests; **Depends:** P010; **Success:** preferences cannot alter tools, trust, routing, model policy, approval, or substantive behavior.
+43. **P042 [G10][VAL-022][VAL-023][VAL-024][VAL-025] Validate communication preferences** — **Action:** test repetition, disable states, tone profiles, accessibility, and sample/confidence thresholds; **Output/evidence:** controlled P2 studies and release decisions; **Depends:** P041; **Success:** approved behavior is reversible, stable at safety boundaries, and evidence-backed or explicitly bounded.
+44. **P043 [G10] Implement safe diagnostics** — **Action:** add correlated route, agent, skill, model, evidence, approval, cost, fallback, and capability diagnostics with redaction and bounded export; **Output/evidence:** diagnostic schema and disclosure tests; **Depends:** P011, P041; **Success:** exports are attributable and exclude secrets, credentials, private workspace data, raw transcripts, and host-private state.
+45. **P044 [G10] Close security and privacy controls** — **Action:** threat-model extension, webview, tool, MCP, host-API, network, filesystem, and external-artifact boundaries; enforce retention, deletion, access, and incident handling; **Output/evidence:** reviewed threat model, mitigations, and privacy/security tests; **Depends:** P043; **Success:** every trust crossing has a mitigation and no metadata or telemetry path expands authority.
+46. **P045 [G11] Build the isolated regression harness** — **Action:** version fixtures and expected-state assertions in a disposable, fixture-only runner with cost, quota, timeout, and concurrency limits; **Output/evidence:** reproducible runner and machine/human report formats; **Depends:** P016, P018, P026, P035, P040, P044; **Success:** mocks, real data, secrets, publication, silent effects, and out-of-scope mutation are blocked.
+47. **P046 [G11][VAL-011][VAL-012] Establish the regression corpus and assertions** — **Action:** version every required lifecycle fixture and prove structured semantic assertions; **Output/evidence:** initial corpus and assertion schema; **Depends:** P045; **Success:** coverage is explicit and independent of brittle whole-text matching.
+48. **P047 [G11][VAL-013] Prove fixture-only isolation** — **Action:** test blocked publication, secrets, real data, quota use, and out-of-scope mutation; **Output/evidence:** negative-path evidence; **Depends:** P045, P046; **Success:** every prohibited operation fails closed and produces attributable evidence.
+49. **P048 [G11][VAL-014] Prove benchmark cost control** — **Action:** require pre-run disclosure, hard limits, accounting, and cancellation on excess; **Output/evidence:** controlled benchmark traces; **Depends:** P045, P046; **Success:** no benchmark can silently consume quota or exceed declared cost.
+50. **P049 [G11][VAL-015] Analyze repeated-run flakiness** — **Action:** report pass rates, verdict variance, and latency/cost distributions across repetitions; **Output/evidence:** statistical report and intermittent-result policy; **Depends:** P046; **Success:** outcomes preserve intermittent and host/product failures instead of hiding them in aggregate claims.
+51. **P050 [G11] Run the complete real-host matrix** — **Action:** run direct/Planner, Preflight, `NO_RIGHT_FIT`, digest mismatch, fallback, Synthesis, rework/rejection, recovery, duplicate, unknown, cancellation, stale-target, compensation, and isolation scenarios on every supported host version; **Output/evidence:** redacted, versioned E2E reports; **Depends:** P047, P048, P049, P035, P040, P044; **Success:** the full matrix passes without a mock compatibility layer or unsupported host behavior.
+52. **P051 [G12] Build a reproducible package** — **Action:** create the VSIX with locked dependencies, SBOM, minimal permissions/activation, and available signing/provenance; **Output/evidence:** reproducible artifact and integrity manifest; **Depends:** P050; **Success:** the package contains no secrets, dumps, or unnecessary authority.
+53. **P052 [G12] Prove installation and state recovery** — **Action:** test upgrade, downgrade, migration, rollback, and failed-install recovery; **Output/evidence:** version-transition reports; **Depends:** P050, P051; **Success:** state is preserved, explicitly migrated, or safely recoverable across every supported path.
+54. **P053 [G12] Validate release claims** — **Action:** reconcile compatibility, support, privacy, security, limitation, provenance, and product documentation with evidence; **Output/evidence:** claim-to-evidence report and compatibility matrix; **Depends:** P051, P052; **Success:** no claim exceeds observed behavior and unsupported signing or provenance is stated honestly.
+55. **P054 [G13] Implement operational limits and degraded modes** — **Action:** add bounded startup, concurrency, queue, timeout, quota, cost, backpressure, overload, and recovery behavior; **Output/evidence:** operational controls and limit tests; **Depends:** P050, P051; **Success:** failure stays bounded and cannot duplicate effects, invent outcomes, or broaden authority.
+56. **P055 [G13] Detect host drift and state corruption** — **Action:** block unsupported host versions and verify backup, integrity, corruption, and restoration behavior; **Output/evidence:** drift and recovery fault tests; **Depends:** P017, P054; **Success:** drift is detected before unsupported execution and restores neither invent outcomes nor overwrite authoritative history.
+57. **P056 [G13] Harden under failure and attack** — **Action:** run load, soak, adversarial, fault-injection, rollback, and downgrade tests; **Output/evidence:** hardening reports; **Depends:** P052, P054, P055; **Success:** production failure remains fail-closed or within approved bounded behavior.
+58. **P057 [G13] Complete operations runbooks** — **Action:** define incident, disclosure, vulnerability response, escalation, support, objectives, notices, and rollback/downgrade runbooks; **Output/evidence:** versioned operational runbooks; **Depends:** P053, P056; **Success:** responders can contain, recover, communicate, and roll back without unbounded retries or authority expansion.
+59. **P058 [REL][P1] Verify all P1 evidence** — **Action:** audit linked evidence for VAL-001–VAL-015 and VAL-026; **Output/evidence:** validation index with evidence links and version scope; **Depends:** P050, P056; **Success:** every P1 item is closed by reproducible evidence for the exact supported versions.
+60. **P059 [REL][P2] Decide every P2 residual risk** — **Action:** close or record release decisions for VAL-016–VAL-025; **Output/evidence:** risk register with impact, affected versions, fallback, and review date; **Depends:** P007, P015, P023, P036, P040, P042, P044; **Success:** no open P2 item is silent or allowed to alter an authority boundary.
+61. **P060 [REL] Verify the production configuration** — **Action:** confirm the Approved ADR and @SteeveGL authorization baseline, supported host versions, thin-coordinator boundary, exact-scope approval, non-replay recovery, catalog integrity, model/Judge/Evolution safety, and privacy controls; **Output/evidence:** configuration checklist tied to evidence; **Depends:** P053, P057, P058, P059; **Success:** no check depends on review alone where executable host evidence is required, and authorization remains in effect or a later approved ADR explicitly supersedes it.
+62. **P061 [REL] Close the production readiness gate** — **Action:** verify the exact VSIX, configuration, provenance, claims, migration, security, privacy, support, incident, rollback, and downgrade evidence, then obtain exact approval for any external publication; **Output/evidence:** production-readiness record naming artifact hash and supported host versions, plus exact target-and-scope approval when publication is performed; **Depends:** P060; **Success:** release readiness is evidence-backed, and any external side effect targets only its specifically approved artifact and scope without implying broader compatibility, authority, or support.
