@@ -1,0 +1,35 @@
+{
+  "name": "aro-vscode",
+  "displayName": "Aro VS Code Host Probe",
+  "description": "Version-pinned VS Code Extension Host probe for the Aro production plan.",
+  "version": "0.1.0",
+  "publisher": "aro-agent-roster-orchestrator",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "1.151.1"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:aro.probe.identity"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aro.probe.identity",
+        "title": "Aro: Probe Host Identity"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node ./scripts/clean.mjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.150.0",
+    "typescript": "5.9.3"
+  }
+}
