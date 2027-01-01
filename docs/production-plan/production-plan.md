@@ -3,18 +3,18 @@
 ## Status and authority warning
 
 > **Warning:** This plan is an execution aid, not implementation authority.
-> ADR-0001 through ADR-0005 are currently **Proposed**, the thinktanks are
-> **Exploring**, and no decision owner has yet accepted the architecture for
-> production implementation.
+> ADR-0001 through ADR-0005 are **Approved**, and their approval is complete.
+> @SteeveGL authorizes bounded implementation within those decisions unless a
+> later ADR narrows, supersedes, or changes that authorization.
 
-Documentation, bounded spikes, and validation work may proceed. Full
-production implementation is blocked until Phase 0 assigns named human
-decision owners and accepts, revises, or supersedes the governing decisions.
-Where this plan and an accepted future ADR conflict, the accepted ADR governs.
+Coding may begin for bounded work that follows the approved ADRs. Pin the
+VS Code and Copilot versions relevant to each spike, validation run, package, or
+release; that evidence requirement is not a global blocker on authoring code.
+Where this plan and an Approved ADR conflict, the ADR governs.
 Where host evidence disproves an assumption, stop and update the governing
 decision rather than preserving a compatibility shim.
 
-This is the full 14-phase plan. Phase 0 is an authority gate; Phase 13 is the
+This is the full 14-phase plan. Phase 0 records authorization; Phase 13 is the
 release-hardening gate. Phases may overlap only when their dependency gates
 remain satisfied.
 
@@ -25,26 +25,24 @@ remain satisfied.
 | **Authority** | Defines who may decide, approve, execute, or claim truth. | Mandatory; cannot be weakened without human supersession of the governing decision. |
 | **P0** | Dangerous before implementation if unresolved. | Must close before implementation of the affected surface. No unresolved P0 items are currently recorded. |
 | **P1** | Required for the first usable or production-safe slice, but can be resolved with bounded implementation evidence. | Must be proven and closed before production release. |
-| **P2** | Evidence, tuning, host-evolution, or optional-policy work. | May remain open during implementation, but release requires closure or explicit owner acceptance and a recorded risk. |
+| **P2** | Evidence, tuning, host-evolution, or optional-policy work. | May remain open during implementation, but release requires closure or a recorded release decision and risk. |
 | **Gate** | Executable evidence or approval required to enter the next phase. | Cannot be replaced by review of code or documentation alone. |
 | **Non-goal** | Deliberately excluded behavior. | Must not be implemented by an alternate or compatibility path without a new approved decision. |
 
 The current source hierarchy is:
 
-1. accepted ADRs, once owners accept them;
-2. documented human approvals and policy;
-3. observed, version-pinned Copilot and VS Code host behavior;
-4. executable regression evidence; and
-5. exploratory thinktank proposals.
+1. Approved ADRs;
+2. observed, version-pinned Copilot and VS Code host behavior;
+3. executable regression evidence; and
+4. exploratory thinktank proposals.
 
-Proposed ADRs and exploratory material may inform implementation but do not
-authorize it.
+Exploratory material may inform implementation but does not authorize it.
 
 ## Dependency map
 
 ```mermaid
 flowchart TD
-    P0["Phase 0: Authority"]
+    P0["Phase 0: Authorization"]
     P1["Phase 1: Extension Host spike"]
     P2["Phase 2: Control plane"]
     P3["Phase 3: Catalog integrity"]
@@ -87,88 +85,95 @@ security and privacy controls must be complete before the Phase 11 gate.
 
 | Validation | Owning phase | Required treatment |
 | --- | --- | --- |
-| Supported Copilot APIs for agent, tool, model, and session state | 1 | Produce a version-pinned compatibility table and executable observations. |
-| Ambiguous outcomes after disconnect or restart | 4 | Reproduce restart/disconnect cases and preserve `outcome unknown` without blind replay. |
-| Trusted model evidence and refresh rules | 7 | Define evidence provenance, freshness, and comparable refresh inputs. |
-| Requested-model fallback behavior | 7 | Prove deterministic requested-to-resolved fallback using host observations. |
-| Review-model independence | 7 and 8 | Prove independent review selection or explicitly fail closed. |
-| Initial regression corpus and structured assertions | 11 | Version fixtures, expected-state schemas, and machine-readable assertions. |
-| Fixture-only isolation | 11 | Prove that out-of-scope mutation, publication, secrets, and silent quota use are blocked. |
+| VAL-001 — Supported Copilot API boundary | 1 | Produce a version-pinned compatibility table and executable observations. |
+| VAL-002 — Live-session capability mutation | 1 | Prove a safe supported mutation boundary or record the explicit creation-only behavior. |
+| VAL-003 — Effective capability observation | 1 | Prove stable requested, available, selected, and effective observations without inference. |
+| VAL-004 — Narrow-capability cost impact | 1 and 5 | Measure broad-versus-narrow token and latency behavior with controlled versions and samples. |
+| VAL-005 — Restart reconciliation | 1 and 4 | Reproduce restart/disconnect cases and preserve `outcome unknown` without blind replay. |
+| VAL-006 — Trusted model evidence refresh | 7 | Define evidence provenance, freshness, and comparable refresh inputs. |
+| VAL-007 — Requested-model fallback | 7 | Prove deterministic requested-to-resolved fallback using host observations. |
+| VAL-008 — Review-model independence | 7 and 8 | Prove independent review selection or explicitly fail closed. |
+| VAL-009 — Model weighting | 7 | Validate reviewed quality, cost, and latency profiles without weakening eligibility gates. |
+| VAL-010 — Learned-profile thresholds | 7 | Validate sample and confidence thresholds, or replace them with evidence-backed values. |
+| VAL-011 — Initial regression corpus | 11 | Version fixtures for every required lifecycle scenario. |
+| VAL-012 — Structured regression assertions | 11 | Prove machine-readable assertions without brittle whole-text matching. |
+| VAL-013 — Fixture-only isolation | 11 | Prove that out-of-scope mutation, publication, secrets, and silent quota use are blocked. |
+| VAL-014 — Benchmark cost control | 11 | Prove pre-run disclosure, hard stopping, accounting, and no silent quota use. |
+| VAL-015 — Statistical flakiness | 11 | Report repeated-run pass rates, verdict variance, and latency/cost distributions. |
+| VAL-026 — Preflight outcome contract | 2, 6, and 8 | Prove exhaustive outcomes, transition behavior, versioning, and fixtures across consumers. |
 
-Every P1 item must have a reproducible evidence artifact linked to a product
-decision. A code review, unit test alone, or document assertion is insufficient
-for behavior dependent on the Extension Host.
+P1 consists of **VAL-001 through VAL-015 plus VAL-026**. Every P1 item must have
+a reproducible evidence artifact linked to a product decision. A code review,
+unit test alone, or document assertion is insufficient for behavior dependent
+on the Extension Host.
 
-### P2 — gather evidence and make an owner decision
+### P2 — gather evidence and make a release decision
 
 P2 items may progress in parallel, but none may silently alter an active
 authority boundary. At release:
 
 - a P2 item is closed with evidence, or
-- a named owner accepts the residual risk, affected versions, review date, and
-  fallback behavior.
+- the release decision records the residual risk, affected versions, review
+  date, and fallback behavior.
 
-The planned P2 ownership is:
+The planned P2 phase assignments are:
 
-| P2 topic | Owning phase |
+| P2 validation | Owning phase |
 | --- | --- |
-| Skills-over-MCP native support | 1 and 5 |
-| Signature-verification formats | 3 |
-| Narrow tool/MCP token and latency impact | 5 |
-| Model weighting and learned-profile thresholds | 7 |
-| Judge calibration value | 8 |
-| Benchmark cost limits and statistical flakiness representation | 11 |
-| Personality frequency, tone controls, and disable states | 10 |
+| VAL-016 — Skills-over-MCP native support | 1 and 5 |
+| VAL-017 — Signature-verification formats | 3 |
+| VAL-018 — Judge calibration value | 8 |
+| VAL-019 — Evolution confidence promotion | 9 |
+| VAL-020 — Evaluation independence | 9 |
+| VAL-021 — Learning-class retention | 9 |
+| VAL-022–VAL-025 — Personality and communication preferences | 10 |
 
-## Phase 0 — Authority baseline
+P2 consists of **VAL-016 through VAL-025**; VAL-026 remains P1.
+
+## Phase 0 — Authorization baseline
 
 ### Objective
 
-Establish a human-owned, traceable implementation baseline before production
-code is built.
+Record the completed ADR approval and bounded implementation authorization.
 
 ### Basis
 
-- ADR-0001 through ADR-0005 are Proposed.
-- Thinktank material and the implementation-readiness triage are exploratory.
+- ADR-0001 through ADR-0005 are Approved; approval is complete.
+- @SteeveGL authorizes bounded implementation within the approved ADRs unless a
+  later ADR says otherwise.
 - The ADR validation register has no unresolved P0 items.
 
 ### Deliverables
 
-- Assign a named decision owner to each governing decision.
-- Accept, revise, or supersede ADR-0001 through ADR-0005.
-- Resolve or explicitly classify all open validation questions as P1 or P2.
-- Trace each production requirement to accepted authority or an executable
-  validation item.
-- Publish a scoped Extension Host implementation charter covering supported
-  VS Code and Copilot versions, least authority, and non-goals.
-- Record release, security, privacy, operations, and support approvers.
+- Record the Approved ADR baseline and @SteeveGL's authorization.
+- Begin bounded implementation within those decisions; keep exploratory
+  material non-authoritative.
 
 ### Acceptance criteria
 
-- Every governing decision has a named human owner and Accepted/Rejected/
-  Superseded disposition.
-- No P0 item remains unowned or unresolved.
-- The approved charter identifies boundaries, evidence expectations, and the
-  stop conditions for unsupported host behavior.
-- Requirement and validation records are bidirectionally traceable.
+- Every governing decision is Approved, and bounded implementation is
+  authorized by @SteeveGL unless a later ADR says otherwise.
+- No P0 item remains unresolved.
+- Work stays within the approved ADR boundaries and stops or records a gap when
+  host behavior is unsupported.
 
 ### Blockers and open decisions
 
-- Human owner availability.
-- Whether each Proposed ADR is accepted as written.
-- Release scope and initial supported host-version range.
+- None before the Phase 1 spike. Version pinning happens for the applicable
+  spike or release; operational policy and formal role assignment, if needed,
+  are release-operations concerns.
 
 ### Non-goals
 
-- Implementing product behavior while authority remains Proposed.
-- Treating silence or prior planning discussion as approval.
+- Requiring a new charter, named board, or global target-version decision
+  before bounded code may be authored.
+- Treating an exploratory planning document as implementation authority.
 - Starting architecture decisions from an implementation convenience.
 
 ### Gate
 
-**Authority Gate:** Named owners accept the implementation baseline and
-authorize only the bounded Phase 1 spike.
+**Authorization Gate:** Approved ADRs and @SteeveGL's bounded authorization
+allow implementation; each spike and release pins the versions it validates.
 
 ## Phase 1 — Copilot Extension Host spike
 
@@ -182,7 +187,9 @@ Prove the actual supported VS Code and Copilot Extension Host boundary.
   execution state.
 - ADR-0002: runtime host observations override catalog declarations.
 - ADR-0005: unsupported behavior is a blocker or documented gap, never a mock.
-- P1 validation: supported API boundary.
+- P1 validations: VAL-001 supported API boundary, VAL-002 live-session
+  mutation, VAL-003 effective capability observation, VAL-004 narrow-capability
+  cost impact, and VAL-005 restart reconciliation.
 - P2 validation: Skills-over-MCP native support.
 
 ### Deliverables
@@ -209,7 +216,7 @@ Prove the actual supported VS Code and Copilot Extension Host boundary.
 ### Blockers and open decisions
 
 - Supported API coverage for all required observations.
-- Copilot version and VS Code version selection.
+- Pin the Copilot and VS Code versions used by the spike.
 - Whether effective tools and selected MCP tools are observable.
 - Live-session mutability limits.
 - P2 evidence for native Skills-over-MCP support.
@@ -287,7 +294,7 @@ or changed artifacts from activating.
 ### Basis
 
 - ADR-0002 artifact identity, provenance, trust, and review rules.
-- P2 validation: supported signature-verification formats.
+- P2 validation: VAL-017 supported signature-verification formats.
 
 ### Deliverables
 
@@ -314,7 +321,7 @@ or changed artifacts from activating.
 
 - Catalog storage and invalidation mechanics.
 - Artifact signature formats supported by the target host.
-- Trust-policy ownership and external provenance sources.
+- External provenance-source policy and review criteria.
 
 ### Non-goals
 
@@ -338,7 +345,7 @@ delivery, and ambiguous outcomes without inventing execution truth.
 
 - ADR-0001 no-blind-replay, Copilot authority, and lifecycle rules.
 - ADR-0005 requirement for reproducible execution evidence.
-- P1 validation: ambiguous outcomes after restart.
+- P1 validation: VAL-005 ambiguous outcomes after restart.
 
 ### Deliverables
 
@@ -388,8 +395,8 @@ side-effective scope.
 
 - ADR-0001 preparation, proposal, approval, and dispatch separation.
 - ADR-0002 minimum compatible tool/MCP/skill/model selection.
-- P2 validation: native Skills-over-MCP support and narrow-set token/latency
-  impact.
+- P1 validation: VAL-004 narrow-set token/latency impact.
+- P2 validation: VAL-016 native Skills-over-MCP support.
 
 ### Deliverables
 
@@ -418,7 +425,7 @@ side-effective scope.
 - Effective selected-MCP-tool observation.
 - Approval persistence and renewal policy.
 - P2 native Skills-over-MCP evidence.
-- P2 cost/latency value of narrow selections.
+- P1 cost/latency value of narrow selections.
 
 ### Non-goals
 
@@ -444,6 +451,7 @@ through all fallback and recovery paths.
 - ADR-0001 direct-routing eligibility, planning handoff, and recovery
   transitions.
 - ADR-0002 domain, agent, skill, and trust classification.
+- P1 validation: VAL-026 stable Preflight outcome contract.
 
 ### Deliverables
 
@@ -495,9 +503,9 @@ without claiming unsupported quality or mutating policy silently.
 
 - ADR-0004 policy precedence and model eligibility.
 - ADR-0001 Copilot authority over resolved model state.
-- P1 validations: evidence refresh, requested-model fallback, and review-model
-  independence.
-- P2 validations: weighting and learned-profile thresholds.
+- P1 validations: VAL-006 evidence refresh, VAL-007 requested-model fallback,
+  VAL-008 review-model independence, VAL-009 weighting, and VAL-010
+  learned-profile thresholds.
 
 ### Deliverables
 
@@ -528,7 +536,7 @@ without claiming unsupported quality or mutating policy silently.
 - Trusted evidence sources and refresh intervals.
 - Requested-model fallback rules where the host selects a substitute.
 - Review-model independence constraints.
-- P2 weighting and learned-profile sample/confidence thresholds.
+- P1 weighting and learned-profile sample/confidence thresholds.
 
 ### Non-goals
 
@@ -552,7 +560,8 @@ accepted multi-specialist results without giving Aro substantive authority.
 
 - ADR-0003 judge criteria, critical-failure override, and evidence levels.
 - ADR-0001 specialist, Judge, and Synthesis ownership.
-- P1 validation: review-model independence.
+- P1 validations: review-model independence and stable Preflight outcome
+  contract.
 - P2 validation: judge-calibration value.
 
 ### Deliverables
@@ -608,6 +617,8 @@ changes without permitting self-certification or silent activation.
 - ADR-0003 event thresholds, independent evaluation, approval, preimage, and
   compensation rules.
 - ADR-0002 digest-bound artifact identities.
+- P2 validations: VAL-019 evolution confidence promotion, VAL-020 evaluation
+  independence, and VAL-021 learning-class retention.
 
 ### Deliverables
 
@@ -662,7 +673,8 @@ without allowing personalization or telemetry to expand authority.
 - ADR-0001 communication preferences cannot alter substantive behavior.
 - ADR-0002 catalog metadata is not executable authority.
 - ADR-0005 isolation and evidence rules.
-- P2 validation: personality frequency, tone, and disable states.
+- P2 validations: VAL-022 repetition, VAL-023 disable states, VAL-024 tone
+  profiles, and VAL-025 communication-preference thresholds.
 
 ### Deliverables
 
@@ -687,14 +699,15 @@ without allowing personalization or telemetry to expand authority.
 - Catalog and diagnostic metadata cannot become executable authority.
 - Diagnostic export is bounded, redacted, and attributable.
 - Threats crossing extension, host, MCP, network, and filesystem boundaries have
-  owners and mitigations.
+  defined mitigations.
 
 ### Blockers and open decisions
 
 - Preference persistence and natural-language change surface.
 - Diagnostic retention and export policy.
-- Threat-model acceptance by security and privacy owners.
-- P2 tone, repetition, accessibility, and disable-state experiments.
+- Threat-model review and mitigation evidence.
+- P2 experiments for repetition, disable states, tone, accessibility, and
+  communication-preference thresholds.
 
 ### Non-goals
 
@@ -706,7 +719,7 @@ without allowing personalization or telemetry to expand authority.
 ### Gate
 
 **Trust Gate:** Security, privacy, diagnostics, and preference-scope controls
-are approved and tested; no personalization input can expand authority.
+are implemented and tested; no personalization input can expand authority.
 
 ## Phase 11 — Regression and Extension Host E2E
 
@@ -718,7 +731,8 @@ supported Extension Host flows with isolated, reproducible evidence.
 ### Basis
 
 - ADR-0005 regression infrastructure and evidence requirements.
-- ADR validation register P1 scenarios and P2 statistical/tuning questions.
+- ADR validation register P1 scenarios, including VAL-011–VAL-015, and P2
+  statistical/tuning questions.
 - Phases 2–10 completed gates.
 
 ### Deliverables
@@ -755,7 +769,8 @@ Required scenarios:
 - No mock substitutes for authoritative Copilot behavior.
 - No real user data, publication, secret access, or silent external effect.
 - Out-of-scope fixture mutation fails and is evidenced.
-- P1 corpus, assertion schema, and isolation decisions are closed.
+- P1 VAL-011–VAL-015 corpus, assertion, isolation, cost, and flakiness evidence
+  is closed.
 - All supported host versions pass their declared scenario matrix.
 - Failures remain attributable to contract, host, or product behavior rather
   than hidden by a shim.
@@ -765,7 +780,7 @@ Required scenarios:
 - Initial regression-corpus scope and structured assertion schema.
 - Stable fixtures and semantic-assertion boundary.
 - Supported-host E2E infrastructure.
-- P2 benchmark cost limits and statistical flakiness representation.
+- P1 benchmark cost limits and statistical flakiness representation.
 
 ### Non-goals
 
@@ -818,7 +833,7 @@ capabilities and claims match the approved behavior.
 - Target marketplaces and signing capabilities.
 - Support policy for VS Code and Copilot versions.
 - State migration compatibility window.
-- Release owner and publication approval.
+- Release-operations policy and publication decision.
 
 ### Non-goals
 
@@ -829,7 +844,7 @@ capabilities and claims match the approved behavior.
 ### Gate
 
 **Distribution Gate:** A reproducible package, migration evidence, provenance,
-support claims, and publication authorization are independently approved.
+support claims, and publication authorization are independently reviewed.
 
 ## Phase 13 — Production hardening
 
@@ -853,7 +868,7 @@ adversarial input, and partial host availability.
 - Load, soak, corruption, adversarial, and fault-injection testing.
 - Incident, disclosure, rollback, and downgrade runbooks.
 - Service objectives and compatibility/support notices.
-- Redacted operational telemetry and escalation ownership.
+- Redacted operational telemetry and escalation policy.
 
 ### Acceptance criteria
 
@@ -864,16 +879,16 @@ adversarial input, and partial host availability.
 - Rollback and downgrade are tested.
 - Telemetry never silently changes routing, trust, agents, skills, models, or
   authority.
-- Security, operations, privacy, performance, and support owners approve
-  release.
+- Release evidence covers security, operations, privacy, performance, and
+  support concerns.
 
 ### Blockers and open decisions
 
-- Production SLO and resource limits.
-- Incident severity and support escalation.
+- Release-operations objectives and resource limits.
+- Release-operations incident severity and support escalation.
 - Telemetry retention and opt-out policy.
 - Maximum supported concurrency and quota.
-- Disclosure and vulnerability-response ownership.
+- Release-operations disclosure and vulnerability-response policy.
 
 ### Non-goals
 
@@ -884,14 +899,15 @@ adversarial input, and partial host availability.
 
 ### Gate
 
-**Production Gate:** Every readiness criterion below is evidenced and all named
-release owners approve the supported production configuration.
+**Production Gate:** Every readiness criterion below is evidenced, and the
+release decision approves the supported production configuration.
 
 ## Final production-readiness criteria
 
 Release is permitted only when all criteria are satisfied:
 
-1. Governing ADRs are accepted by named human owners.
+1. Governing ADRs are Approved, and @SteeveGL's bounded implementation
+   authorization remains in effect unless a later ADR says otherwise.
 2. The real Extension Host boundary is proven for every supported version.
 3. No unsupported mock compatibility layer or private-API shim exists.
 4. Aro remains a thin coordinator with no substantive agent behavior.
@@ -909,12 +925,11 @@ Release is permitted only when all criteria are satisfied:
     disclose protected data.
 12. Real Extension Host E2E passes for all supported versions and configurations.
 13. Packaging, provenance, migration, downgrade, rollback, security, privacy,
-    and incident procedures are approved.
+    and incident procedures have release evidence.
 14. All P1 validations are closed with reproducible evidence.
-15. Every open P2 risk has explicit owner acceptance, impact, fallback, and
-    review date.
+15. Every open P2 risk has a recorded release decision, impact, affected
+    versions, fallback, and review date.
 16. Production hardening proves safe failure, recovery, resource limits, and
     host-drift handling.
 17. The final artifact and documentation accurately state support boundaries
     and limitations.
-
