@@ -1,36 +1,67 @@
 # ADR validation register
 
-This register tracks executable questions that do not change the current ADR
-authority unless evidence disproves an assumption.
+This register tracks executable questions and unresolved tuning choices. A
+validation item may narrow an ADR or justify a superseding ADR; it does not
+change current ADR authority. `Owner: TBD — <role>` is an explicit assignment
+placeholder, not an acceptance or closure claim.
 
 ## P1 — Implementation gates
 
-| Question | Linked decision | Required evidence |
-| --- | --- | --- |
-| Which Copilot APIs expose supported agent, tool, model, and session state? | ADR-0001, ADR-0002, ADR-0005 | Versioned host spike with effective observations |
-| How are ambiguous outcomes reconciled after restart? | ADR-0001 | Repeatable disconnect and restart scenarios |
-| Which model evidence is trusted and how is it refreshed? | ADR-0004 | Comparable result and evidence-version samples |
-| How does requested-model fallback resolve? | ADR-0004 | Requested/resolved observations across unavailable-model cases |
-| How is review-model independence applied? | ADR-0004 | Paired review experiments and documented fallback |
-| How is the regression corpus represented? | ADR-0005 | Versioned fixtures and expected-state schemas |
-| How does the runner enforce fixture-only scope? | ADR-0005 | Out-of-scope mutation failure tests |
+| ID and question | Linked decision | Proposed solution/path | Owner | Exit/evidence criterion |
+| --- | --- | --- | --- | --- |
+| <a id="val-001-supported-host-control-and-observation"></a> **VAL-001 — Which supported Copilot APIs expose agent, tool, model, session, cancellation, and effective-permission state?** | ADR-0001, ADR-0002, ADR-0005 | Build a versioned host integration spike using only published APIs; record target host and API versions plus negative observations. Do not emulate unavailable behavior. | TBD — Copilot integration owner | A repeatable spike records supported and unsupported operations, target versions, effective observations, and documented fallback behavior. |
+| <a id="val-002-live-session-capability-mutation"></a> **VAL-002 — Can a running VS Code Copilot session be safely reconfigured with different tools or MCP capabilities?** | ADR-0002 | Test session creation and any documented mutation boundary in the host spike. Until proven, select capabilities at session creation. | TBD — Copilot integration owner | A target-version test demonstrates supported mutation and reconciliation, or the ADR implementation notes the explicit creation-only boundary. |
+| <a id="val-003-effective-capability-observation"></a> **VAL-003 — How are effective agent, tool, skill, MCP, and availability observations exposed for audit?** | ADR-0001, ADR-0002 | Add observation fixtures for requested, available, selected, and effective identities; preserve `unknown` where the host exposes no value. | TBD — Copilot integration owner | Samples show stable attribution and timestamps, and every unsupported field remains explicitly unknown rather than inferred. |
+| <a id="val-004-narrow-capability-context-cost"></a> **VAL-004 — Do narrower tool, MCP, and skill sets measurably reduce token or latency cost?** | ADR-0002 | Run controlled identical-task sessions with broad and narrow supported sets, retaining host/model/version constants. | TBD — Performance evidence owner | A versioned report includes sample design, raw measurements, variance, and whether a measurable improvement exists; no specific saving is claimed before closure. |
+| <a id="val-005-restart-reconciliation"></a> **VAL-005 — How are completed, interrupted, and ambiguous outcomes reconciled after restart?** | ADR-0001 | Exercise disconnect, process restart, cancellation, and ambiguous completion scenarios against the supported host lifecycle. | TBD — Recovery owner | Repeatable scenarios prove the selected recovery action, correlation identity, and `outcome unknown` behavior without blind replay. |
+| <a id="val-006-trusted-model-evidence-refresh"></a> **VAL-006 — Which model evidence is trusted, and when is it refreshed?** | ADR-0004 | Use postcondition-verified execution plus Quality Judge evidence, approved benchmarks, then attributed explicit feedback; version each evidence source. | TBD — Model policy owner | A documented evidence hierarchy and refresh trigger pass comparable samples across host, model, agent, and policy version changes. |
+| <a id="val-007-requested-model-fallback"></a> **VAL-007 — How does requested-model fallback resolve?** | ADR-0004 | Select the next compatible policy-allowed model, record requested/resolved identities, and preserve the fallback reason. | TBD — Model policy owner | Unavailable-model fixtures show no unsupported selection and auditable requested, resolved, and fallback identities. |
+| <a id="val-008-review-model-independence"></a> **VAL-008 — How is review-model independence enforced?** | ADR-0003, ADR-0004 | Prefer a different compatible model family for review when policy permits; otherwise record that independence was unavailable. | TBD — Model policy owner | Paired review experiments verify independent-selection behavior and the documented degraded path without claiming independence that was not achieved. |
+| <a id="val-009-model-weighting"></a> **VAL-009 — How are quality, cost, and latency weighted?** | ADR-0004 | Test proposed `Quality`, `Balanced`, and `Cost` profiles; retain hard eligibility gates and human-governed policy changes. | TBD — Model policy owner | Comparable samples produce a reviewed profile proposal with thresholds, tradeoffs, regressions, and rollback evidence. |
+| <a id="val-010-learned-model-profile-thresholds"></a> **VAL-010 — What establishes a learned model profile?** | ADR-0004 | Start with a candidate threshold of 10 comparable tasks, 70% judge acceptance, no critical failures, and low confidence until 30 samples; validate before activation. | TBD — Model policy owner | A threshold experiment demonstrates false-positive and false-negative behavior across stable versions, or replaces the candidate thresholds with evidence-backed values. |
+| <a id="val-011-initial-regression-corpus"></a> **VAL-011 — Which scenarios form the initial regression corpus?** | ADR-0005 | Add fixture scenarios for direct routing, planner split, preflight replan, clarification, no-right-fit fallback, restart, digest mismatch, and synthesis. | TBD — Regression owner | Each required lifecycle scenario has versioned fixtures, expected constraints, and a passing repeatable runner result or an explicit blocked case. |
+| <a id="val-012-structured-regression-assertions"></a> **VAL-012 — How are expected artifacts compared without brittle text matching?** | ADR-0005 | Compare structured state, required claims, artifact hashes, constraints, verification evidence, and forbidden outcomes; use semantic judgment only after its boundary is validated. | TBD — Regression owner | A versioned assertion schema rejects representative regressions and accepts stable equivalent artifacts without relying on whole-text equality. |
+| <a id="val-013-fixture-only-isolation"></a> **VAL-013 — How does the runner enforce fixture-only scope?** | ADR-0005 | Use a dedicated disposable workspace, deny network and publication by default, allow fixture paths only, and fail on out-of-scope mutation. | TBD — Regression owner | Positive fixtures pass, and attempted network, publication, secret, quota, real-data, and out-of-scope mutation paths fail closed with evidence. |
+| <a id="val-014-benchmark-cost-control"></a> **VAL-014 — What cost budget applies to a manual benchmark run?** | ADR-0005 | Require a user-selected run count and estimated cost before execution; stop at the lower of the selected limit or a configured safety ceiling. | TBD — Regression owner | A benchmark test proves pre-run disclosure, hard stopping, accounting, and no silent quota use. |
+| <a id="val-015-statistical-flakiness"></a> **VAL-015 — How are intermittent results represented statistically?** | ADR-0005 | Run repeatable scenarios multiple times and report pass rate, verdict variance, and latency/cost distributions, distinguishing consistent failure from instability. | TBD — Regression owner | Repeated runs produce a versioned report and classification that a reviewer can use to distinguish signal from flakiness. |
+| <a id="val-026-preflight-outcome-contract"></a> **VAL-026 — Which outcomes form the stable Preflight Judge contract?** | ADR-0001, [proposed routing flow](../thinktanks/aro-routing/routing-flow.md#judge-outcome) | Inventory every consumer of proposed `APPROVED`, `REPLAN_REQUIRED`, `CLARIFICATION_REQUIRED`, `NO_RIGHT_FIT`, and `REJECTED` values; add contract fixtures without treating the current proposal as accepted. | TBD — Orchestration contract owner | A reviewed contract records exhaustive outcomes, transition behavior, versioning, and fixture results across planner, judge, coordinator, and recovery paths. |
 
 ## P2 — Evidence and tuning
 
-| Question | Linked decision | Required evidence |
-| --- | --- | --- |
-| Do narrow tools measurably reduce token and latency cost? | ADR-0002 | Controlled sessions with identical tasks |
-| Is Skills-over-MCP natively supported by Copilot? | ADR-0002 | Target-version host evidence; no shim assumption |
-| Which signature formats can the host verify? | ADR-0002 | Supported API and artifact verification tests |
-| What model weighting is effective? | ADR-0004 | Comparable quality/cost/latency samples |
-| What establishes a learned model profile? | ADR-0004 | Sample, confidence, and regression thresholds |
-| Does judge calibration improve normal flow? | ADR-0003 | Human-fixture agreement and interruption metrics |
-| What benchmark cost limit is safe? | ADR-0005 | Quota and user-confirmation evidence |
-| How is statistical flakiness reported? | ADR-0005 | Repeated-run variance data |
-| How often can personality accents repeat without harming normal flow? | Personality thinktank | Interaction and interruption evidence |
-| Which personality-disable states and tone profiles are necessary? | Personality thinktank | Accessibility and user-preference experiments |
+| ID and question | Linked decision | Proposed solution/path | Owner | Exit/evidence criterion |
+| --- | --- | --- | --- | --- |
+| <a id="val-016-skills-over-mcp-support"></a> **VAL-016 — Does the target Copilot version natively support the Skills-over-MCP extension?** | ADR-0002 | Track official supported capabilities and, if advertised, run a versioned spike for discovery, verification, loading, invocation, and restart. Keep excluded and do not add a shim otherwise. | TBD — Copilot integration owner | A target-version spike proves the complete supported lifecycle, or the item remains open/excluded with no shim assumption. |
+| <a id="val-017-native-signature-verification"></a> **VAL-017 — Which artifact signature formats can the target host verify?** | ADR-0002 | Record `unsigned`, `signaturePresent`, and `verified`; add format-specific verification only when the host exposes it. | TBD — Artifact trust owner | Supported formats and failure behavior are proven by signed, tampered, and unsigned fixtures; unsupported formats remain unverified metadata. |
+| <a id="val-018-judge-calibration-value"></a> **VAL-018 — Does human-fixture calibration improve quality without unacceptable interruption or latency?** | ADR-0003 | Compare every judge version with approved fixtures; monitor agreement, false outcomes, overrides, rework, interruptions, and latency. | TBD — Quality evidence owner | A decision record reports benefit and harm across a defined sample and either approves continued use, revises it, or supersedes the mechanism. |
+| <a id="val-019-evolution-confidence-promotion"></a> **VAL-019 — Which confidence combination may promote experience evidence into a policy or definition proposal?** | ADR-0003 | Use an experiment set covering evidence strength, sample size, coverage, independent signals, risk, and reversibility; retain human approval. | TBD — Evolution policy owner | A reviewed threshold matrix demonstrates the proposal boundary and rejects weak repeated evidence from definition-changing authority. |
+| <a id="val-020-evaluation-independence"></a> **VAL-020 — Which evaluation roles require a distinct model, agent, or deterministic evaluator?** | ADR-0003 | Map proposal risk classes to independent review options and run self-review versus independent-review counterexamples. | TBD — Evolution policy owner | A role/risk matrix and fixtures prove the proposer cannot solely create, evaluate, and approve its own consequential change. |
+| <a id="val-021-learning-class-retention"></a> **VAL-021 — How long may each learning class retain authority before review or expiry?** | ADR-0003 | Compare retention by authority class and risk; define explicit review/expiry events rather than silent expiry. | TBD — Evolution policy owner | A reviewed retention policy identifies event triggers, review owners, and evidence for each class; historical audit remains immutable. |
+| <a id="val-022-personality-repetition"></a> **VAL-022 — How often may low-risk personality phrases repeat?** | Personality thinktank | A/B candidate limits beginning with one phrase per major transition and no same-phrase repeat within one task; measure distraction. | TBD — Host UX owner | Interaction evidence defines an approved repetition limit and stable fallback without changing evidence or authority wording. |
+| <a id="val-023-personality-disable-states"></a> **VAL-023 — Which states allow personality to be disabled entirely?** | Personality thinktank | Test approvals, security warnings, failures, uncertainty, legal/policy blocks, accessibility preferences, and minimal mode. | TBD — Host UX owner | Accessibility and preference evidence identifies required disable states and proves state, risk, evidence, and action text remain intact. |
+| <a id="val-024-tone-profiles"></a> **VAL-024 — How can tone vary without changing meaning?** | Personality thinktank | Compare `Heroic`, `Neutral`, and `Minimal` profiles with structurally identical factual fields and warnings. | TBD — Host UX owner | Review confirms semantic equivalence, correct attribution, stable safety wording, and reversibility across all profiles. |
+| <a id="val-025-communication-preference-threshold"></a> **VAL-025 — What evidence establishes a tentative User communication preference?** | Personality thinktank, ADR-0001 | Test two comparable explicit corrections or one strong `always` statement, with visibility and opt-out; prohibit authority expansion. | TBD — Host UX owner | Fixtures prove threshold, scope, correction, deactivation, and non-expansion behavior across Session, Workspace, User, permanent, and rejected states. |
+
+## Proposed-but-closed gaps
+
+There are no closed executable validation items yet. Documentation evidence may
+support a proposed design, but does not close runtime behavior.
 
 ## Acceptance rule
 
-ADRs remain **Proposed** until a named decision owner accepts them. Evidence
-may close a validation item, narrow an ADR, or trigger a superseding ADR.
+ADRs 0001 through 0005 are **Approved**. Their approval does not close any
+validation item or claim that runtime P1 or P2 evidence has passed. Only
+evidence recorded with a version, source, reviewer, and exit result may close
+an item. Closure may narrow an ADR or trigger a superseding ADR.
+
+## Source traceability
+
+Open paths in this register consolidate:
+
+- [Aro routing and dispatch open questions](../thinktanks/aro-routing/open-questions.md)
+- [Aro Evolution open questions](../thinktanks/aro-evolution/open-questions.md)
+- [Aro judging open questions](../thinktanks/aro-judging/open-questions.md)
+- [Aro model policy open questions](../thinktanks/aro-models/open-questions.md)
+- [Aro personality open questions](../thinktanks/aro-personality/open-questions.md)
+- [Aro testing and regression open questions](../thinktanks/aro-testing/open-questions.md)
+- [Proposed preflight outcome contract](../thinktanks/aro-routing/routing-flow.md#judge-outcome)
+- [Copilot tool-scope evidence gaps](../thinktanks/aro-testing/copilot-tool-scope-evidence.md#gaps-still-requiring-executable-evidence)

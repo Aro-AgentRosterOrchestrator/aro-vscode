@@ -1,6 +1,6 @@
 # ADR-0003: Quality evidence and controlled evolution
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Date:** 2026-12-31
 
 ## Context
@@ -90,4 +90,19 @@ ground truth must support the proposal.
 
 Human-fixture calibration remains a monitored experiment. Interruption cost,
 false outcomes, override patterns, and latency determine whether the mechanism
-continues unchanged.
+continues unchanged. Evolution confidence, independence, and retention rules
+also require bounded evidence. See [VAL-018](validation-register.md#val-018-judge-calibration-value),
+[VAL-019](validation-register.md#val-019-evolution-confidence-promotion),
+[VAL-020](validation-register.md#val-020-evaluation-independence), and
+[VAL-021](validation-register.md#val-021-learning-class-retention).
+
+## Decision sources
+
+- Confirmed judging, scoring, disagreement, calibration, and metric policies:
+  [Aro judging decision log](../thinktanks/aro-judging/decision-log.md#confirmed)
+- Confirmed evolution governance, thresholds, and self-certification
+  boundaries:
+  [Aro Evolution decision log](../thinktanks/aro-evolution/decision-log.md#confirmed)
+
+These sources support this **Approved** decision. Approval does not close its
+runtime validation items.

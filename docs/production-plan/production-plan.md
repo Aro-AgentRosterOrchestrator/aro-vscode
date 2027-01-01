@@ -3,9 +3,11 @@
 ## Status and authority warning
 
 > **Warning:** This plan is an execution aid, not implementation authority.
-> ADR-0001 through ADR-0005 are currently **Proposed**, the thinktanks are
-> **Exploring**, and no decision owner has yet accepted the architecture for
-> production implementation.
+> ADR-0001 through ADR-0005 are marked **Approved** in their files, while this
+> plan has not recorded named human decision owners or approvers accepting
+> them for production implementation. The thinktanks remain **Exploring**.
+> Named human acceptance, the supported host range, and the scoped
+> implementation charter remain unresolved.
 
 Documentation, bounded spikes, and validation work may proceed. Full
 production implementation is blocked until Phase 0 assigns named human
@@ -23,7 +25,7 @@ remain satisfied.
 | Class | Meaning | Production treatment |
 | --- | --- | --- |
 | **Authority** | Defines who may decide, approve, execute, or claim truth. | Mandatory; cannot be weakened without human supersession of the governing decision. |
-| **P0** | Dangerous before implementation if unresolved. | Must close before implementation of the affected surface. No unresolved P0 items are currently recorded. |
+| **P0** | Dangerous before implementation if unresolved. | Must close before implementation of the affected surface. Phase 0 authority blockers are tracked below; they prevent production implementation even though the validation register lists no P0 items. |
 | **P1** | Required for the first usable or production-safe slice, but can be resolved with bounded implementation evidence. | Must be proven and closed before production release. |
 | **P2** | Evidence, tuning, host-evolution, or optional-policy work. | May remain open during implementation, but release requires closure or explicit owner acceptance and a recorded risk. |
 | **Gate** | Executable evidence or approval required to enter the next phase. | Cannot be replaced by review of code or documentation alone. |
@@ -37,8 +39,8 @@ The current source hierarchy is:
 4. executable regression evidence; and
 5. exploratory thinktank proposals.
 
-Proposed ADRs and exploratory material may inform implementation but do not
-authorize it.
+ADR status labels and exploratory material alone do not authorize production
+implementation.
 
 ## Dependency map
 
@@ -129,9 +131,14 @@ code is built.
 
 ### Basis
 
-- ADR-0001 through ADR-0005 are Proposed.
+- ADR-0001 through ADR-0005 are marked Approved in their files, but no named
+  human decision owners or approvers have accepted them for production
+  implementation in the plan.
 - Thinktank material and the implementation-readiness triage are exploratory.
 - The ADR validation register has no unresolved P0 items.
+- The ADR files' Approved labels do not identify a human approver or evidence
+  production acceptance. The validation register conflicts with the plan's
+  P1/P2 classification for VAL-004, VAL-009, VAL-010, VAL-014, and VAL-015.
 
 ### Deliverables
 
@@ -155,13 +162,20 @@ code is built.
 
 ### Blockers and open decisions
 
-- Human owner availability.
-- Whether each Proposed ADR is accepted as written.
-- Release scope and initial supported host-version range.
+- Named human owners and approvers for the governing decisions and release
+  roles.
+- Human dispositions for ADR-0001 through ADR-0005 and reconciliation of
+  their recorded Approved status with the plan.
+- Release scope and initial supported VS Code/Copilot version range.
+- A scoped Extension Host implementation charter.
+- Consistent P1/P2 classification of the open validation questions.
+- Bidirectional production-requirement traceability to accepted authority or
+  executable validation.
 
 ### Non-goals
 
-- Implementing product behavior while authority remains Proposed.
+- Implementing product behavior while the Phase 0 Authority Gate remains
+  open.
 - Treating silence or prior planning discussion as approval.
 - Starting architecture decisions from an implementation convenience.
 

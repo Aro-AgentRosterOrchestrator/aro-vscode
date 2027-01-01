@@ -217,7 +217,11 @@ recover completion, resume observation, continue an unstarted logical
 operation, or retain `outcome unknown`. It never replays blindly.
 
 Exact restart and event guarantees remain gated by executable Copilot harness
-evidence.
+evidence through
+[VAL-005](../../adr/validation-register.md#val-005-restart-reconciliation).
+The Recovery owner placeholder is TBD; this gate closes only when repeatable
+disconnect and restart scenarios prove the selected recovery action,
+correlation identity, and `outcome unknown` behavior without blind replay.
 
 **Reason:** Aro needs recoverability without mirroring private or unsupported
 Copilot state.

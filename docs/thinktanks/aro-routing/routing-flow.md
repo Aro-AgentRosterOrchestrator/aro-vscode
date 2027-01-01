@@ -66,7 +66,14 @@ current outcome vocabulary is proposed as:
 - `NO_RIGHT_FIT`
 - `REJECTED`
 
-The final vocabulary remains open.
+This vocabulary is a local design proposal, not an accepted host or product
+contract. Consumers must not assume it is stable until
+[VAL-026](../../adr/validation-register.md#val-026-preflight-outcome-contract)
+closes with a reviewed, fixture-verified contract.
+
+**Owner:** TBD — Orchestration contract owner.
+**Exit/evidence:** The transition contract is exhaustive, versioned, and
+verified across planner, judge, coordinator, and recovery consumers.
 
 ## Authority boundary
 

@@ -1,7 +1,7 @@
 # Aro architecture decisions
 
-ADRs record settled architectural policy. They remain **Proposed** until a
-decision owner explicitly accepts them.
+ADRs consolidate approved architectural policy. Their approval does not close
+the executable validation work recorded in the validation register.
 
 ## Decisions
 
@@ -15,3 +15,10 @@ decision owner explicitly accepts them.
 Exploratory material remains under [thinktanks](../thinktanks/README.md).
 Personality remains a host UX policy in the Aro personality thinktank rather
 than a core control-plane ADR.
+
+Each ADR includes **Decision sources** links to the confirmed thinktank
+decisions it consolidates. The
+[validation register](validation-register.md) is the single index for
+unresolved host, recovery, model, regression, trust, evolution, and UX
+questions. Each item has a proposed path, owner placeholder, and exit/evidence
+criterion; none is closed by documentation alone.

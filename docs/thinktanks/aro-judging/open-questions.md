@@ -10,3 +10,9 @@
    explicit fixture candidates. Re-challenge the mechanism if monitoring
    shows harm to normal flow.
 
+   **Proposed path:** [VAL-018](../../adr/validation-register.md#val-018-judge-calibration-value).
+   **Owner:** TBD — Quality evidence owner.
+   **Exit/evidence:** A sample-backed decision record approves continued use,
+   revises it, or supersedes it based on agreement, false outcomes, overrides,
+   interruptions, rework, and latency.
+

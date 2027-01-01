@@ -70,6 +70,18 @@ Until those checks pass:
 - do not claim a quantified token saving; and
 - treat Copilot-host-observed availability as authoritative.
 
+### Gap resolution paths
+
+| Gap | Proposed path | Owner | Exit/evidence criterion |
+| --- | --- | --- | --- |
+| Running-session tool reconfiguration | [VAL-002](../../adr/validation-register.md#val-002-live-session-capability-mutation) | TBD — Copilot integration owner | A target-version test proves safe mutation and reconciliation, or records a creation-only boundary. |
+| Omitted-tool schema exclusion from context | [VAL-004](../../adr/validation-register.md#val-004-narrow-capability-context-cost) and a host-schema observation addition to the VAL-001 spike | TBD — Copilot integration owner | Host observations and controlled measurements prove schema presence or absence for omitted tools. |
+| Token and latency effect of narrower lists | [VAL-004](../../adr/validation-register.md#val-004-narrow-capability-context-cost) | TBD — Performance evidence owner | A controlled versioned report includes sample design, raw measurements, variance, and result. |
+| Discoverable MCP identities before session creation | [VAL-003](../../adr/validation-register.md#val-003-effective-capability-observation) | TBD — Copilot integration owner | Target-version fixtures show discoverable identities with timestamps or preserve each unavailable field as unknown. |
+| Effective tool and MCP availability for audit | [VAL-003](../../adr/validation-register.md#val-003-effective-capability-observation) | TBD — Copilot integration owner | Samples attribute requested, available, selected, and effective values without inferred host facts. |
+| Restart and reconciliation behavior | [VAL-005](../../adr/validation-register.md#val-005-restart-reconciliation) | TBD — Recovery owner | Disconnect and restart fixtures prove correlation, recovery action, and `outcome unknown` behavior without blind replay. |
+| Discovery-to-approved-to-eligible MCP lifecycle | [VAL-017](../../adr/validation-register.md#val-017-native-signature-verification) plus the capability governance path in ADR-0002 | TBD — Artifact trust owner | Fixtures prove classification, verification, approval, digest binding, and eligibility while failing closed on each missing gate. |
+
 ## Sources
 
 - [Copilot SDK custom agents and sub-agent orchestration](https://docs.github.com/copilot/how-tos/copilot-sdk/features/custom-agents)

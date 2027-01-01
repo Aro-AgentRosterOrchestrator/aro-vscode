@@ -1,6 +1,6 @@
 # ADR-0004: Model selection policy
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Date:** 2026-12-31
 
 ## Context
@@ -62,4 +62,15 @@ does not replace specific attribution or evidence.
 
 Evidence refresh, weighting, review-model independence, and learned-profile
 thresholds require implementation experiments and comparable samples.
-Requested-model fallback behavior also requires executable proof.
+Requested-model fallback behavior also requires executable proof. See
+[VAL-006](validation-register.md#val-006-trusted-model-evidence-refresh)
+through [VAL-010](validation-register.md#val-010-learned-model-profile-thresholds).
+
+## Decision sources
+
+- Confirmed compatibility, precedence, availability, feedback, and change
+  governance:
+  [Aro model policy decision log](../thinktanks/aro-models/decision-log.md#confirmed)
+
+These sources support this **Approved** decision. Approval does not close its
+runtime validation items.

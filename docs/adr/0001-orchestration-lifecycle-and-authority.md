@@ -1,6 +1,6 @@
 # ADR-0001: Orchestration lifecycle and authority
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Date:** 2026-12-31
 
 ## Context
@@ -94,4 +94,17 @@ and never replays blindly.
 
 Executable evidence must prove session identity, restart recovery, effective
 permissions, completion and `outcome unknown` behavior, and the supported
-extension-host API boundary.
+extension-host API boundary. See [VAL-001](validation-register.md#val-001-supported-host-control-and-observation),
+[VAL-005](validation-register.md#val-005-restart-reconciliation), and
+[VAL-003](validation-register.md#val-003-effective-capability-observation).
+
+## Decision sources
+
+- Confirmed authority, routing, planning, recovery, approval, and state
+  boundaries:
+  [Aro routing and dispatch decision log](../thinktanks/aro-routing/decision-log.md#confirmed)
+- Confirmed judge recovery and quality boundaries:
+  [Aro judging decision log](../thinktanks/aro-judging/decision-log.md#confirmed)
+
+These sources support this **Approved** decision. Approval does not close its
+runtime validation items.

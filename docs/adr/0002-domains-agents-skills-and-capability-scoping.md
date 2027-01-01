@@ -1,6 +1,6 @@
 # ADR-0002: Domains, agents, skills, and capability scoping
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Date:** 2026-12-31
 
 ## Context
@@ -99,4 +99,19 @@ requirements.
 
 The Copilot integration spike must confirm effective-tool observation, selected
 MCP tool behavior, live-session mutability limits, restart behavior, and token
-or latency impact.
+or latency impact. See [VAL-002](validation-register.md#val-002-live-session-capability-mutation),
+[VAL-003](validation-register.md#val-003-effective-capability-observation),
+[VAL-004](validation-register.md#val-004-narrow-capability-context-cost),
+[VAL-016](validation-register.md#val-016-skills-over-mcp-support), and
+[VAL-017](validation-register.md#val-017-native-signature-verification).
+
+## Decision sources
+
+- Confirmed domain, agent, skill, provenance, integrity, and authority
+  boundaries:
+  [Aro routing and dispatch decision log](../thinktanks/aro-routing/decision-log.md#confirmed)
+- Documentation-only host findings and explicit executable gaps:
+  [Copilot tool-scope evidence](../thinktanks/aro-testing/copilot-tool-scope-evidence.md)
+
+These sources support this **Approved** decision. Approval does not close its
+runtime validation items.

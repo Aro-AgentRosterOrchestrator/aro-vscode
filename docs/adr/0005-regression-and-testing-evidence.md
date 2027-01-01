@@ -1,6 +1,6 @@
 # ADR-0005: Regression and testing evidence
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Date:** 2026-12-31
 
 ## Context
@@ -51,4 +51,18 @@ The initial corpus is to be defined during implementation.
 
 The runner must prove fixture-only isolation, define structured assertion
 schemas, select repeatable scenarios, use only supported Copilot APIs, and
-represent intermittent results statistically.
+represent intermittent results statistically. See
+[VAL-011](validation-register.md#val-011-initial-regression-corpus) through
+[VAL-015](validation-register.md#val-015-statistical-flakiness), plus
+[VAL-001](validation-register.md#val-001-supported-host-control-and-observation)
+for the host API boundary.
+
+## Decision sources
+
+- Confirmed invocation, repeatability, isolation, and evidence-only boundaries:
+  [Aro testing and regression decision log](../thinktanks/aro-testing/decision-log.md#confirmed)
+- Host behavior that is documented but not executable-verified:
+  [Copilot tool-scope evidence](../thinktanks/aro-testing/copilot-tool-scope-evidence.md)
+
+These sources support this **Approved** decision. Approval does not close its
+runtime validation items.
