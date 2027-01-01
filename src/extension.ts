@@ -1,8 +1,11 @@
 import * as vscode from "vscode";
 
 import type {
+  BoundaryObservation,
+  ModelObservation,
   ProbeIdentity,
   ProbeVersionManifest,
+  ToolObservation,
 } from "./probe-contract";
 
 const PROBE_EXTENSION_ID = "aro-agent-roster-orchestrator.aro-vscode";
@@ -20,6 +23,7 @@ function isVersionManifest(value: unknown): value is ProbeVersionManifest {
   const probe = value.probe;
   const vscodeHost = value.vscode;
   const copilot = value.copilot;
+  const apiTypes = value.apiTypes;
 
   return (
     isRecord(probe) &&
@@ -30,7 +34,10 @@ function isVersionManifest(value: unknown): value is ProbeVersionManifest {
     typeof vscodeHost.version === "string" &&
     isRecord(copilot) &&
     typeof copilot.extensionId === "string" &&
-    typeof copilot.version === "string"
+    typeof copilot.version === "string" &&
+    isRecord(apiTypes) &&
+    typeof apiTypes.package === "string" &&
+    typeof apiTypes.version === "string"
   );
 }
 
@@ -65,86 +72,316 @@ function extensionVersion(extension: vscode.Extension<unknown>): string {
   return version;
 }
 
+function developmentDependencyVersion(
+  extension: vscode.Extension<unknown>,
+  packageName: string,
+): string {
+  const packageJson = extension.packageJSON as Record<string, unknown>;
+  const devDependencies = packageJson.devDependencies;
+
+  if (!isRecord(devDependencies)) {
+    throw new Error(`Extension ${extension.id} has no development dependencies`);
+  }
+
+  const version = devDependencies[packageName];
+
+  if (typeof version !== "string") {
+    throw new Error(
+      `Extension ${extension.id} has no development dependency ${packageName}`,
+    );
+  }
+
+  return version;
+}
+
+async function observeIdentity(
+  context: vscode.ExtensionContext,
+): Promise<ProbeIdentity> {
+  const manifest = await readVersionManifest(context);
+  const probeExtension = vscode.extensions.getExtension(
+    manifest.probe.extensionId,
+  );
+  const copilotExtension = vscode.extensions.getExtension(
+    manifest.copilot.extensionId,
+  );
+
+  if (probeExtension === undefined) {
+    throw new Error(`Probe extension not found: ${manifest.probe.extensionId}`);
+  }
+
+  if (copilotExtension === undefined) {
+    throw new Error(
+      `Pinned Copilot extension not installed: ${manifest.copilot.extensionId}`,
+    );
+  }
+
+  const observed: ProbeIdentity = {
+    probeExtensionId: probeExtension.id,
+    probeVersion: extensionVersion(probeExtension),
+    vscodeProduct: vscode.env.appName,
+    vscodeVersion: vscode.version,
+    copilotExtensionId: copilotExtension.id,
+    copilotVersion: extensionVersion(copilotExtension),
+    extensionHostKind:
+      vscode.env.uiKind === vscode.UIKind.Desktop ? "desktop" : "web",
+  };
+
+  const mismatches: string[] = [];
+
+  if (observed.probeExtensionId !== PROBE_EXTENSION_ID) {
+    mismatches.push(
+      `probe extension id ${observed.probeExtensionId} != ${PROBE_EXTENSION_ID}`,
+    );
+  }
+
+  if (observed.probeVersion !== manifest.probe.version) {
+    mismatches.push(
+      `probe version ${observed.probeVersion} != ${manifest.probe.version}`,
+    );
+  }
+
+  if (observed.vscodeProduct !== manifest.vscode.product) {
+    mismatches.push(
+      `VS Code product ${observed.vscodeProduct} != ${manifest.vscode.product}`,
+    );
+  }
+
+  if (observed.vscodeVersion !== manifest.vscode.version) {
+    mismatches.push(
+      `VS Code version ${observed.vscodeVersion} != ${manifest.vscode.version}`,
+    );
+  }
+
+  if (observed.copilotExtensionId !== COPILOT_EXTENSION_ID) {
+    mismatches.push(
+      `Copilot extension id ${observed.copilotExtensionId} != ${COPILOT_EXTENSION_ID}`,
+    );
+  }
+
+  if (observed.copilotVersion !== manifest.copilot.version) {
+    mismatches.push(
+      `Copilot version ${observed.copilotVersion} != ${manifest.copilot.version}`,
+    );
+  }
+
+  if (mismatches.length > 0) {
+    throw new Error(`Probe version mismatch: ${mismatches.join("; ")}`);
+  }
+
+  return observed;
+}
+
+function observeCancellationPrimitive(): boolean {
+  const source = new vscode.CancellationTokenSource();
+  let eventObserved = false;
+  const subscription = source.token.onCancellationRequested(() => {
+    eventObserved = true;
+  });
+
+  source.cancel();
+  subscription.dispose();
+  source.dispose();
+
+  return eventObserved;
+}
+
+async function observeBoundary(
+  context: vscode.ExtensionContext,
+): Promise<BoundaryObservation> {
+  const identity = await observeIdentity(context);
+  const chatModels = await vscode.lm.selectChatModels();
+  const models: ModelObservation[] = chatModels.map((model) => {
+    const permission =
+      context.languageModelAccessInformation.canSendRequest(model);
+
+    return {
+      id: model.id,
+      name: model.name,
+      vendor: model.vendor,
+      family: model.family,
+      version: model.version,
+      maxInputTokens: model.maxInputTokens,
+      requestPermission:
+        permission === true
+          ? "allowed"
+          : permission === false
+            ? "denied"
+            : "unknown",
+      sendRequestAvailable: typeof model.sendRequest === "function",
+    };
+  });
+  const tools: ToolObservation[] = vscode.lm.tools.map((tool) => ({
+    name: tool.name,
+    description: tool.description,
+    inputSchema: tool.inputSchema ?? null,
+    tags: [...tool.tags],
+  }));
+  const modelExecutionAvailable =
+    models.length > 0 && models.every((model) => model.sendRequestAvailable);
+  const toolInvocationAvailable = typeof vscode.lm.invokeTool === "function";
+  const cancellationEventObserved = observeCancellationPrimitive();
+  const manifest = await readVersionManifest(context);
+  const apiTypesMatchTarget =
+    manifest.apiTypes.version === manifest.vscode.version;
+  const compiledApiTypesVersion = developmentDependencyVersion(
+    context.extension,
+    manifest.apiTypes.package,
+  );
+
+  if (compiledApiTypesVersion !== manifest.apiTypes.version) {
+    throw new Error(
+      `API type pin mismatch: manifest ${manifest.apiTypes.version}, compiled dependency ${compiledApiTypesVersion}`,
+    );
+  }
+
+  const modelRequestPermissionObserved = models.length > 0;
+
+  return {
+    schemaVersion: 1,
+    task: "P002",
+    observedAt: new Date().toISOString(),
+    identity,
+    matrix: [
+      {
+        capability: "model.discovery",
+        status: "Supported",
+        api: "vscode.lm.selectChatModels",
+        reason: "vscode.lm.selectChatModels exposes runtime model identities.",
+      },
+      {
+        capability: "model.request-permission",
+        status: modelRequestPermissionObserved ? "Supported" : "Unknown",
+        api: "ExtensionContext.languageModelAccessInformation.canSendRequest",
+        reason:
+          "languageModelAccessInformation.canSendRequest exposes persisted permission state per model.",
+      },
+      {
+        capability: "model.execution-api",
+        status: modelExecutionAvailable
+          ? "Supported"
+          : models.length === 0
+            ? "Unknown"
+            : "Unsupported",
+        api: "LanguageModelChat.sendRequest",
+        reason:
+          "LanguageModelChat exposes sendRequest and cancellation input; no request is executed by P002.",
+      },
+      {
+        capability: "tool.discovery",
+        status: "Supported",
+        api: "vscode.lm.tools",
+        reason:
+          "vscode.lm.tools exposes registered tool names and declared tags.",
+      },
+      {
+        capability: "tool.invocation-api",
+        status: toolInvocationAvailable ? "Supported" : "Unsupported",
+        api: "vscode.lm.invokeTool",
+        reason:
+          "vscode.lm.invokeTool exposes public invocation with validation and cancellation; P002 does not invoke tools.",
+      },
+      {
+        capability: "cancellation.api",
+        status: cancellationEventObserved ? "Supported" : "Unsupported",
+        api: "CancellationTokenSource",
+        reason:
+          "The public cancellation-token primitive emits a cancellation event; operation behavior is deferred to later lifecycle validation.",
+      },
+      {
+        capability: "cancellation.remote-effect",
+        status: "Unknown",
+        api: "none executed",
+        reason:
+          "P002 does not execute an operation, so authoritative cancellation or rollback behavior is not observed.",
+      },
+      {
+        capability: "agent-managed-workspace",
+        status: "Supported",
+        api: "workspace.isAgentManaged",
+        reason:
+          "workspace.isAgentManaged exposes whether the workspace is managed for agent sessions.",
+      },
+      {
+        capability: "public-api-type-scope",
+        status: apiTypesMatchTarget ? "Supported" : "Unknown",
+        api: `${manifest.apiTypes.package} ${manifest.apiTypes.version}`,
+        reason: apiTypesMatchTarget
+          ? "The public type declaration version matches the target host."
+          : "No exact 1.151.1 type package is available; negative 1.151.1 conclusions remain Unknown.",
+      },
+      {
+        capability: "agent.inventory",
+        status: "Unknown",
+        api: "not established for target version",
+        reason:
+          "The available public typings do not establish agent inventory for the exact target host.",
+      },
+      {
+        capability: "session.inventory-or-identity",
+        status: "Unknown",
+        api: "not established for target version",
+        reason:
+          "The available public typings do not establish session inventory or identity for the exact target host.",
+      },
+      {
+        capability: "mcp.inventory",
+        status: "Unknown",
+        api: "registration observed; enumeration not established",
+        reason:
+          "Registration is declared by available public typings, but exact-target enumeration is not established.",
+      },
+      {
+        capability: "skill.inventory",
+        status: "Unknown",
+        api: "not established for target version",
+        reason:
+          "The available public typings do not establish skill inventory or lifecycle for the exact target host.",
+      },
+      {
+        capability: "effective-permissions",
+        status: "Unknown",
+        api: "per-model permission only; unified state not established",
+        reason:
+          "Per-model request permission is observable, but target-host effective agent, tool, MCP, skill, and session permissions are not established.",
+      },
+      {
+        capability: "execution.authoritative-outcome",
+        status: "Unknown",
+        api: "none executed",
+        reason:
+          "P002 does not submit a model or agent execution, so authoritative completion is not observed.",
+      },
+    ],
+    raw: {
+      models,
+      tools,
+      apiTypesMatchTarget,
+      modelRequestPermissionObserved,
+      modelExecutionAvailable,
+      toolInvocationAvailable,
+      agentManagedWorkspace: vscode.workspace.isAgentManaged,
+      cancellationEventObserved,
+    },
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
-  const disposable = vscode.commands.registerCommand(
+  const output = vscode.window.createOutputChannel("Aro Host Probe");
+  const identityDisposable = vscode.commands.registerCommand(
     "aro.probe.identity",
-    async (): Promise<ProbeIdentity> => {
-      const manifest = await readVersionManifest(context);
-      const probeExtension = vscode.extensions.getExtension(
-        manifest.probe.extensionId,
-      );
-      const copilotExtension = vscode.extensions.getExtension(
-        manifest.copilot.extensionId,
-      );
+    (): Promise<ProbeIdentity> => observeIdentity(context),
+  );
+  const boundaryDisposable = vscode.commands.registerCommand(
+    "aro.probe.boundary",
+    async (): Promise<BoundaryObservation> => {
+      const observation = await observeBoundary(context);
 
-      if (probeExtension === undefined) {
-        throw new Error(
-          `Probe extension not found: ${manifest.probe.extensionId}`,
-        );
-      }
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
 
-      if (copilotExtension === undefined) {
-        throw new Error(
-          `Pinned Copilot extension not installed: ${manifest.copilot.extensionId}`,
-        );
-      }
-
-      const observed: ProbeIdentity = {
-        probeExtensionId: probeExtension.id,
-        probeVersion: extensionVersion(probeExtension),
-        vscodeProduct: vscode.env.appName,
-        vscodeVersion: vscode.version,
-        copilotExtensionId: copilotExtension.id,
-        copilotVersion: extensionVersion(copilotExtension),
-        extensionHostKind:
-          vscode.env.uiKind === vscode.UIKind.Desktop ? "desktop" : "web",
-      };
-
-      const mismatches: string[] = [];
-
-      if (observed.probeExtensionId !== PROBE_EXTENSION_ID) {
-        mismatches.push(
-          `probe extension id ${observed.probeExtensionId} != ${PROBE_EXTENSION_ID}`,
-        );
-      }
-
-      if (observed.probeVersion !== manifest.probe.version) {
-        mismatches.push(
-          `probe version ${observed.probeVersion} != ${manifest.probe.version}`,
-        );
-      }
-
-      if (observed.vscodeProduct !== manifest.vscode.product) {
-        mismatches.push(
-          `VS Code product ${observed.vscodeProduct} != ${manifest.vscode.product}`,
-        );
-      }
-
-      if (observed.vscodeVersion !== manifest.vscode.version) {
-        mismatches.push(
-          `VS Code version ${observed.vscodeVersion} != ${manifest.vscode.version}`,
-        );
-      }
-
-      if (observed.copilotExtensionId !== COPILOT_EXTENSION_ID) {
-        mismatches.push(
-          `Copilot extension id ${observed.copilotExtensionId} != ${COPILOT_EXTENSION_ID}`,
-        );
-      }
-
-      if (observed.copilotVersion !== manifest.copilot.version) {
-        mismatches.push(
-          `Copilot version ${observed.copilotVersion} != ${manifest.copilot.version}`,
-        );
-      }
-
-      if (mismatches.length > 0) {
-        throw new Error(`Probe version mismatch: ${mismatches.join("; ")}`);
-      }
-
-      return observed;
+      return observation;
     },
   );
 
-  context.subscriptions.push(disposable);
+  context.subscriptions.push(output, identityDisposable, boundaryDisposable);
 }

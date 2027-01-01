@@ -12,3 +12,16 @@
   `.vscode/launch.json`.
 - **Validation:** `npm run build` passes. No unit, integration, or end-to-end
   test is included.
+
+## P002 - Prove the supported Copilot boundary
+
+- **Status:** Implemented
+- **Scope:** Observe public model, tool, permission, cancellation, execution,
+  agent, session, MCP, and skill boundaries. Model requests and tool invocation
+  are not performed.
+- **Evidence:** `aro.probe.boundary` emits versioned raw observations and a
+  `Supported` / `Unknown` / `Unsupported` matrix to the Aro Host Probe output.
+- **Stop condition:** No missing host fact is inferred or emulated.
+- **Validation:** `npm run build`, dependency audit, package payload, exact pin
+  checks, protected-source checks, and independent review pass. No test was
+  added.

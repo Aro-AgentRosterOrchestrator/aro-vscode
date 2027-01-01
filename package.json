@@ -2,7 +2,7 @@
   "name": "aro-vscode",
   "displayName": "Aro VS Code Host Probe",
   "description": "Version-pinned VS Code Extension Host probe for the Aro production plan.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "aro-agent-roster-orchestrator",
   "license": "UNLICENSED",
   "private": true,
@@ -13,7 +13,8 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:aro.probe.identity"
+    "onCommand:aro.probe.identity",
+    "onCommand:aro.probe.boundary"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -21,6 +22,10 @@
       {
         "command": "aro.probe.identity",
         "title": "Aro: Probe Host Identity"
+      },
+      {
+        "command": "aro.probe.boundary",
+        "title": "Aro: Probe Copilot Boundary"
       }
     ]
   },
