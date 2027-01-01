@@ -26,6 +26,18 @@
   checks, protected-source checks, and independent review pass. No test was
   added.
 
+## P004 - Test live capability mutation
+
+- **Status:** Implemented
+- **Scope:** Record a fail-closed creation-only decision until active-session
+  capability state and a supported live mutation API are both observable.
+- **Evidence:** `aro.probe.mutation` blocks every live capability mutation and
+  reports the P002/P003 states that require the decision.
+- **Stop condition:** No active session is reconfigured or replayed.
+- **Validation:** `npm run build`, dependency audit, package payload, exact pin
+  checks, protected-source checks, and independent review pass. No test or
+  live mutation was attempted.
+
 ## P003 - Observe effective capabilities
 
 - **Status:** Implemented

@@ -122,3 +122,46 @@ export interface CapabilityObservation {
   readonly boundarySchemaVersion: 1;
   readonly capabilities: readonly CapabilityState[];
 }
+
+export interface MutationCapabilityDecision {
+  readonly capability: CapabilityKind;
+  readonly selectedState: "observed" | "unknown";
+  readonly effectiveState: "observed" | "unknown";
+  readonly liveMutation: "blocked";
+  readonly reason: string;
+}
+
+export interface MutationBlocker {
+  readonly capability: CapabilityKind | "active-session";
+  readonly requiredFact:
+    | "active-session-identity"
+    | "selected-state"
+    | "effective-state"
+    | "supported-mutation-api"
+    | "reconciliation";
+  readonly status: "Unknown";
+  readonly reason: string;
+}
+
+export interface MutationObservation {
+  readonly schemaVersion: 1;
+  readonly task: "P004";
+  readonly observedAt: string;
+  readonly identity: ProbeIdentity;
+  readonly boundarySchemaVersion: 1;
+  readonly capabilitySchemaVersion: 1;
+  readonly decision: "creation-only";
+  readonly mutationDisposition: "blocked";
+  readonly liveMutationSupport: "Unknown";
+  readonly activeSessionObservation: "Unknown";
+  readonly selectedSelectionObservation: "Unknown";
+  readonly effectiveSelectionObservation: "Unknown";
+  readonly liveMutationAttempted: false;
+  readonly activeSessionChanged: false;
+  readonly privateApiUsed: false;
+  readonly proposedApiUsed: false;
+  readonly capabilities: readonly MutationCapabilityDecision[];
+  readonly capabilityStates: readonly CapabilityState[];
+  readonly blockers: readonly MutationBlocker[];
+  readonly reason: string;
+}

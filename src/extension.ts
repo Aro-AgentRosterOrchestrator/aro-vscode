@@ -9,6 +9,7 @@ import type {
   CapabilityState,
   NonModelCapabilityKind,
   ModelObservation,
+  MutationObservation,
   ProbeIdentity,
   ProbeVersionManifest,
   ToolObservation,
@@ -467,11 +468,10 @@ function requestedFact(
     : declaredFact(requested);
 }
 
-async function observeCapabilities(
-  context: vscode.ExtensionContext,
+function capabilityObservationFromBoundary(
+  boundary: BoundaryObservation,
   input: CapabilityProbeInput | undefined,
-): Promise<CapabilityObservation> {
-  const boundary = await observeBoundary(context);
+): CapabilityObservation {
   const models = boundary.raw.models;
   const modelIdentities = models.map(
     (model) => `${model.vendor}/${model.id}@${model.version}`,
@@ -554,6 +554,96 @@ async function observeCapabilities(
   };
 }
 
+async function observeCapabilities(
+  context: vscode.ExtensionContext,
+  input: CapabilityProbeInput | undefined,
+): Promise<CapabilityObservation> {
+  return capabilityObservationFromBoundary(
+    await observeBoundary(context),
+    input,
+  );
+}
+
+async function observeMutation(
+  context: vscode.ExtensionContext,
+): Promise<MutationObservation> {
+  const boundary = await observeBoundary(context);
+  const snapshot = capabilityObservationFromBoundary(boundary, undefined);
+  const sessionBoundary = boundary.matrix.find(
+    (entry) => entry.capability === "session.inventory-or-identity",
+  );
+
+  if (sessionBoundary === undefined) {
+    throw new Error("P004 requires the P002 session boundary observation");
+  }
+
+  return {
+    schemaVersion: 1,
+    task: "P004",
+    observedAt: new Date().toISOString(),
+    identity: boundary.identity,
+    boundarySchemaVersion: boundary.schemaVersion,
+    capabilitySchemaVersion: snapshot.schemaVersion,
+    decision: "creation-only",
+    mutationDisposition: "blocked",
+    liveMutationSupport: "Unknown",
+    activeSessionObservation: "Unknown",
+    selectedSelectionObservation: "Unknown",
+    effectiveSelectionObservation: "Unknown",
+    liveMutationAttempted: false,
+    activeSessionChanged: false,
+    privateApiUsed: false,
+    proposedApiUsed: false,
+    capabilities: snapshot.capabilities.map((capability) => ({
+      capability: capability.capability,
+      selectedState:
+        capability.selected.state === "observed" ? "observed" : "unknown",
+      effectiveState:
+        capability.effective.state === "observed" ? "observed" : "unknown",
+      liveMutation: "blocked",
+      reason:
+        `P002 session state is ${sessionBoundary.status}; active ${capability.capability} selection and effective state cannot authorize live reconfiguration.`,
+    })),
+    capabilityStates: snapshot.capabilities,
+    blockers: [
+      {
+        capability: "active-session",
+        requiredFact: "active-session-identity",
+        status: "Unknown",
+        reason: "The exact target host has no observed active-session identity.",
+      },
+      ...snapshot.capabilities.map((capability) => ({
+        capability: capability.capability,
+        requiredFact: "selected-state" as const,
+        status: "Unknown" as const,
+        reason: `Selected ${capability.capability} state is not observed.`,
+      })),
+      ...snapshot.capabilities.map((capability) => ({
+        capability: capability.capability,
+        requiredFact: "effective-state" as const,
+        status: "Unknown" as const,
+        reason: `Effective ${capability.capability} state is not observed.`,
+      })),
+      {
+        capability: "active-session",
+        requiredFact: "supported-mutation-api",
+        status: "Unknown",
+        reason:
+          "No supported live capability mutation boundary is established for the exact target host.",
+      },
+      {
+        capability: "active-session",
+        requiredFact: "reconciliation",
+        status: "Unknown",
+        reason:
+          "No post-mutation reconciliation boundary is established for the exact target host.",
+      },
+    ],
+    reason:
+      "Active-session capability mutation is blocked until authoritative session state, selected and effective capability state, a supported mutation API, and reconciliation are proven. New work must select capabilities only at an authoritative creation/request boundary.",
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
   const identityDisposable = vscode.commands.registerCommand(
@@ -588,11 +678,23 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const mutationDisposable = vscode.commands.registerCommand(
+    "aro.probe.mutation",
+    async (): Promise<MutationObservation> => {
+      const observation = await observeMutation(context);
+
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
+
+      return observation;
+    },
+  );
 
   context.subscriptions.push(
     output,
     identityDisposable,
     boundaryDisposable,
     capabilitiesDisposable,
+    mutationDisposable,
   );
 }
