@@ -287,3 +287,41 @@ export interface LifecycleNoOperationDecision {
   readonly blockers: readonly LifecycleBlocker[];
   readonly scenarios: readonly LifecycleScenarioDecision[];
 }
+
+export interface SkillsMcpObservation {
+  readonly recordKind: "p007-no-operation-support-decision";
+  readonly schemaVersion: 1;
+  readonly task: "P007";
+  readonly observedAt: string;
+  readonly identity: ProbeIdentity;
+  readonly status: "Blocked";
+  readonly nativeSupport: "Unknown";
+  readonly releaseRisk: {
+    readonly id: "VAL-016";
+    readonly priority: "P2";
+    readonly disposition: "open-excluded";
+  };
+  readonly operation: {
+    readonly mcpProviderRegistrationAttempted: false;
+    readonly mcpInventoryAttempted: false;
+    readonly skillDiscoveryAttempted: false;
+    readonly skillVerificationAttempted: false;
+    readonly skillLoadAttempted: false;
+    readonly skillInvocationAttempted: false;
+    readonly restartAttempted: false;
+    readonly inferredNativeSupport: false;
+    readonly shimImplemented: false;
+  };
+  readonly fallback: {
+    readonly decision: "no-shim";
+    readonly supportedSources: readonly [
+      "local",
+      "workspace",
+      "user",
+      "aro-provided",
+      "agent-plugin",
+    ];
+    readonly impact: string;
+  };
+  readonly blocker: string;
+}

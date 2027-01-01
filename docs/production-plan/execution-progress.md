@@ -71,6 +71,20 @@
   protected-source scope pass review. No lifecycle test or operation was
   performed.
 
+## P007 - Assess native Skills-over-MCP support
+
+- **Status:** Implemented as a P2 risk decision
+- **Scope:** Record native support as unproven for stable public APIs and do not
+  register an MCP provider, load a skill, or add a shim.
+- **Evidence:** `aro.probe.skills-mcp-support-decision` emits the exact-version
+  `Unknown` result, complete no-operation lifecycle flags, no-shim fallback,
+  and residual VAL-016 impact.
+- **Stop condition:** Native support is never inferred from Copilot declarations
+  or MCP tool presence.
+- **Validation:** `npm run build`, dependency audit, package payload, exact pin
+  checks, protected-source checks, and independent review pass. No skill, MCP,
+  verification, invocation, or restart operation was performed.
+
 ## P003 - Observe effective capabilities
 
 - **Status:** Implemented

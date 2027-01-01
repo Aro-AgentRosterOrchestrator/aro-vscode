@@ -17,6 +17,7 @@ import type {
   MutationObservation,
   ProbeIdentity,
   ProbeVersionManifest,
+  SkillsMcpObservation,
   ToolObservation,
 } from "./probe-contract";
 
@@ -1078,6 +1079,52 @@ async function recordLifecycleDecision(
   };
 }
 
+async function observeSkillsMcp(
+  context: vscode.ExtensionContext,
+): Promise<SkillsMcpObservation> {
+  const identity = await observeIdentity(context);
+
+  return {
+    recordKind: "p007-no-operation-support-decision",
+    schemaVersion: 1,
+    task: "P007",
+    observedAt: new Date().toISOString(),
+    identity,
+    status: "Blocked",
+    nativeSupport: "Unknown",
+    releaseRisk: {
+      id: "VAL-016",
+      priority: "P2",
+      disposition: "open-excluded",
+    },
+    operation: {
+      mcpProviderRegistrationAttempted: false,
+      mcpInventoryAttempted: false,
+      skillDiscoveryAttempted: false,
+      skillVerificationAttempted: false,
+      skillLoadAttempted: false,
+      skillInvocationAttempted: false,
+      restartAttempted: false,
+      inferredNativeSupport: false,
+      shimImplemented: false,
+    },
+    fallback: {
+      decision: "no-shim",
+      supportedSources: [
+        "local",
+        "workspace",
+        "user",
+        "aro-provided",
+        "agent-plugin",
+      ],
+      impact:
+        "Skills remain unavailable through MCP. MCP remains limited to independently supported tool and resource roles, and Skills-over-MCP-dependent workflows remain unavailable.",
+    },
+    blocker:
+      "No stable public API establishes native skill discovery or the existing MCP inventory for the exact target versions.",
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
   const identityDisposable = vscode.commands.registerCommand(
@@ -1151,6 +1198,17 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const skillsMcpDisposable = vscode.commands.registerCommand(
+    "aro.probe.skills-mcp-support-decision",
+    async (): Promise<SkillsMcpObservation> => {
+      const observation = await observeSkillsMcp(context);
+
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
+
+      return observation;
+    },
+  );
 
   context.subscriptions.push(
     output,
@@ -1160,5 +1218,6 @@ export function activate(context: vscode.ExtensionContext): void {
     mutationDisposable,
     costDisposable,
     lifecycleDisposable,
+    skillsMcpDisposable,
   );
 }
