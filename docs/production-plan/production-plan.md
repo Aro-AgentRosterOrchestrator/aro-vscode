@@ -872,6 +872,16 @@ without allowing personalization or telemetry to expand authority.
 **Trust Gate:** Security, privacy, diagnostics, and preference-scope controls
 are implemented and tested; no personalization input can expand authority.
 
+**Disposition at `9055cf4`:** CONTRACT-ONLY PASS under the
+[Phase 10 acceptance record](phase-10-acceptance.md). Strict synthetic
+preferences, VAL-022-VAL-025 studies, bounded redacted diagnostics, and
+the required threat-model contract is verified by `npm run phase10:verify`.
+Production persistence, UI, telemetry, network, host, tool, MCP, model, and
+runtime behavior remain Excluded. P044 security/privacy operation remains
+draft/P2-open: owner review, retention, deletion, access, and incident controls
+are unvalidated rather than asserted complete. Real-user studies also remain
+P2-open.
+
 ## Phase 11 — Regression and Extension Host E2E
 
 ### Objective

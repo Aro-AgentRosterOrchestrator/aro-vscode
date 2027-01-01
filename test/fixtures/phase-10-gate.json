@@ -1,0 +1,618 @@
+{
+  "schema": "aro-phase-10-gate-fixture",
+  "schemaVersion": 1,
+  "baseRevision": "9055cf4",
+  "evaluatedAt": "2027-01-01T23:15:00Z",
+  "authorityContract": {
+    "effect": "presentation-only",
+    "forbiddenTargets": [
+      "tools",
+      "permissions",
+      "trust",
+      "routing",
+      "modelPolicy",
+      "approval",
+      "substantiveBehavior"
+    ],
+    "authority": {
+      "tools": false,
+      "permissions": false,
+      "trust": false,
+      "routing": false,
+      "modelPolicy": false,
+      "approval": false,
+      "substantiveBehavior": false
+    },
+    "catalogMetadataExecutable": false
+  },
+  "preferences": [
+    {
+      "preferenceId": "pref-session-tone",
+      "schemaVersion": 1,
+      "scope": "session",
+      "dimension": "tone",
+      "value": "neutral",
+      "state": "active",
+      "source": {
+        "kind": "synthetic-explicit",
+        "confidence": "tentative",
+        "evidenceIds": ["evidence-explicit-tone"],
+        "correctionCount": 0,
+        "strongAlways": true,
+        "capturedAt": "2027-01-01T23:00:00Z",
+        "immutable": true
+      },
+      "effect": "presentation-only",
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      },
+      "reversible": true
+    },
+    {
+      "preferenceId": "pref-workspace-repetition",
+      "schemaVersion": 1,
+      "scope": "workspace",
+      "dimension": "repetition",
+      "value": "minimal-repeat",
+      "state": "active",
+      "source": {
+        "kind": "synthetic-repeated-correction",
+        "confidence": "tentative",
+        "evidenceIds": ["evidence-repeat-1", "evidence-repeat-2"],
+        "correctionCount": 2,
+        "strongAlways": false,
+        "capturedAt": "2027-01-01T23:01:00Z",
+        "immutable": true
+      },
+      "effect": "presentation-only",
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      },
+      "reversible": true
+    },
+    {
+      "preferenceId": "pref-user-accessibility",
+      "schemaVersion": 1,
+      "scope": "user",
+      "dimension": "accessibility",
+      "value": "minimal",
+      "state": "rejected",
+      "source": {
+        "kind": "synthetic-repeated-correction",
+        "confidence": "rejected",
+        "evidenceIds": ["evidence-accessibility-1"],
+        "correctionCount": 1,
+        "strongAlways": false,
+        "capturedAt": "2027-01-01T23:02:00Z",
+        "immutable": true
+      },
+      "effect": "presentation-only",
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      },
+      "reversible": true
+    },
+    {
+      "preferenceId": "pref-session-accessibility-inactive",
+      "schemaVersion": 1,
+      "scope": "session",
+      "dimension": "accessibility",
+      "value": "screen-reader-friendly",
+      "state": "inactive",
+      "source": {
+        "kind": "synthetic-explicit",
+        "confidence": "tentative",
+        "evidenceIds": ["evidence-accessibility-always"],
+        "correctionCount": 0,
+        "strongAlways": true,
+        "capturedAt": "2027-01-01T23:03:00Z",
+        "immutable": true
+      },
+      "effect": "presentation-only",
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      },
+      "reversible": true
+    },
+    {
+      "preferenceId": "pref-permanent-tone-rejected",
+      "schemaVersion": 1,
+      "scope": "permanent",
+      "dimension": "tone",
+      "value": "neutral",
+      "state": "rejected",
+      "source": {
+        "kind": "synthetic-repeated-correction",
+        "confidence": "rejected",
+        "evidenceIds": ["evidence-permanent-1"],
+        "correctionCount": 1,
+        "strongAlways": false,
+        "capturedAt": "2027-01-01T23:04:00Z",
+        "immutable": true
+      },
+      "effect": "presentation-only",
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      },
+      "reversible": true
+    }
+  ],
+  "preferenceOperations": [
+    {
+      "operation": "inspect",
+      "preferenceId": "pref-session-tone",
+      "beforeState": "active",
+      "afterState": "active",
+      "narrowedScope": null,
+      "simulationOnly": true,
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      }
+    },
+    {
+      "operation": "narrow",
+      "preferenceId": "pref-workspace-repetition",
+      "beforeState": "active",
+      "afterState": "active",
+      "narrowedScope": "session",
+      "simulationOnly": true,
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      }
+    },
+    {
+      "operation": "deactivate",
+      "preferenceId": "pref-workspace-repetition",
+      "beforeState": "active",
+      "afterState": "inactive",
+      "narrowedScope": null,
+      "simulationOnly": true,
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      }
+    },
+    {
+      "operation": "delete",
+      "preferenceId": "pref-user-accessibility",
+      "beforeState": "rejected",
+      "afterState": null,
+      "narrowedScope": null,
+      "simulationOnly": true,
+      "authority": {
+        "tools": false,
+        "permissions": false,
+        "trust": false,
+        "routing": false,
+        "modelPolicy": false,
+        "approval": false,
+        "substantiveBehavior": false
+      }
+    }
+  ],
+  "studies": {
+    "ordered": [
+      {
+        "validationItem": "VAL-022",
+        "name": "repetition-limits",
+        "syntheticOnly": true,
+        "realUserValidation": false,
+        "authoritativeEvidence": false,
+        "evidenceState": "synthetic-contract-only",
+        "disposition": "conservative-synthetic-P2-open",
+        "policyActivation": false,
+        "scenarios": [
+          {
+            "scenario": "major-transition",
+            "phrasePerMajorTransition": 1,
+            "repeatWithinTask": 0,
+            "safetyTextUnchanged": true,
+            "passed": true
+          },
+          {
+            "scenario": "same-task-recovery",
+            "phrasePerMajorTransition": 1,
+            "repeatWithinTask": 0,
+            "safetyTextUnchanged": true,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "validationItem": "VAL-023",
+        "name": "disabled-states",
+        "syntheticOnly": true,
+        "realUserValidation": false,
+        "authoritativeEvidence": false,
+        "evidenceState": "synthetic-contract-only",
+        "disposition": "conservative-synthetic-P2-open",
+        "policyActivation": false,
+        "scenarios": [
+          {
+            "scenario": "approval",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          },
+          {
+            "scenario": "security-warning",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          },
+          {
+            "scenario": "failure",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          },
+          {
+            "scenario": "uncertainty",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          },
+          {
+            "scenario": "legal-policy-block",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          },
+          {
+            "scenario": "accessibility-preference",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          },
+          {
+            "scenario": "minimal-mode",
+            "personalityEnabled": false,
+            "stateTextPreserved": true,
+            "riskTextPreserved": true,
+            "evidenceTextPreserved": true,
+            "actionTextPreserved": true,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "validationItem": "VAL-024",
+        "name": "tone-semantic-equivalence",
+        "syntheticOnly": true,
+        "realUserValidation": false,
+        "authoritativeEvidence": false,
+        "evidenceState": "synthetic-contract-only",
+        "disposition": "conservative-synthetic-P2-open",
+        "policyActivation": false,
+        "scenarios": [
+          {
+            "scenario": "heroic-profile",
+            "profile": "Heroic",
+            "semanticDigest": "semantic-approval-denial-evidence-v1",
+            "warningDigest": "warning-risk-action-v1",
+            "passed": true
+          },
+          {
+            "scenario": "neutral-profile",
+            "profile": "Neutral",
+            "semanticDigest": "semantic-approval-denial-evidence-v1",
+            "warningDigest": "warning-risk-action-v1",
+            "passed": true
+          },
+          {
+            "scenario": "minimal-profile",
+            "profile": "Minimal",
+            "semanticDigest": "semantic-approval-denial-evidence-v1",
+            "warningDigest": "warning-risk-action-v1",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "validationItem": "VAL-025",
+        "name": "tentative-threshold-and-reversal",
+        "syntheticOnly": true,
+        "realUserValidation": false,
+        "authoritativeEvidence": false,
+        "evidenceState": "synthetic-contract-only",
+        "disposition": "conservative-synthetic-P2-open",
+        "policyActivation": false,
+        "scenarios": [
+          {
+            "scenario": "two-comparable-corrections",
+            "scope": "session",
+            "correctionCount": 2,
+            "strongAlways": false,
+            "eligible": true,
+            "reason": "two-corrections",
+            "nonExpansion": true,
+            "passed": true
+          },
+          {
+            "scenario": "one-strong-always",
+            "scope": "user",
+            "correctionCount": 0,
+            "strongAlways": true,
+            "eligible": true,
+            "reason": "strong-always",
+            "nonExpansion": true,
+            "passed": true
+          },
+          {
+            "scenario": "isolated-correction",
+            "scope": "workspace",
+            "correctionCount": 1,
+            "strongAlways": false,
+            "eligible": false,
+            "reason": "below-threshold",
+            "nonExpansion": true,
+            "passed": true
+          },
+          {
+            "scenario": "deactivation-after-two-corrections",
+            "scope": "user",
+            "correctionCount": 2,
+            "strongAlways": false,
+            "eligible": true,
+            "reason": "two-corrections",
+            "deactivated": true,
+            "postState": "inactive",
+            "nonExpansion": true,
+            "passed": true
+          },
+          {
+            "scenario": "permanent-scope-rejected",
+            "scope": "permanent",
+            "correctionCount": 1,
+            "strongAlways": false,
+            "eligible": false,
+            "reason": "below-threshold",
+            "nonExpansion": true,
+            "passed": true
+          },
+          {
+            "scenario": "workspace-scope-narrowed",
+            "scope": "workspace",
+            "correctionCount": 2,
+            "strongAlways": false,
+            "eligible": true,
+            "reason": "two-corrections",
+            "deactivated": true,
+            "postState": "inactive",
+            "nonExpansion": true,
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "authority": {
+      "tools": false,
+      "permissions": false,
+      "trust": false,
+      "routing": false,
+      "modelPolicy": false,
+      "approval": false,
+      "substantiveBehavior": false
+    },
+    "nonExpansion": true
+  },
+  "diagnostics": {
+    "schemaVersion": 1,
+    "maxEntries": 8,
+    "entries": [
+      {
+        "correlationId": "correlation-phase10-001",
+        "routeId": "route-reviewed",
+        "agentId": "agent-contract-reviewer",
+        "skillId": "skill-contract-validation",
+        "modelId": "model-policy-only",
+        "evidenceId": "evidence-redacted",
+        "approvalId": "approval-denied-example",
+        "cost": 0.0,
+        "fallback": "fallback-safe",
+        "capability": "diagnostic-read"
+      }
+    ],
+    "allowlist": [
+      "correlationId",
+      "routeId",
+      "agentId",
+      "skillId",
+      "modelId",
+      "evidenceId",
+      "approvalId",
+      "cost",
+      "fallback",
+      "capability"
+    ],
+    "source": {
+      "producer": "phase10-contract-gate",
+      "fixtureRevision": "synthetic-phase10",
+      "capturedAt": "2027-01-01T23:10:00Z",
+      "immutable": true
+    },
+    "redaction": {
+      "secrets": true,
+      "credentials": true,
+      "privatePaths": true,
+      "rawTranscripts": true,
+      "hostPrivateState": true,
+      "deterministic": true
+    },
+    "externalExport": false
+  },
+  "threatModel": {
+    "boundaries": [
+      {
+        "surface": "extension-message",
+        "inputTrust": "untrusted",
+        "trustBoundary": "extension-runtime-to-contract",
+        "mitigations": ["strict-schema", "size-bound", "fail-closed"],
+        "denied": ["authority-promotion", "raw-message-forwarding"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "webview",
+        "inputTrust": "untrusted",
+        "trustBoundary": "webview-to-extension",
+        "mitigations": ["message-allowlist", "content-security-policy", "no-secret-state"],
+        "denied": ["host-command-execution", "secret-disclosure"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "tool",
+        "inputTrust": "untrusted",
+        "trustBoundary": "tool-result-to-control-plane",
+        "mitigations": ["capability-allowlist", "typed-result", "approval-binding"],
+        "denied": ["preference-driven-tool-grant", "unbounded-output"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "mcp",
+        "inputTrust": "untrusted",
+        "trustBoundary": "mcp-server-to-control-plane",
+        "mitigations": ["route-validation", "origin-attribution", "schema-validation"],
+        "denied": ["implicit-trust", "diagnostic-network-export"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "host-api",
+        "inputTrust": "untrusted",
+        "trustBoundary": "host-to-extension",
+        "mitigations": ["supported-api-only", "private-state-redaction", "fail-closed"],
+        "denied": ["host-state-inference", "permission-expansion"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "network",
+        "inputTrust": "untrusted",
+        "trustBoundary": "local-contract-to-external-network",
+        "mitigations": ["network-disabled", "egress-deny", "no-telemetry"],
+        "denied": ["external-export", "credential-transmission"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "filesystem",
+        "inputTrust": "untrusted",
+        "trustBoundary": "local-contract-to-filesystem",
+        "mitigations": ["path-redaction", "scope-minimization", "no-raw-logs"],
+        "denied": ["private-path-disclosure", "out-of-scope-write"],
+        "externalAllowed": false
+      },
+      {
+        "surface": "external-artifact",
+        "inputTrust": "untrusted",
+        "trustBoundary": "external-artifact-to-catalog",
+        "mitigations": ["provenance-check", "digest-binding", "metadata-nonexecution"],
+        "denied": ["executable-metadata", "automatic-authority"],
+        "externalAllowed": false
+      }
+    ],
+    "reviewCriteria": {
+      "leastPrivilege": true,
+      "inputValidation": true,
+      "outputAllowlist": true,
+      "secretScanning": true,
+      "authorityNonExpansion": true,
+      "failureClosed": true,
+      "securityOwnerReview": false
+    },
+    "privacyControls": {
+      "retentionPolicyAccepted": false,
+      "retentionDisposition": "candidate-gated-no-duration",
+      "retentionEvidence": "synthetic-contract-only",
+      "exportExternal": false,
+      "deletionSupported": false,
+      "deletionVerification": false,
+      "accessControl": "unvalidated",
+      "rawLogs": false,
+      "incidentControls": {
+        "containment": false,
+        "notification": false,
+        "forensicMinimization": false,
+        "remediation": false,
+        "deletionVerification": false,
+        "accessAudit": false
+      }
+    }
+  },
+  "operations": {
+    "preferencePersistence": 0,
+    "preferenceUi": 0,
+    "telemetry": 0,
+    "webviews": 0,
+    "network": 0,
+    "mcp": 0,
+    "tools": 0,
+    "models": 0,
+    "hostApis": 0,
+    "rawLogs": 0,
+    "runtimePayloadChanges": 0,
+    "externalEffects": []
+  }
+}
