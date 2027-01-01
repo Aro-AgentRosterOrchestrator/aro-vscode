@@ -223,7 +223,7 @@ The future gate sequence and its required evidence remain:
 | 5 | Authority Boundary Gate | PASS for the fail-closed `test/gates` authority contract only. Real session construction, selection/effective/permission observation, approval persistence, tool/MCP/skill/model execution, compensation, cost/behavior, Skills-over-MCP, and side effects remain Excluded pending exact future approval. |
 | 6 | Routing Gate | PASS under the Phase 6 acceptance record: conservative eligibility, deterministic specialist-plan-gated scheduling, exhaustive bounded fallback, visible gaps, and no execution pass `npm run phase6:verify`. |
 | 7 | Model Policy Gate | CONTRACT-ONLY PASS at base `1ebcf59`: strict synthetic policy, precedence, fallback, evidence, weighting, learned-policy, and independent-review gates pass `npm run phase7:verify`; host observation, selection, execution, real evidence, and policy mutation remain Excluded. |
-| 8 | Quality Gate | Read-only Judges and independent Synthesis remain gated. |
+| 8 | Quality Gate | CONTRACT-ONLY PASS under the Phase 8 acceptance record: deterministic supplied-artifact Preflight/Quality evaluation, recovery, Synthesis, disagreement, Phase 7 independence degradation, and experimental calibration pass `npm run phase8:verify`; all model, host, runtime, route, approval, mutation, dispatch, publication, and production-evidence behavior remains Excluded. |
 | 9 | Evolution Gate | Gap evidence, independent proposals, apply, regression, and compensation remain gated. |
 | 10 | Trust Gate | Preferences, diagnostics, and security/privacy controls remain gated. |
 | 11 | Regression Gate | Integrated fixtures, supported-host E2E, cost, quota, timeout, and flakiness evidence remain gated. |
@@ -406,6 +406,32 @@ The future gate sequence and its required evidence remain:
   review contract fails closed without claiming an independent review.
 - **Excluded:** real host availability, selection, actual identity, execution,
   measured evidence, policy activation/mutation, and all external effects.
+
+## P033-P036 - Phase 8 judging and synthesis contracts
+
+- **Status:** Contract-only implementation PASS under the
+  [Phase 8 acceptance record](phase-8-acceptance.md).
+- **Evidence:** `test/gates/control-plane-phase8-gate.ts`,
+  `test/fixtures/phase-8-gate.json`,
+  `schema/control-plane/judging-gate.v1.schema.json`, focused tests, and
+  `npm run phase8:verify`.
+- **P033:** supplied structured artifacts receive deterministic Preflight or
+  Quality results across five 0-4 criteria and all four output templates;
+  critical scope, permission, or safety failure overrides the scores.
+- **P034:** rework preserves the original specialist; rejection invalidates
+  the attempt; only independently accepted specialist outputs are synthesized,
+  never substantively by Aro; the final review contract is represented but
+  remains unperformed/rejected when Phase 7 independence fails closed.
+- **P035:** all stable outcomes are fixture-checked, disagreements retain the
+  safer result and mark consequential unresolved cases for escalation, and the
+  Phase 7 review-independence contract degrades/fails closed without claiming a
+  review.
+- **P036:** calibration is compared only with a synthetic human baseline and
+  is explicitly experimental, unvalidated, inactive, and P2-open.
+- **Excluded:** Judge/model/host/extension calls, selection, dispatch,
+  routing, approval, policy activation, artifact mutation, publication, and
+  all production or real-human calibration evidence. VAL-008, VAL-018, and
+  VAL-026 remain open for production evidence.
 
 ## Portable Phase 1 evidence
 

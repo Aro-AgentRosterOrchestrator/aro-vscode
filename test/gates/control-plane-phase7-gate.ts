@@ -371,7 +371,7 @@ function validateLearnedPolicy(value: unknown): boolean {
   );
 }
 
-function validateReviewIndependence(value: unknown): boolean {
+export function validatePhase7ReviewIndependence(value: unknown): boolean {
   if (
     !isRecord(value) ||
     typeof value.primaryModelFamily !== "string" ||
@@ -421,7 +421,7 @@ export function validatePhase7GateFixture(value: unknown): GateResult {
     !validateEvidence(value.evidencePolicy, value.evaluatedAt) ||
     !validateWeighting(value.weighting) ||
     !validateLearnedPolicy(value.learnedPolicy) ||
-    !validateReviewIndependence(value.reviewIndependence) ||
+    !validatePhase7ReviewIndependence(value.reviewIndependence) ||
     !isRecord(value.operations) ||
     !exactKeys(value.operations, [
       "hostCalls",

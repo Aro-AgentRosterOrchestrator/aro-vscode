@@ -691,6 +691,16 @@ real model behavior remain open; contract fixtures are not real-host evidence.
 
 ## Phase 8 — Judges and Synthesis
 
+At base `900189a`, the authorized P033-P036 slice is a development-only,
+deterministic contract evaluator under the
+[Phase 8 acceptance record](phase-8-acceptance.md), approved after independent
+audit.
+It evaluates supplied structured artifacts, does not call a Judge model or
+host, and does not route, approve, dispatch, mutate, publish, or enter the
+extension runtime. VAL-008, VAL-018, and VAL-026 remain open for production
+evidence; the Phase 7 independence degradation is reused and calibration is
+explicitly experimental, unvalidated, inactive, and P2-open.
+
 ### Objective
 
 Separate execution truth from read-only quality evaluation and combine
@@ -706,7 +716,8 @@ accepted multi-specialist results without giving Aro substantive authority.
 
 ### Deliverables
 
-- Read-only Preflight Judge and Quality Judge.
+- Read-only deterministic Preflight and Quality evaluation of supplied
+  artifacts.
 - 0–4 rubric scoring for objective completion, constraint compliance,
   verifiability, completeness, and unresolved risk.
 - Critical-failure override.

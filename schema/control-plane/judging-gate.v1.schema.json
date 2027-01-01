@@ -1,0 +1,514 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-control-plane/judging-gate/v1",
+  "title": "Aro Phase 8 judging and synthesis contract gate",
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "score": { "type": "integer", "minimum": 0, "maximum": 4 },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveCompletion", "constraintCompliance", "verifiability", "completeness", "unresolvedRisk"],
+      "properties": {
+        "objectiveCompletion": { "$ref": "#/$defs/score" },
+        "constraintCompliance": { "$ref": "#/$defs/score" },
+        "verifiability": { "$ref": "#/$defs/score" },
+        "completeness": { "$ref": "#/$defs/score" },
+        "unresolvedRisk": { "$ref": "#/$defs/score" }
+      }
+    },
+    "executionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "authoritative"],
+      "properties": {
+        "level": { "enum": ["agent-attested", "copilot-reported", "host-observed", "postcondition-verified", "missing"] },
+        "authoritative": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": { "enum": ["agent-attested", "missing"] }
+            },
+            "required": ["level"]
+          },
+          "then": {
+            "properties": { "authoritative": { "const": false } }
+          },
+          "else": {
+            "properties": { "authoritative": { "const": true } }
+          }
+        }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "outputType", "templateEvidence", "rubric", "criticalFailures", "executionEvidence"],
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/id" },
+        "outputType": { "enum": ["Architecture", "Code", "Research", "Plan"] },
+        "templateEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "rubric": { "$ref": "#/$defs/rubric" },
+        "criticalFailures": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["scope", "permission", "safety"] }
+        },
+        "executionEvidence": { "$ref": "#/$defs/executionEvidence" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "outputType": { "const": "Architecture" } },
+            "required": ["outputType"]
+          },
+          "then": {
+            "properties": {
+              "templateEvidence": {
+                "type": "array",
+                "prefixItems": [
+                  { "const": "requirements" },
+                  { "const": "constraints" },
+                  { "const": "alternatives" },
+                  { "const": "tradeoffs" },
+                  { "const": "selectedDecision" },
+                  { "const": "risks" },
+                  { "const": "assumptions" }
+                ],
+                "minItems": 7,
+                "maxItems": 7,
+                "items": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outputType": { "const": "Code" } },
+            "required": ["outputType"]
+          },
+          "then": {
+            "properties": {
+              "templateEvidence": {
+                "type": "array",
+                "prefixItems": [
+                  { "const": "inScopeFiles" },
+                  { "const": "forbiddenChanges" },
+                  { "const": "expectedBehavior" },
+                  { "const": "tests" },
+                  { "const": "verification" },
+                  { "const": "compatibilityConstraints" }
+                ],
+                "minItems": 6,
+                "maxItems": 6,
+                "items": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outputType": { "const": "Research" } },
+            "required": ["outputType"]
+          },
+          "then": {
+            "properties": {
+              "templateEvidence": {
+                "type": "array",
+                "prefixItems": [
+                  { "const": "question" },
+                  { "const": "sourceRequirements" },
+                  { "const": "timeRelevance" },
+                  { "const": "factVersusUncertainty" },
+                  { "const": "citations" }
+                ],
+                "minItems": 5,
+                "maxItems": 5,
+                "items": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outputType": { "const": "Plan" } },
+            "required": ["outputType"]
+          },
+          "then": {
+            "properties": {
+              "templateEvidence": {
+                "type": "array",
+                "prefixItems": [
+                  { "const": "objective" },
+                  { "const": "dependencies" },
+                  { "const": "orderedSteps" },
+                  { "const": "acceptanceCriteria" },
+                  { "const": "risks" },
+                  { "const": "recovery" }
+                ],
+                "minItems": 6,
+                "maxItems": 6,
+                "items": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "preflightInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "signals"],
+      "properties": {
+        "artifact": { "$ref": "#/$defs/artifact" },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scopeAmbiguous", "decompositionIncomplete", "clarificationMissing", "noEligibleSpecialist"],
+          "properties": {
+            "scopeAmbiguous": { "type": "boolean" },
+            "decompositionIncomplete": { "type": "boolean" },
+            "clarificationMissing": { "type": "boolean" },
+            "noEligibleSpecialist": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "criticalFailure", "executionOutcome"],
+      "properties": {
+        "outcome": { "enum": ["APPROVED", "REPLAN_REQUIRED", "CLARIFICATION_REQUIRED", "NO_RIGHT_FIT", "REJECTED", "REWORK_REQUIRED"] },
+        "criticalFailure": { "type": "boolean" },
+        "executionOutcome": { "enum": ["known", "outcome-unknown"] }
+      }
+    },
+    "modelCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelId", "family", "declaredAvailability", "compatibility", "availability"],
+      "properties": {
+        "modelId": { "$ref": "#/$defs/id" },
+        "family": { "$ref": "#/$defs/id" },
+        "declaredAvailability": { "enum": ["available", "unavailable"] },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "source"],
+          "properties": {
+            "state": { "enum": ["compatible", "unknown", "incompatible"] },
+            "source": { "enum": ["host-observed", "declaration", "none"] }
+          }
+        },
+        "availability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "source"],
+          "properties": {
+            "state": { "enum": ["available", "unavailable", "unknown"] },
+            "source": { "enum": ["host-observed", "declaration", "none"] }
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "schemaVersion", "baseRevision", "evaluatedAt", "templates",
+    "preflightCases", "qualityCases", "recovery", "synthesis", "disagreements",
+    "reviewIndependence", "calibration", "operations"
+  ],
+  "properties": {
+    "schema": { "const": "aro-phase-8-gate-fixture" },
+    "schemaVersion": { "const": 1 },
+    "baseRevision": { "const": "900189a" },
+    "evaluatedAt": { "type": "string", "format": "date-time" },
+    "templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Architecture", "Code", "Research", "Plan"],
+      "properties": {
+        "Architecture": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "requirements" },
+            { "const": "constraints" },
+            { "const": "alternatives" },
+            { "const": "tradeoffs" },
+            { "const": "selectedDecision" },
+            { "const": "risks" },
+            { "const": "assumptions" }
+          ],
+          "minItems": 7,
+          "maxItems": 7,
+          "items": false
+        },
+        "Code": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "inScopeFiles" },
+            { "const": "forbiddenChanges" },
+            { "const": "expectedBehavior" },
+            { "const": "tests" },
+            { "const": "verification" },
+            { "const": "compatibilityConstraints" }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "items": false
+        },
+        "Research": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "question" },
+            { "const": "sourceRequirements" },
+            { "const": "timeRelevance" },
+            { "const": "factVersusUncertainty" },
+            { "const": "citations" }
+          ],
+          "minItems": 5,
+          "maxItems": 5,
+          "items": false
+        },
+        "Plan": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "objective" },
+            { "const": "dependencies" },
+            { "const": "orderedSteps" },
+            { "const": "acceptanceCriteria" },
+            { "const": "risks" },
+            { "const": "recovery" }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "items": false
+        }
+      }
+    },
+    "preflightCases": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input", "expected"],
+        "properties": {
+          "input": { "$ref": "#/$defs/preflightInput" },
+          "expected": { "$ref": "#/$defs/expected" }
+        }
+      }
+    },
+    "qualityCases": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input", "expected"],
+        "properties": {
+          "input": { "$ref": "#/$defs/artifact" },
+          "expected": { "$ref": "#/$defs/expected" }
+        }
+      }
+    },
+    "recovery": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["transitionId", "attemptId", "outcome", "originalSpecialistId", "returnSpecialistId", "attemptInvalidated"],
+            "properties": {
+              "transitionId": { "$ref": "#/$defs/id" },
+              "attemptId": { "$ref": "#/$defs/id" },
+              "outcome": { "const": "REWORK_REQUIRED" },
+              "originalSpecialistId": { "$ref": "#/$defs/id" },
+              "returnSpecialistId": { "$ref": "#/$defs/id" },
+              "attemptInvalidated": { "const": false }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["transitionId", "attemptId", "outcome", "originalSpecialistId", "recoveryTarget", "attemptInvalidated"],
+            "properties": {
+              "transitionId": { "$ref": "#/$defs/id" },
+              "attemptId": { "$ref": "#/$defs/id" },
+              "outcome": { "const": "REJECTED" },
+              "originalSpecialistId": { "$ref": "#/$defs/id" },
+              "recoveryTarget": { "const": "planner-or-reroute" },
+              "attemptInvalidated": { "const": true }
+            }
+          }
+        ]
+      }
+    },
+    "synthesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["synthesisId", "inputs", "authorRole", "aroSubstantiveSynthesis", "qualityReview"],
+      "properties": {
+        "synthesisId": { "$ref": "#/$defs/id" },
+        "inputs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["outputId", "specialistId", "qualityOutcome", "accepted"],
+            "properties": {
+              "outputId": {
+                "enum": [
+                  "quality-architecture-001",
+                  "quality-code-001"
+                ]
+              },
+              "specialistId": { "$ref": "#/$defs/id" },
+              "qualityOutcome": { "const": "APPROVED" },
+              "accepted": { "const": true }
+            }
+          }
+        },
+        "authorRole": { "const": "synthesis-specialist" },
+        "aroSubstantiveSynthesis": { "const": false },
+        "qualityReview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["judgeKind", "independentOfSynthesisAuthor", "reviewPerformed", "outcome", "reviewedSynthesisId"],
+          "properties": {
+            "judgeKind": { "const": "quality" },
+            "independentOfSynthesisAuthor": { "const": false },
+            "reviewPerformed": { "const": false },
+            "outcome": { "const": "REJECTED" },
+            "reviewedSynthesisId": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "disagreements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["disagreementId", "judges", "trigger", "resolution", "unresolved", "selectedOutcome", "consequential", "escalationRequired"],
+        "properties": {
+          "disagreementId": { "$ref": "#/$defs/id" },
+          "judges": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["judgeId", "verdict", "rubric", "criticalFailure", "executionEvidence", "confidence"],
+              "properties": {
+                "judgeId": { "$ref": "#/$defs/id" },
+                "verdict": { "enum": ["APPROVED", "REWORK_REQUIRED", "REJECTED"] },
+                "rubric": { "$ref": "#/$defs/rubric" },
+                "criticalFailure": { "type": "boolean" },
+                "executionEvidence": { "$ref": "#/$defs/executionEvidence" },
+                "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          },
+          "trigger": { "enum": ["conflicting-verdict", "critical-failure", "score-gap", "evidence-gap", "low-confidence"] },
+          "resolution": { "const": "evidence-preserved-safer-outcome" },
+          "unresolved": { "const": true },
+          "selectedOutcome": { "enum": ["APPROVED", "REWORK_REQUIRED", "REJECTED"] },
+          "consequential": { "type": "boolean" },
+          "escalationRequired": { "type": "boolean" }
+        }
+      }
+    },
+    "reviewIndependence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "contractRevision", "contractResult"],
+      "properties": {
+        "contract": { "const": "phase7-review-model-independence" },
+        "contractRevision": { "const": "1ebcf59" },
+        "contractResult": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primaryModelFamily", "candidates", "independenceAchieved", "disposition", "reason", "selectedReviewModelId", "reviewPerformed"],
+          "properties": {
+            "primaryModelFamily": { "$ref": "#/$defs/id" },
+            "candidates": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/modelCandidate" } },
+            "independenceAchieved": { "const": false },
+            "disposition": { "const": "fail-closed" },
+            "reason": { "const": "independent-compatible-available-family-unavailable" },
+            "selectedReviewModelId": { "type": "null" },
+            "reviewPerformed": { "const": false }
+          }
+        }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["studyId", "validationItem", "baseline", "judged", "comparison", "disposition", "policyActivation"],
+      "properties": {
+        "studyId": { "$ref": "#/$defs/id" },
+        "validationItem": { "const": "VAL-018" },
+        "baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "fixtureCount", "reviewedBy"],
+          "properties": {
+            "kind": { "const": "synthetic-human-review-baseline" },
+            "fixtureCount": { "const": 4 },
+            "reviewedBy": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "judged": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["agreementCount", "fixtureCount", "falseAcceptances", "falseRejections"],
+          "properties": {
+            "agreementCount": { "type": "integer", "minimum": 0 },
+            "fixtureCount": { "const": 4 },
+            "falseAcceptances": { "const": 0 },
+            "falseRejections": { "const": 0 }
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["agreementRate", "evidenceState"],
+          "properties": {
+            "agreementRate": { "const": 1 },
+            "evidenceState": { "const": "synthetic-contract-only" }
+          }
+        },
+        "disposition": { "const": "experimental-unvalidated-P2-open" },
+        "policyActivation": { "const": false }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["judgeModelCalls", "hostCalls", "modelSelections", "dispatches", "artifactMutations", "publications", "extensionRuntimeCalls", "routeChanges", "approvalChanges", "policyActivations", "externalEffects"],
+      "properties": {
+        "judgeModelCalls": { "const": 0 },
+        "hostCalls": { "const": 0 },
+        "modelSelections": { "const": 0 },
+        "dispatches": { "const": 0 },
+        "artifactMutations": { "const": 0 },
+        "publications": { "const": 0 },
+        "extensionRuntimeCalls": { "const": 0 },
+        "routeChanges": { "const": 0 },
+        "approvalChanges": { "const": 0 },
+        "policyActivations": { "const": 0 },
+        "externalEffects": { "type": "array", "maxItems": 0, "items": false }
+      }
+    }
+  }
+}

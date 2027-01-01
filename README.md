@@ -28,6 +28,12 @@ Phase 7 adds a test-only strict model-policy contract under
 It uses synthetic fixtures to verify precedence, fallback, evidence, weighting,
 disabled learned policy, and review-independence invariants without a host
 call, model selection, execution, or package entry.
+Phase 8 adds a pending-audit, test-only strict judging and Synthesis evaluator
+under [the Phase 8 acceptance record](docs/production-plan/phase-8-acceptance.md).
+It deterministically evaluates supplied artifacts and keeps execution truth,
+quality, recovery, independence, and experimental calibration separate. It
+has no Judge model, host, runtime, dispatch, mutation, approval, routing,
+policy-activation, or publication path.
 
 Everything else remains gated by the existing
 [production plan](docs/production-plan/production-plan.md) and its documented
@@ -44,6 +50,7 @@ npm run lint
 npm run build
 npm test
 npm run phase7:verify
+npm run phase8:verify
 ```
 
 `npm run test:host` runs the separately bounded host probe. See
