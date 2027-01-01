@@ -3,11 +3,12 @@
 ## Current authority boundary
 
 The Phase 0 authorization is historical and bound to repository revision
-`21020e3d02d83d999bb5e061c7438f3bea88aec1`. The current work after that
-revision, including every P009+ implementation and evidence record, is
-uncommitted worktree work. It is not accepted, is not a passed phase gate, and
-must be treated as ungated unless a later exact-scope acceptance record names a
-revision, approver, accepted scope, stopping boundary, and exclusions.
+`21020e3d02d83d999bb5e061c7438f3bea88aec1`. The Phase 2 implementation is
+accepted by the separate [Phase 2 acceptance record](phase-2-acceptance.md)
+and has a machine-validated PASS recorded with the implementation commit. The
+record is not Phase 3+ authority.
+No host, dispatch, persistence, planner, Judge, model, tool, MCP, session,
+publication, or external-effect behavior is authorized by that PASS.
 
 ## P000 - Record the authorization baseline
 
@@ -163,6 +164,10 @@ revision, approver, accepted scope, stopping boundary, and exclusions.
 - **Decision:** The final reviewed matrix resolves every claim and
   `permittedNextPlanTask` is P009. P009 planning may proceed; P009/Phase 2
   implementation and excluded operations remain separately unauthorized.
+- **Subsequent authority:** The later
+  [Phase 2 acceptance record](phase-2-acceptance.md) accepts only the bounded
+  P009-P012 contract implementation and does not change Phase 1's host-operation
+  exclusions.
 - **Evidence:** `aro.probe.host-gate` records PASS. The attributed
   [Phase 1 disposition matrix](phase-1-disposition.md) links Packet 2 and
   AHP-01 evidence, including the static P005 no-operation exclusion.
@@ -189,7 +194,7 @@ revision, approver, accepted scope, stopping boundary, and exclusions.
 | Disposition | Scope |
 | --- | --- |
 | Implemented historical evidence | Existing Phase 1 host evidence. |
-| Uncommitted prototype | The in-memory dispatch-ready dry run; not accepted as a P009+ or Phase 2 implementation. |
+| Phase 2 accepted | P009-P012 strict contracts and fixtures under the exact-scope acceptance record; final independent audit complete. |
 | Gated | Every remaining Phase 2–13 capability remains governed by the [production plan](production-plan.md), its named gates, dependencies, owners, and the Approved ADRs. |
 
 There is deliberately no executable capability registry or hidden gate
@@ -201,7 +206,7 @@ The future gate sequence and its required evidence remain:
 
 | Phase | Gate | Current disposition |
 | --- | --- | --- |
-| 2 | Control-plane Gate | The bounded dispatch-ready dry run is an uncommitted, unaccepted prototype; the gate is not passed, and complete contracts, transitions, migration, and future consumers remain gated. |
+| 2 | Control-plane Gate | PASS under the Phase 2 acceptance record: strict contracts, ownership, versions, Preflight consumers, and DispatchReady-only runtime evidence pass `npm run phase2:verify`. |
 | 3 | Catalog Integrity Gate | Artifact identity, signature, invalidation, and inspection capabilities remain gated. |
 | 4 | Durability Gate | Persistence, idempotency, reconciliation, and migration remain gated. |
 | 5 | Authority Boundary Gate | Host session construction, effective capability observation, exact approval, and compensation remain gated. |
@@ -216,38 +221,39 @@ The future gate sequence and its required evidence remain:
 
 ## P009 - Define versioned control-plane schemas
 
-- **Status:** Uncommitted, unaccepted worktree prototype; the Control-plane
-  Gate is not passed. The bounded dry-run slice exists only in the worktree,
-  while the complete Phase 2 contract surface remains fail-closed.
+- **Status:** PASS under the
+  [Phase 2 acceptance record](phase-2-acceptance.md).
 - **Evidence:** [P009/P010/P012/P017a canonical slice](p009-contracts.md)
-  consolidates Request, Task, Route, Approval, Evidence, Outcome, transitions,
-  and the fixture-only dry run.
+  and `test/fixtures/phase-2-gate.json` cover DomainCatalog, code catalog,
+  Request, Task, Dependency, SpecialistPlan, Route, Approval, Evidence,
+  Outcome, JudgeResult, Completion, transitions, and the fixture-only dry run.
 - **Boundary:** Aro owns preparation and routing only through `DispatchReady`.
   It does not dispatch, persist, run a planner/Judge, or access a host.
 
 ## P010 - Enforce owned state transitions
 
-- **Status:** Uncommitted, unaccepted prototype for the finite dry-run
-  transition path; the Phase 2 gate and complete transition validation remain
-  open.
-- **Evidence:** The one transition/error model is `Prepared -> Proposed ->
-  Approved -> DispatchReady`. Invalid, unauthorized, ambiguous, and host-private
-  inputs fail closed or enter a planning outcome.
+- **Status:** PASS under the
+  [Phase 2 acceptance record](phase-2-acceptance.md).
+- **Evidence:** Every Aro, Planner, Human, Specialist, Copilot, Judges, and
+  Synthesis transition has one owner and accepted predecessor in the Phase 2
+  fixture. Runtime reduction still permits only `Prepared -> Proposed ->
+  Approved -> DispatchReady`.
 
 ## P011 - Define contract migration policy
 
-- **Status:** Uncommitted policy documentation and Phase 2 gated; no accepted
-  policy or runtime migration engine is present.
+- **Status:** PASS under the
+  [Phase 2 acceptance record](phase-2-acceptance.md).
 - **Evidence:** [P011 policy](p011-contract-migration.md) retains all current
-  contracts at v1 and defers migration mechanics until a real v2 is proposed.
+  contracts at v1; unknown generations return `VERSION_MISMATCH`, and no
+  migration engine or compatibility shim exists.
 
 ## P012 - Define the Preflight outcome contract
 
-- **Status:** Uncommitted prototype vocabulary and Phase 2 gated; the dry run
-  is not accepted and no future consumer is implemented.
-- **Evidence:** [The consolidated P009/P010/P012/P017a
-  record](p009-contracts.md) retains five outcomes without future consumer,
-  recovery, planner, or Judge policy.
+- **Status:** PASS under the
+  [Phase 2 acceptance record](phase-2-acceptance.md).
+- **Evidence:** The [consolidated Phase 2 record](p009-contracts.md) and gate
+  fixture contain every one of the five outcomes for routing, Judge, recovery,
+  and Synthesis consumers. The matrix is declarative; no consumer runtime exists.
 
 ## P013 - Implement artifact identity records
 
@@ -283,8 +289,8 @@ The future gate sequence and its required evidence remain:
 
 ## P017a - Add the pure Request and Task lifecycle calculation
 
-- **Status:** Uncommitted, unaccepted prototype for the in-memory
-  dispatch-ready dry-run calculation, with no durable ledger or passed gate.
+- **Status:** PASS for the bounded in-memory calculation; Phase 4 durability
+  remains gated.
 - **Evidence:** [The consolidated P009/P010/P012/P017a record](p009-contracts.md)
   ends at `DispatchReady` and excludes dispatch, terminal execution, external
   references, persistence, and recovery.

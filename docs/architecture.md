@@ -15,14 +15,16 @@ host-boundary evidence role. They are observations, not production
 orchestration adapters.
 
 The Phase 0 authorization record is bound to revision
-`21020e3d02d83d999bb5e061c7438f3bea88aec1`. The current P009+ source and
-documentation are uncommitted worktree changes and are not accepted as a Phase
-2 gate. They remain ungated prototype/evidence work unless an exact-scope
-acceptance record is added for a named revision.
+`21020e3d02d83d999bb5e061c7438f3bea88aec1`. P009-P012 Phase 2 source is now
+accepted by the separate
+[Phase 2 acceptance record](production-plan/phase-2-acceptance.md) and
+machine-validated by `npm run phase2:verify`. The PASS is limited to v1
+contracts, ownership declarations, transition fixtures, code catalogs, Preflight
+outcome consumers, and the existing DispatchReady-only reducer.
 
 ## Future capability boundary
 
-Phases 2–13 remain documented and gated in the
+Phases 3–13 remain documented and gated in the
 [production plan](production-plan/production-plan.md). There is no executable
 capability registry, hidden gate-inspection command, or placeholder adapter.
 Future work must enter through its named phase gate and the applicable Approved
@@ -33,7 +35,7 @@ ADR, rather than treating this dry run as general implementation authority.
 ```mermaid
 flowchart LR
   Evidence["Existing Phase 1 host evidence"] --> DryRun["DispatchReady dry run (implemented)"]
-  Plan["Production plan and ADR phase gates"] --> Gates["Future Phases 2–13 (blocked)"]
+  Plan["Production plan and ADR phase gates"] --> Gates["Future Phases 3–13 (blocked)"]
   Gates -. "must be explicitly authorized" .-> Future["Future implementation (absent)"]
 ```
 

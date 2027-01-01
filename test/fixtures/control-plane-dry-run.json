@@ -25,7 +25,10 @@
       "domain": "Code",
       "objective": "Identify the sole exact-domain route.",
       "expectedOutput": "Dispatch-ready boundary record.",
-      "constraints": ["Stop before dispatch"]
+      "constraints": ["Stop before dispatch"],
+      "dependencies": [],
+      "risk": "low",
+      "suggestedSkills": []
     },
     "candidates": [
       {

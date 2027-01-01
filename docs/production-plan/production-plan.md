@@ -316,9 +316,25 @@ work without duplicating Copilot or performing substantive agent work.
 
 ### Blockers and open decisions
 
-- Final task and route schema details based on Phase 1 observations.
-- Persistence technology and migration strategy.
-- Ownership of schema evolution.
+- No blocker remains for the contract-only Control-plane Gate.
+- Persistence technology remains a Phase 4 decision; Phase 2 creates no
+  persistence or migration engine.
+- Any future contract generation requires a separately approved owner and
+  compatibility decision under the P011 v1-only policy.
+
+### Phase 2 compatibility amendment
+
+Phase 2 closes with one supported contract generation: v1. Because no real v2
+contract exists, inventing a migration fixture would create an unneeded
+compatibility layer without a consumer. The Phase 2 gate instead requires every
+v1 validator to reject unknown generations with a versioned error. Introduction
+of a v2 contract is a new, separately approved change that must add an explicit
+source-to-target migration fixture, identity-preservation checks, and rollback
+or fail-closed policy before consumers use it.
+
+This amendment resolves the otherwise circular P011 requirement for an
+old-to-new migration when only one generation exists; it does not claim that a
+migration is implemented.
 
 ### Non-goals
 
@@ -330,6 +346,15 @@ work without duplicating Copilot or performing substantive agent work.
 
 **Control-plane Gate:** Contract fixtures prove every lifecycle transition is
 versioned, attributable, and owned by the intended component.
+
+**Disposition:** **PASS under the**
+[Phase 2 acceptance record](phase-2-acceptance.md).
+`npm run phase2:verify` validates the v1 strict contract inventory, code
+catalog, all Aro/Planner/Human/Specialist/Copilot/Judges/Synthesis ownership
+rows, every accepted predecessor, fail-closed unknown generations, exhaustive
+P012 consumer outcomes, and the DispatchReady-only runtime boundary. This gate
+does not authorize Phase 3+ behavior or any dispatch, host, persistence,
+planner, Judge, model, tool, MCP, session, publication, or external effect.
 
 ## Phase 3 — Catalog and artifact integrity
 

@@ -7,10 +7,9 @@ This repository currently contains two real runtime paths:
 
 The Phase 0 authorization is bound to revision
 `21020e3d02d83d999bb5e061c7438f3bea88aec1`. It authorizes work only within
-the recorded approved ADR boundary. All P009+ implementation and records in
-the current worktree are uncommitted and are not accepted phase-gate work unless
-and until a new, exact-scope acceptance record names the applicable revision,
-scope, approver, and exclusions.
+the recorded approved ADR boundary. Phase 2 is accepted separately by the
+[Phase 2 acceptance record](docs/production-plan/phase-2-acceptance.md), which
+names the applicable base revision, scope, approver, and exclusions.
 
 Everything else remains gated by the existing
 [production plan](docs/production-plan/production-plan.md) and its documented

@@ -26,6 +26,76 @@
         "Coordination"
       ]
     },
+    "codeCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "errors",
+        "recovery",
+        "fallback",
+        "correlation"
+      ],
+      "properties": {
+        "schema": { "const": "aro-control-plane-codes" },
+        "schemaVersion": { "const": 1 },
+        "errors": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "prefixItems": [
+            { "const": "INVALID_CONTRACT" },
+            { "const": "VERSION_MISMATCH" },
+            { "const": "UNAUTHORIZED_OWNER" },
+            { "const": "HOST_PRIVATE_STATE_REJECTED" },
+            { "const": "IDENTITY_MISMATCH" },
+            { "const": "CORRELATION_MISMATCH" },
+            { "const": "INVALID_PREDECESSOR" },
+            { "const": "MISSING_OR_INVALID_APPROVAL" },
+            { "const": "DUPLICATE_ID" }
+          ],
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "recovery": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "prefixItems": [
+            { "const": "RECOVERY_NOT_AUTHORIZED" },
+            { "const": "RETURN_TO_PLANNER" },
+            { "const": "RETURN_TO_ORIGINAL_SPECIALIST" },
+            { "const": "RETURN_FOR_CLARIFICATION" },
+            { "const": "EVALUATE_SAFE_FALLBACK" },
+            { "const": "CONTINUE_APPROVED_ROUTE" }
+          ],
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fallback": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            { "const": "FALLBACK_NOT_AUTHORIZED" },
+            { "const": "LEAST_PRIVILEGED_REPLAN" },
+            { "const": "REDUCED_SCOPE_FIT" },
+            { "const": "NO_FALLBACK" }
+          ],
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "correlation": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            { "const": "CORRELATION_VALID" },
+            { "const": "CORRELATION_MISMATCH" },
+            { "const": "CORRELATION_MISSING" }
+          ],
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "request": {
       "type": "object",
       "additionalProperties": false,
@@ -65,7 +135,10 @@
         "domain",
         "objective",
         "expectedOutput",
-        "constraints"
+        "constraints",
+        "dependencies",
+        "risk",
+        "suggestedSkills"
       ],
       "properties": {
         "schema": { "const": "aro-task" },
@@ -79,7 +152,109 @@
         "constraints": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
+        },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "risk": {
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "suggestedSkills": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
         }
+      }
+    },
+    "domainCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "catalogId",
+        "domains",
+        "publishedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-domain-catalog" },
+        "schemaVersion": { "const": 1 },
+        "catalogId": { "$ref": "#/$defs/id" },
+        "domains": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/domain" }
+        },
+        "publishedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "dependencyId",
+        "taskId",
+        "dependsOnTaskId",
+        "correlationId",
+        "requiredCompletion"
+      ],
+      "properties": {
+        "schema": { "const": "aro-dependency" },
+        "schemaVersion": { "const": 1 },
+        "dependencyId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "dependsOnTaskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "requiredCompletion": { "const": true }
+      }
+    },
+    "specialistPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "planId",
+        "taskId",
+        "correlationId",
+        "specialistId",
+        "steps",
+        "dependencyIds",
+        "risk",
+        "suggestedSkills",
+        "plannedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-specialist-plan" },
+        "schemaVersion": { "const": 1 },
+        "planId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "specialistId": { "$ref": "#/$defs/id" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dependencyIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "risk": { "enum": ["low", "medium", "high", "critical"] },
+        "suggestedSkills": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "plannedAt": { "$ref": "#/$defs/dateTime" }
       }
     },
     "route": {
@@ -203,14 +378,310 @@
         "reason": { "type": "string", "minLength": 1 },
         "observedAt": { "$ref": "#/$defs/dateTime" }
       }
+    },
+    "judgeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "judgeResultId",
+        "taskId",
+        "correlationId",
+        "judgeKind",
+        "judgeId",
+        "outcome",
+        "criticalFailure",
+        "rubricScores",
+        "reason",
+        "judgedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-judge-result" },
+        "schemaVersion": { "const": 1 },
+        "judgeResultId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "judgeKind": { "enum": ["preflight", "quality"] },
+        "judgeId": { "$ref": "#/$defs/id" },
+        "outcome": {
+          "enum": [
+            "APPROVED",
+            "REPLAN_REQUIRED",
+            "CLARIFICATION_REQUIRED",
+            "NO_RIGHT_FIT",
+            "REJECTED",
+            "REWORK_REQUIRED"
+          ]
+        },
+        "criticalFailure": { "type": "boolean" },
+        "rubricScores": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterion", "score"],
+            "properties": {
+              "criterion": {
+                "enum": [
+                  "objective",
+                  "constraints",
+                  "verifiability",
+                  "completeness",
+                  "risk"
+                ]
+              },
+              "score": { "type": "integer", "minimum": 0, "maximum": 4 }
+            }
+          }
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "judgedAt": { "$ref": "#/$defs/dateTime" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "judgeKind": { "const": "preflight" } }
+          },
+          "then": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "APPROVED",
+                  "REPLAN_REQUIRED",
+                  "CLARIFICATION_REQUIRED",
+                  "NO_RIGHT_FIT",
+                  "REJECTED"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "outcome": {
+                "enum": ["APPROVED", "REJECTED", "REWORK_REQUIRED"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "completionId",
+        "requestId",
+        "correlationId",
+        "taskIds",
+        "executionEvidenceIds",
+        "qualityEvidenceIds",
+        "judgeResultId",
+        "synthesisRequired",
+        "status",
+        "completedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-completion" },
+        "schemaVersion": { "const": 1 },
+        "completionId": { "$ref": "#/$defs/id" },
+        "requestId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "taskIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "executionEvidenceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "qualityEvidenceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "judgeResultId": { "$ref": "#/$defs/id" },
+        "synthesisRequired": { "type": "boolean" },
+        "status": { "enum": ["accepted", "rejected"] },
+        "completedAt": { "$ref": "#/$defs/dateTime" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "accepted" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "executionEvidenceIds": {
+                "type": "array",
+                "minItems": 1
+              },
+              "qualityEvidenceIds": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "executionEvidenceIds": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "qualityEvidenceIds": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "preflightConsumerTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "outcome",
+        "consumer",
+        "predecessor",
+        "successor",
+        "owner",
+        "recoveryCode",
+        "fallbackCode",
+        "correlationCode"
+      ],
+      "properties": {
+        "schema": { "const": "aro-preflight-consumer-transition" },
+        "schemaVersion": { "const": 1 },
+        "outcome": {
+          "enum": [
+            "APPROVED",
+            "REPLAN_REQUIRED",
+            "CLARIFICATION_REQUIRED",
+            "NO_RIGHT_FIT",
+            "REJECTED"
+          ]
+        },
+        "consumer": { "enum": ["routing", "Judge", "recovery", "Synthesis"] },
+        "predecessor": { "const": "PreflightResult" },
+        "successor": {
+          "enum": [
+            "RouteApproved",
+            "PlannerReview",
+            "Clarification",
+            "FallbackReview",
+            "JudgmentRecorded",
+            "NotApplicable"
+          ]
+        },
+        "owner": {
+          "enum": [
+            "Aro",
+            "Planner",
+            "Human",
+            "Specialist",
+            "Copilot",
+            "Judges",
+            "Synthesis"
+          ]
+        },
+        "recoveryCode": { "type": "string", "minLength": 1 },
+        "fallbackCode": { "type": "string", "minLength": 1 },
+        "correlationCode": { "const": "CORRELATION_VALID" }
+      }
+    },
+    "ownedTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "transitionId",
+        "owner",
+        "acceptedPredecessor",
+        "successor",
+        "runtime"
+      ],
+      "properties": {
+        "schema": { "const": "aro-owned-transition" },
+        "schemaVersion": { "const": 1 },
+        "transitionId": { "$ref": "#/$defs/id" },
+        "owner": {
+          "enum": [
+            "Aro",
+            "Planner",
+            "Human",
+            "Specialist",
+            "Copilot",
+            "Judges",
+            "Synthesis"
+          ]
+        },
+        "acceptedPredecessor": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "enum": [
+                "Prepared",
+                "PlanPrepared",
+                "SpecialistPlanPrepared",
+                "PreflightReviewed",
+                "Proposed",
+                "Approved",
+                "DispatchReady",
+                "ExecutionObserved",
+                "QualityReviewed",
+                "Synthesized",
+                "Completed"
+              ]
+            }
+          ]
+        },
+        "successor": {
+          "enum": [
+            "Prepared",
+            "PlanPrepared",
+            "SpecialistPlanPrepared",
+            "PreflightReviewed",
+            "Proposed",
+            "Approved",
+            "DispatchReady",
+            "ExecutionObserved",
+            "QualityReviewed",
+            "Synthesized",
+            "Completed"
+          ]
+        },
+        "runtime": {
+          "enum": ["dispatch-ready-only", "contract-only"]
+        }
+      }
     }
   },
   "oneOf": [
+    { "$ref": "#/$defs/codeCatalog" },
+    { "$ref": "#/$defs/domainCatalog" },
     { "$ref": "#/$defs/request" },
     { "$ref": "#/$defs/task" },
+    { "$ref": "#/$defs/dependency" },
+    { "$ref": "#/$defs/specialistPlan" },
     { "$ref": "#/$defs/route" },
     { "$ref": "#/$defs/approval" },
     { "$ref": "#/$defs/evidence" },
-    { "$ref": "#/$defs/outcome" }
+    { "$ref": "#/$defs/outcome" },
+    { "$ref": "#/$defs/judgeResult" },
+    { "$ref": "#/$defs/completion" },
+    { "$ref": "#/$defs/preflightConsumerTransition" },
+    { "$ref": "#/$defs/ownedTransition" }
   ]
 }

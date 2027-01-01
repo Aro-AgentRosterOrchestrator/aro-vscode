@@ -136,6 +136,22 @@ test("duplicate lifecycle delivery is an exact no-op", () => {
   assert.equal(duplicate.state, first.state);
 });
 
+test("approval reducer rejects a route unrelated to the proposal", () => {
+  const result = runDispatchReadyDryRun(fixture.input);
+  const proposedState = result.lifecycle.history
+    .slice(0, 2)
+    .reduce(
+      (state, event) => reduceLifecycleState(state, event).state,
+      null,
+    );
+  const approvalEvent = structuredClone(result.lifecycle.history[2]);
+  approvalEvent.approval.routeId = "route-unrelated";
+  assert.deepEqual(reduceLifecycleState(proposedState, approvalEvent), {
+    ok: false,
+    code: "MISSING_OR_INVALID_APPROVAL",
+  });
+});
+
 test("minimal contracts and outcome vocabulary validate independently", () => {
   assert.deepEqual(validateRequest(fixture.input.request), { ok: true });
   assert.deepEqual(validateTask(fixture.input.task), { ok: true });
