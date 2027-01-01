@@ -3,15 +3,21 @@ import { fileURLToPath } from "node:url";
 import { readAndValidateAhpObservation } from "./ahp-observation-evidence.mjs";
 
 async function main() {
-  if (process.argv.length !== 3) {
-    throw new Error(
-      "Usage: npm run ahp:evidence:verify -- <AHP-01-observation.json>",
-    );
-  }
-  const result = await readAndValidateAhpObservation(path.resolve(process.argv[2]));
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const evidenceFile = path.resolve(
+    process.argv[2] ??
+      path.join(
+        root,
+        "evidence",
+        "phase-1",
+        "ahp-observation-vscode-1.151.1",
+        "AHP-01-observation.json",
+      ),
+  );
+  const result = await readAndValidateAhpObservation(evidenceFile);
   if (!result.ok) throw new Error(result.errors.join("\n"));
   process.stdout.write(
-    `Verified AHP-01 ${result.value.status} evidence: ${path.resolve(process.argv[2])}\n`,
+    `Verified AHP-01 ${result.value.status} evidence: ${evidenceFile}\n`,
   );
 }
 

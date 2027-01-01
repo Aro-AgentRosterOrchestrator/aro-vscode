@@ -36,11 +36,9 @@ The published npm/extension payload is an explicit runtime allowlist:
 `probe/versions.json`. Source, scripts, schemas, configuration, TypeScript
 configuration, editor settings, tests, and documentation are development-only.
 
-## Portable Phase 1 evidence blocker
+## Portable Phase 1 evidence
 
-The Phase 1 verifiers currently require generated evidence under the ignored
-`test-results/` directory. That evidence is preserved locally for verification,
-but it is not portable to a clean clone. Until sanitized Phase 1 evidence is
-retained at a tracked, documented location and the verifier paths are updated,
-a clean clone must regenerate the evidence before closure verification can
-complete.
+The reviewed Phase 1 archive is tracked under `evidence/phase-1/` with sanitized
+repository-relative artifact references. `npm run closure:verify` works from a
+clean clone. `npm run test:host` separately reproduces the host capture and
+checks that fresh output against the closure matrix and tracked AHP evidence.

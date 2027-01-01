@@ -35,8 +35,8 @@ revision, approver, accepted scope, stopping boundary, and exclusions.
   `unobservable`; the probe did not call Copilot `activate()`. The Agent Host
   state is not inferred from runtime package presence.
 - **Evidence:** Seven verified P001, P002, P003, P004, P006, P007, and P008
-  artifacts are recorded under
-  `test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0`.
+  artifacts are archived under
+  `evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0`.
   Every artifact records no model request, tool invocation, quota consumption,
   MCP/skill operation, or active-session mutation.
 - **Amended target:** The
@@ -52,7 +52,7 @@ revision, approver, accepted scope, stopping boundary, and exclusions.
   reconnect. It found no existing sessions or chats, so it emitted the exact
   no-existing-session evidence and did not create either. Redacted initial,
   +10-second, and +60-second snapshots are at
-  `test-results/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json`.
+  `evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json`.
 - **Final boundary:** The final matrix closes the exact observation boundary
   while excluding session/control/execution, selected/effective/permissions,
   cost/behavior, recovery/lifecycle authority, and the complete Skills-over-MCP
@@ -296,12 +296,13 @@ The future gate sequence and its required evidence remain:
   recovery, or durable idempotency exists. Terminal completion remains
   impossible without authoritative external execution and quality evidence.
 
-## Portable Phase 1 evidence blocker
+## Portable Phase 1 evidence
 
-Phase 1 closure verification still depends on generated files under the ignored
-`test-results/` directory. Those files are intentionally preserved locally, but
-they are not tracked portable evidence. A clean clone cannot complete all Phase
-1 verifiers until the evidence is regenerated, or until sanitized evidence is
-archived at a tracked, documented location and the verification paths are
-updated. This is a verification-portability blocker, not a reason to remove the
-local evidence or required Phase 1 tooling.
+Closure verification uses the sanitized archive tracked under `evidence/phase-1/`
+and canonical repository-relative artifact URI references. It no longer depends
+on ignored local output. `npm run test:host` still regenerates host evidence
+under `test-results/` and verifies that fresh output; this reproduction path
+remains separately pinned to the approved no-operation boundary. ADR-0006's
+approved capture-time validation text remains immutable and historical;
+current closure and reproduction commands use the archived paths recorded here
+and by the final matrix.

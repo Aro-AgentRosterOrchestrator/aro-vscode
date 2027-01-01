@@ -55,6 +55,25 @@ test("final Phase 1 matrix contains every exact row disposition", async () => {
   });
 });
 
+test("tracked Phase 1 host evidence is portable and complete", async () => {
+  const { verifyEvidenceDirectory } = await import(
+    "../scripts/verify-evidence.mjs"
+  );
+  const result = await verifyEvidenceDirectory(
+    path.join(
+      root,
+      "evidence",
+      "phase-1",
+      "packet-2-vscode-1.151.1-copilot-0.79.0",
+    ),
+  );
+  assert.deepEqual(result, {
+    ok: true,
+    artifacts: 7,
+    tasks: ["P001", "P002", "P003", "P004", "P006", "P007", "P008"],
+  });
+});
+
 test("final matrix has no Unknown and carries exact reviewer attribution", () => {
   const value = matrix();
   assert.equal(
@@ -94,7 +113,7 @@ test("AHP supported rows link the exact observation evidence", async () => {
   );
   const value = matrix();
   const artifact =
-    "test-results/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json";
+    "evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json";
   assert.equal(
     value.rows.find(({ id }) => id === "P002-AHP").evidence[0],
     artifact,
@@ -107,6 +126,19 @@ test("AHP supported rows link the exact observation evidence", async () => {
   const result = validatePhase1Matrix(value, ahpEvidence());
   assert.equal(result.ok, false);
   assert.match(result.errors.join("\n"), /P006-AHP must link AHP-01/);
+});
+
+test("final matrix rejects substituted evidence linkage", async () => {
+  const { validatePhase1Matrix } = await import(
+    "../scripts/verify-phase1-closure.mjs"
+  );
+  const value = matrix();
+  value.rows.find(({ id }) => id === "P001").evidence = [
+    "evidence/unreviewed.json",
+  ];
+  const result = validatePhase1Matrix(value, ahpEvidence());
+  assert.equal(result.ok, false);
+  assert.match(result.errors.join("\n"), /P001 evidence linkage is not exact/);
 });
 
 test("closure validator rejects a changed disposition or performed P005 operation", async () => {

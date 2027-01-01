@@ -1,0 +1,182 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P006",
+  "command": "aro.probe.lifecycle-decision",
+  "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "identities": {
+    "host": {
+      "product": "Visual Studio Code",
+      "version": "1.151.1",
+      "kind": "desktop"
+    },
+    "probe": {
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "version": "0.8.0"
+    },
+    "copilot": {
+      "configured": {
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0"
+      },
+      "runtimePackage": {
+        "presence": "present",
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0",
+        "observedBy": "host-test-driver",
+        "source": "official-vscode-bundled-package"
+      },
+      "publicExtension": {
+        "visibility": "not-visible",
+        "extensionId": null,
+        "version": null,
+        "isActive": null,
+        "activationState": "unobservable",
+        "activationAttempted": false
+      }
+    },
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "coverage": "OlderCompatibleSubset"
+    },
+    "model": {
+      "id": "not-requested",
+      "vendor": "none",
+      "version": "not-applicable"
+    },
+    "tool": {
+      "name": "not-invoked",
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode"
+    }
+  },
+  "observedAt": "2027-01-01T18:32:45.837Z",
+  "operation": {
+    "performed": false,
+    "mutating": false,
+    "modelRequest": false,
+    "toolInvocation": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0
+  },
+  "rawResult": {
+    "recordKind": "p006-no-operation-decision",
+    "schemaVersion": 1,
+    "task": "P006",
+    "observedAt": "2027-01-01T18:32:45.837Z",
+    "identity": {
+      "probeExtensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "probeVersion": "0.8.0",
+      "vscodeProduct": "Visual Studio Code",
+      "vscodeVersion": "1.151.1",
+      "copilot": {
+        "configured": {
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0"
+        },
+        "runtimePackage": {
+          "presence": "present",
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0",
+          "observedBy": "host-test-driver",
+          "source": "official-vscode-bundled-package"
+        },
+        "publicExtension": {
+          "visibility": "not-visible",
+          "extensionId": null,
+          "version": null,
+          "isActive": null,
+          "activationState": "unobservable",
+          "activationAttempted": false
+        }
+      },
+      "extensionHostKind": "desktop"
+    },
+    "status": "Blocked",
+    "operationAttempted": false,
+    "modelOrSessionOperationAttempted": false,
+    "cancellationTokenCreated": false,
+    "authoritativeSessionIdentity": null,
+    "completionOutcome": "Outcome Unknown",
+    "authoritativeCompletionObserved": false,
+    "rawTrace": "not-collected",
+    "blindReplayAttempted": false,
+    "blindReplayPermitted": false,
+    "blockers": [
+      {
+        "requiredFact": "authoritative-session-identity",
+        "status": "Unknown",
+        "reason": "No stable public session identity observation is established."
+      },
+      {
+        "requiredFact": "authorized-lifecycle-operation",
+        "status": "Unknown",
+        "reason": "Cancellation, timeout, restart, disconnect, and reconciliation operations are not authorized."
+      },
+      {
+        "requiredFact": "authoritative-completion",
+        "status": "Unknown",
+        "reason": "No operation ran, so no completion or outcome evidence was produced."
+      }
+    ],
+    "scenarios": [
+      {
+        "phase": "cancellation",
+        "status": "Blocked",
+        "operationAttempted": false,
+        "authoritativeCorrelationId": null,
+        "completionEvidence": "missing",
+        "rawTrace": "not-collected",
+        "replayAttempted": false,
+        "replayDecision": "blocked"
+      },
+      {
+        "phase": "timeout",
+        "status": "Blocked",
+        "operationAttempted": false,
+        "authoritativeCorrelationId": null,
+        "completionEvidence": "missing",
+        "rawTrace": "not-collected",
+        "replayAttempted": false,
+        "replayDecision": "blocked"
+      },
+      {
+        "phase": "restart",
+        "status": "Blocked",
+        "operationAttempted": false,
+        "authoritativeCorrelationId": null,
+        "completionEvidence": "missing",
+        "rawTrace": "not-collected",
+        "replayAttempted": false,
+        "replayDecision": "blocked"
+      },
+      {
+        "phase": "disconnect",
+        "status": "Blocked",
+        "operationAttempted": false,
+        "authoritativeCorrelationId": null,
+        "completionEvidence": "missing",
+        "rawTrace": "not-collected",
+        "replayAttempted": false,
+        "replayDecision": "blocked"
+      },
+      {
+        "phase": "reconciliation",
+        "status": "Blocked",
+        "operationAttempted": false,
+        "authoritativeCorrelationId": null,
+        "completionEvidence": "missing",
+        "rawTrace": "not-collected",
+        "replayAttempted": false,
+        "replayDecision": "blocked"
+      }
+    ]
+  },
+  "rawDigest": "378308be59b642d4e9f662e8b0df2a2c1e0953d6efb51560f529c99a23d1ba3f",
+  "redaction": {
+    "class": "none"
+  },
+  "artifactUri": "file:./evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P006-evidence.json"
+}

@@ -1,0 +1,280 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P003",
+  "command": "aro.probe.capabilities",
+  "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "identities": {
+    "host": {
+      "product": "Visual Studio Code",
+      "version": "1.151.1",
+      "kind": "desktop"
+    },
+    "probe": {
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "version": "0.8.0"
+    },
+    "copilot": {
+      "configured": {
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0"
+      },
+      "runtimePackage": {
+        "presence": "present",
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0",
+        "observedBy": "host-test-driver",
+        "source": "official-vscode-bundled-package"
+      },
+      "publicExtension": {
+        "visibility": "not-visible",
+        "extensionId": null,
+        "version": null,
+        "isActive": null,
+        "activationState": "unobservable",
+        "activationAttempted": false
+      }
+    },
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "coverage": "OlderCompatibleSubset"
+    },
+    "model": {
+      "id": "not-requested",
+      "vendor": "none",
+      "version": "not-applicable"
+    },
+    "tool": {
+      "name": "not-invoked",
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode"
+    }
+  },
+  "observedAt": "2027-01-01T18:32:45.814Z",
+  "operation": {
+    "performed": false,
+    "mutating": false,
+    "modelRequest": false,
+    "toolInvocation": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0
+  },
+  "rawResult": {
+    "schemaVersion": 1,
+    "task": "P003",
+    "observedAt": "2027-01-01T18:32:45.814Z",
+    "identity": {
+      "probeExtensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "probeVersion": "0.8.0",
+      "vscodeProduct": "Visual Studio Code",
+      "vscodeVersion": "1.151.1",
+      "copilot": {
+        "configured": {
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0"
+        },
+        "runtimePackage": {
+          "presence": "present",
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0",
+          "observedBy": "host-test-driver",
+          "source": "official-vscode-bundled-package"
+        },
+        "publicExtension": {
+          "visibility": "not-visible",
+          "extensionId": null,
+          "version": null,
+          "isActive": null,
+          "activationState": "unobservable",
+          "activationAttempted": false
+        }
+      },
+      "extensionHostKind": "desktop"
+    },
+    "boundarySchemaVersion": 1,
+    "capabilities": [
+      {
+        "capability": "agent",
+        "requested": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No requested agent identities were declared for this probe."
+        },
+        "available": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "selected": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "effective": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "effectiveCapabilityPermission": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        }
+      },
+      {
+        "capability": "tool",
+        "requested": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No requested tool identities were declared for this probe."
+        },
+        "available": {
+          "state": "observed",
+          "values": [
+            "vscode_listCodeUsages",
+            "vscode_renameSymbol",
+            "renderMermaidDiagram"
+          ],
+          "source": "vscode.lm.tools",
+          "reason": null
+        },
+        "selected": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "Registered tools do not reveal tools selected for a Copilot request."
+        },
+        "effective": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "Registered tools do not reveal effective agent or session tools."
+        },
+        "effectiveCapabilityPermission": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "Tool registration metadata does not reveal effective agent or session invocation permission."
+        }
+      },
+      {
+        "capability": "mcp",
+        "requested": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No requested mcp identities were declared for this probe."
+        },
+        "available": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "selected": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "effective": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "effectiveCapabilityPermission": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        }
+      },
+      {
+        "capability": "skill",
+        "requested": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No requested skill identities were declared for this probe."
+        },
+        "available": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "selected": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "effective": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        },
+        "effectiveCapabilityPermission": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No stable public Extension API exposes this capability state."
+        }
+      },
+      {
+        "capability": "model",
+        "requested": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No requested model identities were declared for this probe."
+        },
+        "available": {
+          "state": "observed",
+          "values": [],
+          "source": "vscode.lm.selectChatModels",
+          "reason": null
+        },
+        "selected": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "No active ChatRequest is inspected by this command."
+        },
+        "effective": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "Model availability does not reveal the model effective for a Copilot session."
+        },
+        "effectiveCapabilityPermission": {
+          "state": "unknown",
+          "values": null,
+          "source": "none",
+          "reason": "Per-model request access does not reveal effective Copilot session permission."
+        },
+        "requestPermission": {
+          "state": "unknown",
+          "values": null,
+          "source": "ExtensionContext.languageModelAccessInformation.canSendRequest",
+          "reason": "No model was available for a permission observation."
+        }
+      }
+    ]
+  },
+  "rawDigest": "61a266d1636d5458a278facd1e2e98657925ce188a2b9ae0e09094f5a3e3bae4",
+  "redaction": {
+    "class": "none"
+  },
+  "artifactUri": "file:./evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P003-evidence.json"
+}

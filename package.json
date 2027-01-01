@@ -85,7 +85,7 @@
     "clean": "node ./scripts/clean.mjs",
     "prepack": "npm run build",
     "test": "npm run build && node --test test/*.test.cjs",
-    "test:host": "npm run build && node ./scripts/run-host-tests.mjs",
+    "test:host": "npm run build && node ./scripts/run-host-tests.mjs && node ./scripts/verify-phase1-closure.mjs ./test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0 ./evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
     "test:ahp-observation": "node ./scripts/run-ahp-observation.mjs",
     "lint": "tsc -p tsconfig.json --noEmit",
     "evidence:verify": "npm run build && node ./scripts/verify-evidence.mjs",

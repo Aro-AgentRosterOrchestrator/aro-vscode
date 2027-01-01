@@ -1,0 +1,101 @@
+{
+  "schema": "aro-ahp-observation",
+  "schemaVersion": 1,
+  "packet": "AHP-01",
+  "status": "observed",
+  "observedAt": "2027-01-01T14:42:52.410Z",
+  "identity": {
+    "vscode": "1.151.1",
+    "ahpClient": {
+      "package": "@microsoft/agent-host-protocol",
+      "version": "1.1.0"
+    },
+    "clientId": "aro-ahp-observation-vscode-1.151.1-3474f4f91f866c0995072490b6bbd0695e0f4b57a6b3dba6c7459d855fb61f6d",
+    "clientIdDigest": "aro-ahp-observation:e245f15033c31d15981de1e305c4dd00893d34455480cfc25b111705f00f9355",
+    "serverName": "vscode-agent-host",
+    "serverVersion": "1.151.1"
+  },
+  "endpointTrust": {
+    "transport": "websocket",
+    "locality": "loopback",
+    "registrationCount": 1,
+    "redirectObserved": false,
+    "tokenPresentInProcessMemory": true,
+    "tokenInCommandLine": false,
+    "tokenInEnvironment": false,
+    "tokenInLog": false,
+    "tokenInArtifact": false
+  },
+  "protocol": {
+    "offered": [
+      "1.0.0",
+      "0.9.0"
+    ],
+    "selected": "1.0.0",
+    "serverGeneration": "sha256:d4c0b1e7da0ebd749f93567382b8b96507c169e93ec87892a4c1691e76318295",
+    "reconnectContinuity": true,
+    "generationDiscontinuity": false,
+    "reconnectResult": "replay"
+  },
+  "operations": {
+    "createSession": false,
+    "createChat": false,
+    "startTurn": false,
+    "invokeTool": false,
+    "approve": false,
+    "cancel": false,
+    "authenticateProvider": false,
+    "mutate": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0,
+    "modelRequest": false,
+    "flag": "not-consumed"
+  },
+  "snapshots": [
+    {
+      "label": "initial",
+      "serverSeq": 9,
+      "existingSessionCount": 0,
+      "existingChatCount": 0,
+      "channels": [
+        {
+          "kind": "root",
+          "resourceDigest": "sha256:d4c7084b726e03cb5da3d4b908160d54fdfe656243c2dab8d5941bc20e6d0b4a",
+          "stateDigest": "sha256:acadbb817f3711a31627c585be6cf377ee3f1b393e6445392b271cc4ce19163c",
+          "fromSeq": 9
+        }
+      ]
+    },
+    {
+      "label": "+10s",
+      "serverSeq": 9,
+      "existingSessionCount": 0,
+      "existingChatCount": 0,
+      "channels": [
+        {
+          "kind": "root",
+          "resourceDigest": "sha256:d4c7084b726e03cb5da3d4b908160d54fdfe656243c2dab8d5941bc20e6d0b4a",
+          "stateDigest": "sha256:acadbb817f3711a31627c585be6cf377ee3f1b393e6445392b271cc4ce19163c",
+          "fromSeq": 9
+        }
+      ]
+    },
+    {
+      "label": "+60s",
+      "serverSeq": 9,
+      "existingSessionCount": 0,
+      "existingChatCount": 0,
+      "channels": [
+        {
+          "kind": "root",
+          "resourceDigest": "sha256:d4c7084b726e03cb5da3d4b908160d54fdfe656243c2dab8d5941bc20e6d0b4a",
+          "stateDigest": "sha256:acadbb817f3711a31627c585be6cf377ee3f1b393e6445392b271cc4ce19163c",
+          "fromSeq": 9
+        }
+      ]
+    }
+  ],
+  "noExistingSession": "NO_EXISTING_SESSION: no existing AHP sessions or chats were listed; no session or chat was created."
+}

@@ -42,8 +42,7 @@ runtime.
 
 ## Phase 1 evidence portability
 
-The ignored `test-results/` directory is required by the Phase 1 closure
-verification paths and is intentionally preserved locally. It is generated
-evidence rather than a portable tracked artifact, so closure verification in a
-clean clone is blocked until that evidence is regenerated or sanitized and
-archived in a tracked location.
+The reviewed, sanitized archive under `evidence/phase-1/` supplies the default
+inputs to Phase 1 closure verification and works in a clean clone. The ignored
+`test-results/` directory remains the output of fresh host reproduction; the
+host test checks freshly generated output through the same closure verifier.

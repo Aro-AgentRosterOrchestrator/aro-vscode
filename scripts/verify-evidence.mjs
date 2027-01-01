@@ -4,6 +4,10 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
+const repositoryRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const {
   PHASE1_REQUIRED_TASKS,
   PHASE1_TASK_COMMANDS,
@@ -131,7 +135,15 @@ export async function verifyEvidenceDirectory(directory) {
     }
 
     const expectedUri = pathToFileURL(file).href;
-    if (value.artifactUri !== expectedUri) {
+    const relativeFile = path.relative(repositoryRoot, file);
+    const portableUri =
+      relativeFile.startsWith("..") || path.isAbsolute(relativeFile)
+        ? null
+        : `file:./${relativeFile.split(path.sep).join("/")}`;
+    if (
+      value.artifactUri !== expectedUri &&
+      (portableUri === null || value.artifactUri !== portableUri)
+    ) {
       errors.push(`${file}: artifactUri must exactly identify this artifact`);
     }
 
@@ -156,17 +168,23 @@ export async function verifyEvidenceDirectory(directory) {
 }
 
 async function main() {
-  if (process.argv.length !== 3) {
-    throw new Error("Usage: npm run evidence:verify -- <phase-1-run-directory>");
-  }
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const directory =
+    process.argv[2] ??
+    path.join(
+      root,
+      "evidence",
+      "phase-1",
+      "packet-2-vscode-1.151.1-copilot-0.79.0",
+    );
 
-  const result = await verifyEvidenceDirectory(process.argv[2]);
+  const result = await verifyEvidenceDirectory(directory);
   if (!result.ok) {
     throw new Error(result.errors.join("\n"));
   }
 
   process.stdout.write(
-    `Verified ${result.artifacts} Phase 1 artifacts: ${result.tasks.join(", ")}\n`,
+    `Verified ${result.artifacts} Phase 1 artifacts from ${directory}: ${result.tasks.join(", ")}\n`,
   );
 }
 

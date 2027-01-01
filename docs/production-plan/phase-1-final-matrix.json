@@ -13,7 +13,7 @@
     "authority": "The closure verifier validates this complete reviewed matrix and all linked host and AHP evidence. P009 is permitted for planning only; no Phase 2 implementation or blocked behavior is authorized."
   },
   "ahpEvidence": {
-    "artifact": "test-results/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
+    "artifact": "evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
     "scope": "VS Code Agent Host 1.151.1, AHP 1.0.0, @microsoft/agent-host-protocol 1.1.0, one registered localhost WebSocket endpoint, observation and same-generation replay only"
   },
   "p005StaticExclusion": {
@@ -37,7 +37,7 @@
       "claim": "real-host identity",
       "scope": "Visual Studio Code 1.151.1 and bundled GitHub.copilot-chat 0.79.0, observed as the official package in place and unmodified",
       "disposition": "Supported",
-      "evidence": ["test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P001-evidence.json"],
+      "evidence": ["evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P001-evidence.json"],
       "consequence": "Exact host/package identity is attributable; no visibility, activation, or Agent Host authority follows."
     },
     {
@@ -45,7 +45,7 @@
       "claim": "public Extension Host Copilot visibility and activation",
       "scope": "Visual Studio Code 1.151.1 / GitHub.copilot-chat 0.79.0 only; no public Extension Host visibility or activation is exposed and Copilot is unobservable",
       "disposition": "Unsupported",
-      "evidence": ["test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P002-evidence.json"],
+      "evidence": ["evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P002-evidence.json"],
       "consequence": "Fail closed to AHP observation only; no visibility, activation, execution, or downstream authorization is inferred."
     },
     {
@@ -53,7 +53,7 @@
       "claim": "AHP observation and replay",
       "scope": "AHP 1.0.0 with @microsoft/agent-host-protocol 1.1.0 against one registered localhost VS Code Agent Host 1.151.1 endpoint; observation/replay only and no session or chat creation",
       "disposition": "Supported",
-      "evidence": ["test-results/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json"],
+      "evidence": ["evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json"],
       "consequence": "Observation and same-generation reconnect/replay evidence closes only this narrow localhost boundary."
     },
     {
@@ -77,7 +77,7 @@
       "claim": "available capability inventory",
       "scope": "Extension Host registered public tools plus the exact empty public model inventory observed in VS Code 1.151.1 / Copilot 0.79.0; no selection, effectiveness, or permission claim",
       "disposition": "Supported",
-      "evidence": ["test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P003-evidence.json"],
+      "evidence": ["evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P003-evidence.json"],
       "consequence": "Only the registered inventory and empty model inventory are attributable."
     },
     {
@@ -93,7 +93,7 @@
       "claim": "live capability mutation",
       "scope": "Any live session or capability mutation",
       "disposition": "Excluded",
-      "evidence": ["test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P004-evidence.json"],
+      "evidence": ["evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P004-evidence.json"],
       "consequence": "No mutation was performed; any mutation requires separate exact authority and evidence."
     },
     {
@@ -109,7 +109,7 @@
       "claim": "AHP disconnect and reconnect observation",
       "scope": "Same-generation localhost AHP disconnect/reconnect observation with fresh authoritative snapshots and replay or snapshot resynchronization; no blind operation replay",
       "disposition": "Supported",
-      "evidence": ["test-results/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json"],
+      "evidence": ["evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json"],
       "consequence": "Reconnect observation is supported narrowly and does not establish recovery of a session or operation."
     },
     {
@@ -117,7 +117,7 @@
       "claim": "cancellation, restart, disconnect recovery, reconciliation, and authoritative outcome",
       "scope": "Cancellation, restart recovery, disconnect recovery, reconciliation, blind replay protection for operations, and authoritative completion outcome",
       "disposition": "Excluded",
-      "evidence": ["test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P006-evidence.json"],
+      "evidence": ["evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P006-evidence.json"],
       "consequence": "No lifecycle operation ran; authoritative outcome remains unavailable and no blind replay is permitted."
     },
     {
@@ -125,7 +125,7 @@
       "claim": "native Skills-over-MCP complete lifecycle",
       "scope": "Complete native discovery, verification, loading, invocation, restart, and persistence lifecycle for Skills-over-MCP",
       "disposition": "Excluded",
-      "evidence": ["test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P007-evidence.json"],
+      "evidence": ["evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P007-evidence.json"],
       "consequence": "The complete lifecycle is not claimed, no shim is added, and dependent workflows remain separately gated."
     }
   ]

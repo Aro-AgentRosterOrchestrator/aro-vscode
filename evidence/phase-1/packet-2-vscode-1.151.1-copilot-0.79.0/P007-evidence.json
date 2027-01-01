@@ -1,0 +1,133 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P007",
+  "command": "aro.probe.skills-mcp-support-decision",
+  "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "identities": {
+    "host": {
+      "product": "Visual Studio Code",
+      "version": "1.151.1",
+      "kind": "desktop"
+    },
+    "probe": {
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "version": "0.8.0"
+    },
+    "copilot": {
+      "configured": {
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0"
+      },
+      "runtimePackage": {
+        "presence": "present",
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0",
+        "observedBy": "host-test-driver",
+        "source": "official-vscode-bundled-package"
+      },
+      "publicExtension": {
+        "visibility": "not-visible",
+        "extensionId": null,
+        "version": null,
+        "isActive": null,
+        "activationState": "unobservable",
+        "activationAttempted": false
+      }
+    },
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "coverage": "OlderCompatibleSubset"
+    },
+    "model": {
+      "id": "not-requested",
+      "vendor": "none",
+      "version": "not-applicable"
+    },
+    "tool": {
+      "name": "not-invoked",
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode"
+    }
+  },
+  "observedAt": "2027-01-01T18:32:45.838Z",
+  "operation": {
+    "performed": false,
+    "mutating": false,
+    "modelRequest": false,
+    "toolInvocation": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0
+  },
+  "rawResult": {
+    "recordKind": "p007-no-operation-support-decision",
+    "schemaVersion": 1,
+    "task": "P007",
+    "observedAt": "2027-01-01T18:32:45.838Z",
+    "identity": {
+      "probeExtensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "probeVersion": "0.8.0",
+      "vscodeProduct": "Visual Studio Code",
+      "vscodeVersion": "1.151.1",
+      "copilot": {
+        "configured": {
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0"
+        },
+        "runtimePackage": {
+          "presence": "present",
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0",
+          "observedBy": "host-test-driver",
+          "source": "official-vscode-bundled-package"
+        },
+        "publicExtension": {
+          "visibility": "not-visible",
+          "extensionId": null,
+          "version": null,
+          "isActive": null,
+          "activationState": "unobservable",
+          "activationAttempted": false
+        }
+      },
+      "extensionHostKind": "desktop"
+    },
+    "status": "Blocked",
+    "nativeSupport": "Unknown",
+    "releaseRisk": {
+      "id": "VAL-016",
+      "priority": "P2",
+      "disposition": "open-excluded"
+    },
+    "operation": {
+      "mcpProviderRegistrationAttempted": false,
+      "mcpInventoryAttempted": false,
+      "skillDiscoveryAttempted": false,
+      "skillVerificationAttempted": false,
+      "skillLoadAttempted": false,
+      "skillInvocationAttempted": false,
+      "restartAttempted": false,
+      "inferredNativeSupport": false,
+      "shimImplemented": false
+    },
+    "fallback": {
+      "decision": "no-shim",
+      "supportedSources": [
+        "local",
+        "workspace",
+        "user",
+        "aro-provided",
+        "agent-plugin"
+      ],
+      "impact": "Skills remain unavailable through MCP. MCP remains limited to independently supported tool and resource roles, and Skills-over-MCP-dependent workflows remain unavailable."
+    },
+    "blocker": "No stable public API establishes native skill discovery or the existing MCP inventory for the exact target versions."
+  },
+  "rawDigest": "9262c48fe851a2e420e6e223a550fe56994cd71f885249a089bd45eea50be8a0",
+  "redaction": {
+    "class": "none"
+  },
+  "artifactUri": "file:./evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P007-evidence.json"
+}

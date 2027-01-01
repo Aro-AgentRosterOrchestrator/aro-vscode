@@ -1,0 +1,127 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P001",
+  "command": "aro.probe.identity",
+  "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "identities": {
+    "host": {
+      "product": "Visual Studio Code",
+      "version": "1.151.1",
+      "kind": "desktop"
+    },
+    "probe": {
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "version": "0.8.0"
+    },
+    "copilot": {
+      "configured": {
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0"
+      },
+      "runtimePackage": {
+        "presence": "present",
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0",
+        "observedBy": "host-test-driver",
+        "source": "official-vscode-bundled-package"
+      },
+      "publicExtension": {
+        "visibility": "not-visible",
+        "extensionId": null,
+        "version": null,
+        "isActive": null,
+        "activationState": "unobservable",
+        "activationAttempted": false
+      }
+    },
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "coverage": "OlderCompatibleSubset"
+    },
+    "model": {
+      "id": "not-requested",
+      "vendor": "none",
+      "version": "not-applicable"
+    },
+    "tool": {
+      "name": "not-invoked",
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode"
+    }
+  },
+  "observedAt": "2027-01-01T18:32:45.840Z",
+  "operation": {
+    "performed": false,
+    "mutating": false,
+    "modelRequest": false,
+    "toolInvocation": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0
+  },
+  "rawResult": {
+    "schemaVersion": 1,
+    "versions": {
+      "manifest": {
+        "schemaVersion": 1,
+        "probe": {
+          "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+          "version": "0.8.0"
+        },
+        "vscode": {
+          "product": "Visual Studio Code",
+          "version": "1.151.1"
+        },
+        "copilot": {
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0"
+        },
+        "apiTypes": {
+          "package": "@types/vscode",
+          "version": "1.150.0",
+          "typeCoverage": "OlderCompatibleSubset",
+          "exactTargetVersionUnavailable": true,
+          "prohibitedClaims": [
+            "1.151.1-only public API behavior",
+            "exact 1.151.1 type coverage"
+          ]
+        }
+      },
+      "observed": {
+        "probeExtensionId": "aro-agent-roster-orchestrator.aro-vscode",
+        "probeVersion": "0.8.0",
+        "vscodeProduct": "Visual Studio Code",
+        "vscodeVersion": "1.151.1",
+        "copilot": {
+          "configured": {
+            "extensionId": "GitHub.copilot-chat",
+            "version": "0.79.0"
+          },
+          "runtimePackage": {
+            "presence": "present",
+            "extensionId": "GitHub.copilot-chat",
+            "version": "0.79.0",
+            "observedBy": "host-test-driver",
+            "source": "official-vscode-bundled-package"
+          },
+          "publicExtension": {
+            "visibility": "not-visible",
+            "extensionId": null,
+            "version": null,
+            "isActive": null,
+            "activationState": "unobservable",
+            "activationAttempted": false
+          }
+        },
+        "extensionHostKind": "desktop"
+      }
+    }
+  },
+  "rawDigest": "fe8779d16a525094fa335baf09e66c72c3ba541952498304196af00e68a57b47",
+  "redaction": {
+    "class": "none"
+  },
+  "artifactUri": "file:./evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P001-evidence.json"
+}

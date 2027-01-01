@@ -8,18 +8,18 @@ import {
 import { verifyEvidenceDirectory } from "./verify-evidence.mjs";
 
 const expectedRows = new Map([
-  ["P001", ["real-host identity", "Supported", "Visual Studio Code 1.151.1 and bundled GitHub.copilot-chat 0.79.0, observed as the official package in place and unmodified"]],
-  ["P002-EH", ["public Extension Host Copilot visibility and activation", "Unsupported", "Visual Studio Code 1.151.1 / GitHub.copilot-chat 0.79.0 only; no public Extension Host visibility or activation is exposed and Copilot is unobservable"]],
-  ["P002-AHP", ["AHP observation and replay", "Supported", "AHP 1.0.0 with @microsoft/agent-host-protocol 1.1.0 against one registered localhost VS Code Agent Host 1.151.1 endpoint; observation/replay only and no session or chat creation"]],
-  ["P002-CONTROL", ["session, control, and execution", "Excluded", "Any Agent Host session authority, control API, turn execution, tool execution, approval, or mutation"]],
-  ["P003-REQUESTED", ["requested capability state", "Excluded", "Requested capability state for any agent, tool, MCP, skill, or model"]],
-  ["P003-AVAILABLE", ["available capability inventory", "Supported", "Extension Host registered public tools plus the exact empty public model inventory observed in VS Code 1.151.1 / Copilot 0.79.0; no selection, effectiveness, or permission claim"]],
-  ["P003-EFFECTIVE", ["selected, effective, and permission capability state", "Excluded", "Selected, effective, or permitted agent, tool, MCP, skill, and model state"]],
-  ["P004", ["live capability mutation", "Excluded", "Any live session or capability mutation"]],
-  ["P005", ["cost and behavior", "Excluded", "Actual token use, generation latency, cost, quality, host-context impact, and behavior difference"]],
-  ["P006-AHP", ["AHP disconnect and reconnect observation", "Supported", "Same-generation localhost AHP disconnect/reconnect observation with fresh authoritative snapshots and replay or snapshot resynchronization; no blind operation replay"]],
-  ["P006-RECOVERY", ["cancellation, restart, disconnect recovery, reconciliation, and authoritative outcome", "Excluded", "Cancellation, restart recovery, disconnect recovery, reconciliation, blind replay protection for operations, and authoritative completion outcome"]],
-  ["P007", ["native Skills-over-MCP complete lifecycle", "Excluded", "Complete native discovery, verification, loading, invocation, restart, and persistence lifecycle for Skills-over-MCP"]],
+  ["P001", ["real-host identity", "Supported", "Visual Studio Code 1.151.1 and bundled GitHub.copilot-chat 0.79.0, observed as the official package in place and unmodified", "evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P001-evidence.json"]],
+  ["P002-EH", ["public Extension Host Copilot visibility and activation", "Unsupported", "Visual Studio Code 1.151.1 / GitHub.copilot-chat 0.79.0 only; no public Extension Host visibility or activation is exposed and Copilot is unobservable", "evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P002-evidence.json"]],
+  ["P002-AHP", ["AHP observation and replay", "Supported", "AHP 1.0.0 with @microsoft/agent-host-protocol 1.1.0 against one registered localhost VS Code Agent Host 1.151.1 endpoint; observation/replay only and no session or chat creation", "evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json"]],
+  ["P002-CONTROL", ["session, control, and execution", "Excluded", "Any Agent Host session authority, control API, turn execution, tool execution, approval, or mutation", "docs/adr/0006-vscode-1511-copilot-agent-host-boundary.md"]],
+  ["P003-REQUESTED", ["requested capability state", "Excluded", "Requested capability state for any agent, tool, MCP, skill, or model", "docs/production-plan/phase-1-final-matrix.json"]],
+  ["P003-AVAILABLE", ["available capability inventory", "Supported", "Extension Host registered public tools plus the exact empty public model inventory observed in VS Code 1.151.1 / Copilot 0.79.0; no selection, effectiveness, or permission claim", "evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P003-evidence.json"]],
+  ["P003-EFFECTIVE", ["selected, effective, and permission capability state", "Excluded", "Selected, effective, or permitted agent, tool, MCP, skill, and model state", "docs/production-plan/phase-1-final-matrix.json"]],
+  ["P004", ["live capability mutation", "Excluded", "Any live session or capability mutation", "evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P004-evidence.json"]],
+  ["P005", ["cost and behavior", "Excluded", "Actual token use, generation latency, cost, quality, host-context impact, and behavior difference", "docs/production-plan/phase-1-final-matrix.json#p005StaticExclusion"]],
+  ["P006-AHP", ["AHP disconnect and reconnect observation", "Supported", "Same-generation localhost AHP disconnect/reconnect observation with fresh authoritative snapshots and replay or snapshot resynchronization; no blind operation replay", "evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json"]],
+  ["P006-RECOVERY", ["cancellation, restart, disconnect recovery, reconciliation, and authoritative outcome", "Excluded", "Cancellation, restart recovery, disconnect recovery, reconciliation, blind replay protection for operations, and authoritative completion outcome", "evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P006-evidence.json"]],
+  ["P007", ["native Skills-over-MCP complete lifecycle", "Excluded", "Complete native discovery, verification, loading, invocation, restart, and persistence lifecycle for Skills-over-MCP", "evidence/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P007-evidence.json"]],
 ]);
 
 const isRecord = (value) =>
@@ -57,6 +57,11 @@ export function validatePhase1Matrix(value, ahpEvidence) {
     if (row.claim !== expected[0]) errors.push(`${row.id} claim is not exact`);
     if (row.disposition !== expected[1]) errors.push(`${row.id} disposition must be ${expected[1]}`);
     if (row.scope !== expected[2]) errors.push(`${row.id} scope is not exact`);
+    if (
+      JSON.stringify(row.evidence) !== JSON.stringify([expected[3]])
+    ) {
+      errors.push(`${row.id} evidence linkage is not exact`);
+    }
     if (!["Supported", "Unsupported", "Excluded"].includes(row.disposition)) {
       errors.push(`${row.id} has an invalid final disposition`);
     }
@@ -82,7 +87,7 @@ export function validatePhase1Matrix(value, ahpEvidence) {
     if (!Object.hasOwn(operations, name)) errors.push(`P005 operation ${name} is required`);
   }
   const ahp = isRecord(value.ahpEvidence) ? value.ahpEvidence : {};
-  const ahpPath = "test-results/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json";
+  const ahpPath = "evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json";
   if (ahp.artifact !== ahpPath) errors.push("AHP evidence linkage is not exact");
   for (const id of ["P002-AHP", "P006-AHP"]) {
     const row = rows.find((candidate) => candidate?.id === id);
@@ -146,10 +151,10 @@ async function main() {
   const result = await verifyPhase1Closure({
     matrixFile: path.join(root, "docs", "production-plan", "phase-1-final-matrix.json"),
     hostEvidenceDirectory: path.resolve(
-      hostDirectory ?? path.join(root, "test-results", "phase-1", "packet-2-vscode-1.151.1-copilot-0.79.0"),
+      hostDirectory ?? path.join(root, "evidence", "phase-1", "packet-2-vscode-1.151.1-copilot-0.79.0"),
     ),
     ahpEvidenceFile: path.resolve(
-      ahpFile ?? path.join(root, "test-results", "phase-1", "ahp-observation-vscode-1.151.1", "AHP-01-observation.json"),
+      ahpFile ?? path.join(root, "evidence", "phase-1", "ahp-observation-vscode-1.151.1", "AHP-01-observation.json"),
     ),
   });
   if (!result.ok) throw new Error(result.errors.join("\n"));
