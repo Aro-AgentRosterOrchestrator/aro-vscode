@@ -15,6 +15,9 @@ export interface ProbeVersionManifest {
   readonly apiTypes: {
     readonly package: string;
     readonly version: string;
+    readonly typeCoverage: "OlderCompatibleSubset";
+    readonly exactTargetVersionUnavailable: true;
+    readonly prohibitedClaims: readonly string[];
   };
 }
 
@@ -23,8 +26,35 @@ export interface ProbeIdentity {
   readonly probeVersion: string;
   readonly vscodeProduct: string;
   readonly vscodeVersion: string;
-  readonly copilotExtensionId: string;
-  readonly copilotVersion: string;
+  readonly copilot: {
+    readonly configured: {
+      readonly extensionId: string;
+      readonly version: string;
+    };
+    readonly runtimePackage:
+      | {
+          readonly presence: "present";
+          readonly extensionId: string;
+          readonly version: string;
+          readonly observedBy: "host-test-driver";
+          readonly source: "official-vscode-bundled-package";
+        }
+      | {
+          readonly presence: "unobserved";
+          readonly extensionId: null;
+          readonly version: null;
+          readonly observedBy: null;
+          readonly source: null;
+        };
+    readonly publicExtension: {
+      readonly visibility: "visible" | "not-visible" | "unobservable";
+      readonly extensionId: string | null;
+      readonly version: string | null;
+      readonly isActive: boolean | null;
+      readonly activationState: "active" | "inactive" | "unobservable";
+      readonly activationAttempted: false;
+    };
+  };
   readonly extensionHostKind: "desktop" | "web";
 }
 
@@ -62,6 +92,11 @@ export interface BoundaryObservation {
   readonly identity: ProbeIdentity;
   readonly matrix: readonly BoundaryEntry[];
   readonly raw: {
+    readonly copilotPublicVisibility:
+      ProbeIdentity["copilot"]["publicExtension"]["visibility"];
+    readonly copilotPublicActivationState:
+      ProbeIdentity["copilot"]["publicExtension"]["activationState"];
+    readonly copilotPublicActivationAttempted: false;
     readonly models: readonly ModelObservation[];
     readonly tools: readonly ToolObservation[];
     readonly apiTypesMatchTarget: boolean;
@@ -337,7 +372,7 @@ export interface HostGateEvidence {
     | "VAL-005"
     | "VAL-016"
     | null;
-  readonly status: "Implemented" | "Partial" | "Blocked";
+  readonly status: "Resolved";
   readonly artifactUri: null;
   readonly artifactDigest: null;
   readonly operationPerformed: boolean;
@@ -364,11 +399,12 @@ export interface HostBoundaryGate {
   readonly apiTypes: {
     readonly package: string;
     readonly version: string;
-    readonly exactTargetMatch: boolean;
+    readonly typeCoverage: "OlderCompatibleSubset";
+    readonly exactTargetMatch: false;
   };
-  readonly status: "Blocked";
-  readonly stopTheLine: true;
-  readonly permittedNextPlanTask: null;
+  readonly status: "PASS";
+  readonly stopTheLine: false;
+  readonly permittedNextPlanTask: "P009";
   readonly evidence: readonly HostGateEvidence[];
   readonly blockers: readonly HostGateBlocker[];
   readonly safety: {

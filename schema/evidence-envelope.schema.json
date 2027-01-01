@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-evidence/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "task",
+    "command",
+    "inputDigest",
+    "identities",
+    "observedAt",
+    "operation",
+    "quota",
+    "rawResult",
+    "rawDigest",
+    "redaction",
+    "artifactUri"
+  ],
+  "properties": {
+    "schema": { "const": "aro-evidence" },
+    "schemaVersion": { "const": 1 },
+    "task": { "enum": ["P001", "P002", "P003", "P004", "P005", "P006", "P007", "P008"] },
+    "command": { "type": "string", "minLength": 1 },
+    "inputDigest": { "$ref": "#/$defs/sha256" },
+    "identities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "probe", "copilot", "apiTypes", "model", "tool"],
+      "properties": {
+        "host": {
+          "type": "object",
+          "required": ["product", "version", "kind"],
+          "properties": {
+            "product": { "const": "Visual Studio Code" },
+            "version": { "const": "1.151.1" },
+            "kind": { "enum": ["desktop", "web"] }
+          }
+        },
+        "probe": {
+          "type": "object",
+          "required": ["extensionId", "version"],
+          "properties": {
+            "extensionId": { "const": "aro-agent-roster-orchestrator.aro-vscode" },
+            "version": { "const": "0.8.0" }
+          }
+        },
+        "copilot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["configured", "runtimePackage", "publicExtension"],
+          "properties": {
+            "configured": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["extensionId", "version"],
+              "properties": {
+                "extensionId": { "const": "GitHub.copilot-chat" },
+                "version": { "const": "0.79.0" }
+              }
+            },
+            "runtimePackage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["presence", "extensionId", "version", "observedBy", "source"],
+              "properties": {
+                "presence": { "const": "present" },
+                "extensionId": { "const": "GitHub.copilot-chat" },
+                "version": { "const": "0.79.0" },
+                "observedBy": { "const": "host-test-driver" },
+                "source": { "const": "official-vscode-bundled-package" }
+              }
+            },
+            "publicExtension": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["visibility", "extensionId", "version", "isActive", "activationState", "activationAttempted"],
+              "properties": {
+                "visibility": { "enum": ["visible", "not-visible", "unobservable"] },
+                "extensionId": {
+                  "oneOf": [
+                    { "const": "GitHub.copilot-chat" },
+                    { "type": "null" }
+                  ]
+                },
+                "version": {
+                  "oneOf": [
+                    { "const": "0.79.0" },
+                    { "type": "null" }
+                  ]
+                },
+                "isActive": { "type": ["boolean", "null"] },
+                "activationState": { "enum": ["active", "inactive", "unobservable"] },
+                "activationAttempted": { "const": false }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": { "visibility": { "const": "visible" } },
+                    "required": ["visibility"]
+                  },
+                  "then": {
+                    "properties": {
+                      "isActive": { "const": false },
+                      "activationState": { "const": "inactive" }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "visibility": { "enum": ["not-visible", "unobservable"] }
+                    },
+                    "required": ["visibility"]
+                  },
+                  "then": {
+                    "properties": {
+                      "extensionId": { "type": "null" },
+                      "version": { "type": "null" },
+                      "isActive": { "type": "null" },
+                      "activationState": { "const": "unobservable" }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "apiTypes": {
+          "type": "object",
+          "required": ["package", "version", "coverage"],
+          "properties": {
+            "package": { "const": "@types/vscode" },
+            "version": { "const": "1.150.0" },
+            "coverage": { "const": "OlderCompatibleSubset" }
+          }
+        },
+        "model": {
+          "type": "object",
+          "required": ["id", "vendor", "version"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "vendor": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        },
+        "tool": {
+          "type": "object",
+          "required": ["name", "extensionId"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "extensionId": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "operation": {
+      "type": "object",
+      "required": ["performed", "mutating", "modelRequest", "toolInvocation"],
+      "properties": {
+        "performed": { "type": "boolean" },
+        "mutating": { "type": "boolean" },
+        "modelRequest": { "type": "boolean" },
+        "toolInvocation": { "type": "boolean" }
+      }
+    },
+    "quota": {
+      "type": "object",
+      "required": ["consumed", "units"],
+      "properties": {
+        "consumed": { "type": "boolean" },
+        "units": { "type": "number", "minimum": 0 }
+      }
+    },
+    "rawResult": {},
+    "rawDigest": { "$ref": "#/$defs/sha256" },
+    "redaction": {
+      "type": "object",
+      "required": ["class"],
+      "properties": {
+        "class": { "enum": ["none", "metadata-only", "content-redacted", "restricted"] }
+      }
+    },
+    "artifactUri": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

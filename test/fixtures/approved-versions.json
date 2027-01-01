@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+    "version": "0.8.0"
+  },
+  "vscode": {
+    "product": "Visual Studio Code",
+    "version": "1.151.1"
+  },
+  "copilot": {
+    "extensionId": "GitHub.copilot-chat",
+    "version": "0.79.0"
+  },
+  "apiTypes": {
+    "package": "@types/vscode",
+    "version": "1.150.0",
+    "typeCoverage": "OlderCompatibleSubset",
+    "exactTargetVersionUnavailable": true,
+    "prohibitedClaims": [
+      "1.151.1-only public API behavior",
+      "exact 1.151.1 type coverage"
+    ]
+  }
+}

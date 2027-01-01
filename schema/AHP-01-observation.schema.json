@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-ahp-observation/AHP-01/v1",
+  "title": "AHP-01 observation evidence",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "schemaVersion", "packet", "status", "observedAt"],
+  "properties": {
+    "schema": { "const": "aro-ahp-observation" },
+    "schemaVersion": { "const": 1 },
+    "packet": { "const": "AHP-01" },
+    "status": { "enum": ["observed", "terminal-blocker"] },
+    "observedAt": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "terminal-blocker" } }
+      },
+      "then": {
+        "required": ["blocker"],
+        "properties": {
+          "blocker": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "reason"],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "runtime-unavailable",
+                  "endpoint-unavailable",
+                  "protocol-mismatch",
+                  "stop-condition"
+                ]
+              },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "identity",
+          "endpointTrust",
+          "protocol",
+          "operations",
+          "quota",
+          "snapshots"
+        ],
+        "properties": {
+          "identity": {
+            "type": "object",
+            "required": [
+              "vscode",
+              "ahpClient",
+              "clientId",
+              "clientIdDigest",
+              "serverName",
+              "serverVersion"
+            ],
+            "properties": {
+              "vscode": { "const": "1.151.1" },
+              "ahpClient": {
+                "type": "object",
+                "properties": {
+                  "package": { "const": "@microsoft/agent-host-protocol" },
+                  "version": { "const": "1.1.0" }
+                },
+                "required": ["package", "version"]
+              },
+              "clientId": {
+                "pattern": "^aro-ahp-observation-vscode-1\\.151\\.1-[0-9a-f]{64}$"
+              },
+              "clientIdDigest": {
+                "pattern": "^aro-ahp-observation:[0-9a-f]{64}$"
+              },
+              "serverName": { "const": "vscode-agent-host" },
+              "serverVersion": { "const": "1.151.1" }
+            }
+          },
+          "endpointTrust": {
+            "type": "object",
+            "required": [
+              "transport",
+              "locality",
+              "registrationCount",
+              "redirectObserved",
+              "tokenPresentInProcessMemory",
+              "tokenInCommandLine",
+              "tokenInEnvironment",
+              "tokenInLog",
+              "tokenInArtifact"
+            ],
+            "properties": {
+              "transport": { "const": "websocket" },
+              "locality": { "const": "loopback" },
+              "registrationCount": { "const": 1 },
+              "redirectObserved": { "const": false },
+              "tokenPresentInProcessMemory": { "const": true },
+              "tokenInCommandLine": { "const": false },
+              "tokenInEnvironment": { "const": false },
+              "tokenInLog": { "const": false },
+              "tokenInArtifact": { "const": false }
+            }
+          },
+          "operations": {
+            "type": "object",
+            "required": [
+              "createSession",
+              "createChat",
+              "startTurn",
+              "invokeTool",
+              "approve",
+              "cancel",
+              "authenticateProvider",
+              "mutate"
+            ],
+            "properties": {
+              "createSession": { "const": false },
+              "createChat": { "const": false },
+              "startTurn": { "const": false },
+              "invokeTool": { "const": false },
+              "approve": { "const": false },
+              "cancel": { "const": false },
+              "authenticateProvider": { "const": false },
+              "mutate": { "const": false }
+            }
+          },
+          "quota": {
+            "type": "object",
+            "properties": {
+              "consumed": { "const": false },
+              "units": { "const": 0 },
+              "modelRequest": { "const": false },
+              "flag": { "const": "not-consumed" }
+            },
+            "required": ["consumed", "units", "modelRequest", "flag"]
+          },
+          "snapshots": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "serverSeq",
+                "existingSessionCount",
+                "existingChatCount",
+                "channels"
+              ],
+              "properties": {
+                "label": { "enum": ["initial", "+10s", "+60s"] },
+                "serverSeq": { "type": "integer", "minimum": 0 },
+                "existingSessionCount": { "type": "integer", "minimum": 0 },
+                "existingChatCount": { "type": "integer", "minimum": 0 },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "resourceDigest",
+                      "stateDigest",
+                      "fromSeq"
+                    ],
+                    "properties": {
+                      "kind": { "enum": ["root", "session", "chat"] },
+                      "resourceDigest": {
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      "stateDigest": {
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      "fromSeq": { "type": "integer", "minimum": 0 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

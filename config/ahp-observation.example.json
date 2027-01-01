@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "packet": "AHP-01",
+  "mode": "spawn-standalone",
+  "vscode": {
+    "product": "Visual Studio Code",
+    "version": "1.151.1"
+  },
+  "endpoint": {
+    "transport": "websocket",
+    "host": "localhost",
+    "port": 0,
+    "allowRedirects": false,
+    "trust": "isolated-local-loopback-registry"
+  },
+  "connectionToken": {
+    "source": "host-emitted-registry",
+    "retention": "process-memory-only"
+  },
+  "operations": {
+    "observationOnly": true,
+    "sessionCreation": false,
+    "chatCreation": false,
+    "turnStart": false,
+    "toolInvocation": false,
+    "approval": false,
+    "cancellation": false,
+    "providerAuthentication": false
+  }
+}

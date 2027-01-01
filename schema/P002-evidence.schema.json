@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-evidence/P002/v1",
+  "allOf": [
+    { "$ref": "evidence-envelope.schema.json" },
+    {
+      "properties": {
+        "task": { "const": "P002" },
+        "rawResult": {
+          "type": "object",
+          "required": ["identity", "matrix", "raw"],
+          "properties": {
+            "identity": {
+              "type": "object",
+              "required": ["copilot"]
+            },
+            "raw": {
+              "type": "object",
+              "required": ["copilotPublicVisibility", "copilotPublicActivationState", "copilotPublicActivationAttempted"],
+              "properties": {
+                "copilotPublicVisibility": { "const": "not-visible" },
+                "copilotPublicActivationState": { "const": "unobservable" },
+                "copilotPublicActivationAttempted": { "const": false }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

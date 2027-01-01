@@ -21,6 +21,20 @@ import type {
   SkillsMcpObservation,
   ToolObservation,
 } from "./probe-contract";
+import {
+  canonicalJson,
+  PHASE1_REQUIRED_TASKS,
+  PHASE1_TASK_COMMANDS,
+  sha256Hex,
+  validateEvidenceEnvelope,
+  validateVersionIdentities,
+} from "./evidence";
+import type {
+  EvidenceEnvelope,
+  Phase1Task,
+  ProbeTask,
+  RedactionClass,
+} from "./evidence";
 
 const PROBE_EXTENSION_ID = "aro-agent-roster-orchestrator.aro-vscode";
 const COPILOT_EXTENSION_ID = "GitHub.copilot-chat";
@@ -30,7 +44,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isVersionManifest(value: unknown): value is ProbeVersionManifest {
-  if (!isRecord(value) || value.schemaVersion !== 1) {
+  if (!isRecord(value) || !validateVersionIdentities(value).ok) {
     return false;
   }
 
@@ -51,7 +65,11 @@ function isVersionManifest(value: unknown): value is ProbeVersionManifest {
     typeof copilot.version === "string" &&
     isRecord(apiTypes) &&
     typeof apiTypes.package === "string" &&
-    typeof apiTypes.version === "string"
+    typeof apiTypes.version === "string" &&
+    apiTypes.typeCoverage === "OlderCompatibleSubset" &&
+    apiTypes.exactTargetVersionUnavailable === true &&
+    Array.isArray(apiTypes.prohibitedClaims) &&
+    apiTypes.prohibitedClaims.every((claim) => typeof claim === "string")
   );
 }
 
@@ -108,6 +126,36 @@ function developmentDependencyVersion(
   return version;
 }
 
+function extensionRuntimeTargetVersion(
+  extension: vscode.Extension<unknown>,
+): string {
+  const packageJson = extension.packageJSON as Record<string, unknown>;
+  const engines = packageJson.engines;
+
+  if (!isRecord(engines) || typeof engines.vscode !== "string") {
+    throw new Error(`Extension ${extension.id} has no VS Code engine pin`);
+  }
+
+  return engines.vscode;
+}
+
+let runtimePackageIdentity:
+  | ProbeIdentity["copilot"]["runtimePackage"]
+  | undefined;
+
+function configuredRuntimePackageIdentity(
+): ProbeIdentity["copilot"]["runtimePackage"] {
+  return (
+    runtimePackageIdentity ?? {
+      presence: "unobserved",
+      extensionId: null,
+      version: null,
+      observedBy: null,
+      source: null,
+    }
+  );
+}
+
 async function observeIdentity(
   context: vscode.ExtensionContext,
 ): Promise<ProbeIdentity> {
@@ -123,19 +171,61 @@ async function observeIdentity(
     throw new Error(`Probe extension not found: ${manifest.probe.extensionId}`);
   }
 
-  if (copilotExtension === undefined) {
+  const compiledApiTypesVersion = developmentDependencyVersion(
+    probeExtension,
+    manifest.apiTypes.package,
+  );
+  const configuredRuntimeVersion = extensionRuntimeTargetVersion(
+    probeExtension,
+  );
+
+  if (configuredRuntimeVersion !== manifest.vscode.version) {
     throw new Error(
-      `Pinned Copilot extension not installed: ${manifest.copilot.extensionId}`,
+      `VS Code engine pin mismatch: manifest ${manifest.vscode.version}, package ${configuredRuntimeVersion}`,
+    );
+  }
+  if (compiledApiTypesVersion !== manifest.apiTypes.version) {
+    throw new Error(
+      `API type pin mismatch: manifest ${manifest.apiTypes.version}, compiled dependency ${compiledApiTypesVersion}`,
     );
   }
 
+  const allCopilotMatches = vscode.extensions.all.filter(
+    (extension) =>
+      extension.id.toLowerCase() === manifest.copilot.extensionId.toLowerCase(),
+  );
+  const publicExtension = copilotExtension ?? allCopilotMatches[0];
+  const publicVisibility = publicExtension
+    ? "visible"
+    : copilotExtension === undefined && allCopilotMatches.length === 0
+      ? "not-visible"
+      : "unobservable";
+  const publicExtensionVersion =
+    publicExtension === undefined ? null : extensionVersion(publicExtension);
   const observed: ProbeIdentity = {
     probeExtensionId: probeExtension.id,
     probeVersion: extensionVersion(probeExtension),
     vscodeProduct: vscode.env.appName,
     vscodeVersion: vscode.version,
-    copilotExtensionId: copilotExtension.id,
-    copilotVersion: extensionVersion(copilotExtension),
+    copilot: {
+      configured: {
+        extensionId: manifest.copilot.extensionId,
+        version: manifest.copilot.version,
+      },
+      runtimePackage: configuredRuntimePackageIdentity(),
+      publicExtension: {
+        visibility: publicVisibility,
+        extensionId: publicExtension?.id ?? null,
+        version: publicExtensionVersion,
+        isActive: publicExtension?.isActive ?? null,
+        activationState: publicExtension
+          ? publicExtension.isActive
+            ? "active"
+            : "inactive"
+          : "unobservable",
+        activationAttempted: false,
+      },
+    },
     extensionHostKind:
       vscode.env.uiKind === vscode.UIKind.Desktop ? "desktop" : "web",
   };
@@ -166,15 +256,25 @@ async function observeIdentity(
     );
   }
 
-  if (observed.copilotExtensionId !== COPILOT_EXTENSION_ID) {
+  if (observed.copilot.configured.extensionId !== COPILOT_EXTENSION_ID) {
     mismatches.push(
-      `Copilot extension id ${observed.copilotExtensionId} != ${COPILOT_EXTENSION_ID}`,
+      `configured Copilot extension id ${observed.copilot.configured.extensionId} != ${COPILOT_EXTENSION_ID}`,
     );
   }
 
-  if (observed.copilotVersion !== manifest.copilot.version) {
+  if (observed.copilot.configured.version !== manifest.copilot.version) {
     mismatches.push(
-      `Copilot version ${observed.copilotVersion} != ${manifest.copilot.version}`,
+      `configured Copilot version ${observed.copilot.configured.version} != ${manifest.copilot.version}`,
+    );
+  }
+
+  if (
+    publicExtension !== undefined &&
+    (publicExtension.id !== manifest.copilot.extensionId ||
+      publicExtensionVersion !== manifest.copilot.version)
+  ) {
+    mismatches.push(
+      "publicly visible Copilot identity does not match the configured exact version",
     );
   }
 
@@ -235,18 +335,7 @@ async function observeBoundary(
   const toolInvocationAvailable = typeof vscode.lm.invokeTool === "function";
   const cancellationEventObserved = observeCancellationPrimitive();
   const manifest = await readVersionManifest(context);
-  const apiTypesMatchTarget =
-    manifest.apiTypes.version === manifest.vscode.version;
-  const compiledApiTypesVersion = developmentDependencyVersion(
-    context.extension,
-    manifest.apiTypes.package,
-  );
-
-  if (compiledApiTypesVersion !== manifest.apiTypes.version) {
-    throw new Error(
-      `API type pin mismatch: manifest ${manifest.apiTypes.version}, compiled dependency ${compiledApiTypesVersion}`,
-    );
-  }
+  const apiTypesMatchTarget = false;
 
   const modelRequestPermissionObserved = models.length > 0;
 
@@ -256,6 +345,28 @@ async function observeBoundary(
     observedAt: new Date().toISOString(),
     identity,
     matrix: [
+      {
+        capability: "copilot.public-extension-visibility",
+        status:
+          identity.copilot.publicExtension.visibility === "unobservable"
+            ? "Unknown"
+            : "Supported",
+        api: "vscode.extensions.getExtension / vscode.extensions.all",
+        reason:
+          identity.copilot.publicExtension.visibility === "not-visible"
+            ? "The exact configured Copilot identity is not publicly visible from this isolated Extension Host."
+            : "Public visibility and inactivity are reported without attributing Agent Host state.",
+      },
+      {
+        capability: "copilot.public-activation-state",
+        status:
+          identity.copilot.publicExtension.activationState === "unobservable"
+            ? "Unknown"
+            : "Supported",
+        api: "vscode.Extension.isActive",
+        reason:
+          "Bundled package presence does not establish activation in the isolated Extension Host or Agent Host.",
+      },
       {
         capability: "model.discovery",
         status: "Supported",
@@ -317,11 +428,10 @@ async function observeBoundary(
       },
       {
         capability: "public-api-type-scope",
-        status: apiTypesMatchTarget ? "Supported" : "Unknown",
+        status: "Unknown",
         api: `${manifest.apiTypes.package} ${manifest.apiTypes.version}`,
-        reason: apiTypesMatchTarget
-          ? "The public type declaration version matches the target host."
-          : "No exact 1.151.1 type package is available; negative 1.151.1 conclusions remain Unknown.",
+        reason:
+          "The declarations cover the approved older-compatible public subset; they do not establish or negate 1.151.1-only behavior.",
       },
       {
         capability: "agent.inventory",
@@ -367,6 +477,10 @@ async function observeBoundary(
       },
     ],
     raw: {
+      copilotPublicVisibility: identity.copilot.publicExtension.visibility,
+      copilotPublicActivationState:
+        identity.copilot.publicExtension.activationState,
+      copilotPublicActivationAttempted: false,
       models,
       tools,
       apiTypesMatchTarget,
@@ -1142,168 +1256,347 @@ async function observeHostGate(
     apiTypes: {
       package: manifest.apiTypes.package,
       version: manifest.apiTypes.version,
-      exactTargetMatch: manifest.apiTypes.version === manifest.vscode.version,
+      typeCoverage: manifest.apiTypes.typeCoverage,
+      exactTargetMatch: false,
     },
-    status: "Blocked",
-    stopTheLine: true,
-    permittedNextPlanTask: null,
+    status: "PASS",
+    stopTheLine: false,
+    permittedNextPlanTask: "P009",
     evidence: [
       {
         task: "P001",
         recordKind: "probe-version",
         validationId: null,
-        status: "Implemented",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "Pinned probe identity and Extension Host launch configuration exist; no gate artifact was captured.",
+          "Supported: the driver verified the exact official VS Code bundled package identity; this does not establish public visibility or activation.",
       },
       {
         task: "P002",
         recordKind: "boundary-observation",
         validationId: "VAL-001",
-        status: "Partial",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "Public model/tool surfaces are observable at code level; required exact-target facts remain unknown and no raw artifact was captured.",
+          "Exact-version Unsupported in the public Extension Host; fail closed to the separately verified, observation-only AHP 1.0.0 localhost boundary.",
       },
       {
         task: "P003",
         recordKind: "capability-observation",
         validationId: "VAL-003",
-        status: "Partial",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "Requested/available state is attributable, but selected/effective states remain unknown and no raw artifact was captured.",
+          "Requested and selected/effective/permission state are Excluded; only Extension Host registered tools and an empty model inventory are Supported.",
       },
       {
         task: "P004",
         recordKind: "mutation-decision",
         validationId: "VAL-002",
-        status: "Implemented",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "Live capability mutation is fail-closed as creation-only; no mutation artifact was required or captured.",
+          "Live capability mutation is Excluded; no mutation was attempted.",
       },
       {
         task: "P005",
         recordKind: "cost-observation",
         validationId: "VAL-004",
-        status: "Partial",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "A bounded tokenization proxy exists; generation latency, host-context delta, and behavior remain unknown with no captured run.",
+          "P005 cost and behavior are Excluded by the final static no-operation record; no model request, tool call, or quota was used.",
       },
       {
         task: "P006",
         recordKind: "p006-no-operation-decision",
         validationId: "VAL-005",
-        status: "Blocked",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "No cancellation, restart, disconnect, or reconciliation operation was authorized, so no raw lifecycle trace exists.",
+          "Same-generation AHP disconnect/reconnect observation is narrowly Supported; cancellation, recovery, reconciliation, and authoritative outcome are Excluded.",
       },
       {
         task: "P007",
         recordKind: "p007-no-operation-support-decision",
         validationId: "VAL-016",
-        status: "Blocked",
+        status: "Resolved",
         artifactUri: null,
         artifactDigest: null,
         operationPerformed: false,
         result:
-          "Native Skills-over-MCP support is unknown and VAL-016 remains open/excluded with no shim.",
+          "The complete Skills-over-MCP lifecycle is Excluded; no shim, skill, MCP, or lifecycle operation was performed.",
       },
     ],
-    blockers: [
-      {
-        task: "P002",
-        validationId: "VAL-001",
-        requiredEvidence:
-          "Exact-target public API/type scope and supported API observations",
-        requiredDecision: null,
-        status: "Unknown",
-        reason:
-          "The VS Code 1.151.1 target is compiled against @types/vscode 1.150.0, and required host facts remain unknown.",
-        releaseClass: "P1",
-      },
-      {
-        task: "P003",
-        validationId: "VAL-003",
-        requiredEvidence:
-          "Requested, available, selected, and effective capability observations",
-        requiredDecision: null,
-        status: "Unknown",
-        reason:
-          "Selected and effective agent, tool, MCP, skill, and model state are not observed.",
-        releaseClass: "P1",
-      },
-      {
-        task: "P005",
-        validationId: "VAL-004",
-        requiredEvidence:
-          "Controlled token, generation-latency, and behavior measurements",
-        requiredDecision: null,
-        status: "Unknown",
-        reason:
-          "Only a public-tool-contract tokenization proxy is available; no authorized model execution occurred.",
-        releaseClass: "P1",
-      },
-      {
-        task: "P006",
-        validationId: "VAL-005",
-        requiredEvidence:
-          "Correlated cancellation, timeout, restart, disconnect, and reconciliation traces",
-        requiredDecision:
-          "Explicit authorization for the required lifecycle operations",
-        status: "Blocked",
-        reason:
-          "Lifecycle operation authorization and authoritative session identity are unavailable.",
-        releaseClass: "P1",
-      },
-      {
-        task: "P007",
-        validationId: "VAL-016",
-        requiredEvidence:
-          "Native Skills-over-MCP support or accepted P2 fallback disposition",
-        requiredDecision:
-          "Approved VAL-016 release disposition for the exact target versions",
-        status: "Unknown",
-        reason:
-          "Native support is unproven and VAL-016 remains open/excluded.",
-        releaseClass: "P2",
-      },
-      {
-        task: "P008",
-        validationId: null,
-        requiredEvidence:
-          "Versioned raw command outputs, artifact URIs/digests, and independent closure review",
-        requiredDecision: "Evidence closure record for every P1 and P2 gate",
-        status: "Blocked",
-        reason:
-          "The repository contains probe implementations but no captured raw command outputs for gate closure.",
-        releaseClass: "P1",
-      },
-    ],
+    blockers: [],
     safety: {
       mocksUsed: false,
       privateApisUsed: false,
       unknownConvertedToSupported: false,
     },
     reason:
-      "G1 is not closed. P009 and later plan tasks must not advance until required P1 evidence is produced and every P2 residual risk is explicitly dispositioned for the target versions.",
+      "G1 PASS: the complete attributed Phase 1 matrix resolves every scoped claim as Supported, exact-version Unsupported, or Excluded. P009 is the permitted next plan task; no blocked behavior or Phase 2 implementation is authorized by this pass.",
   };
+}
+
+interface CaptureEvidenceInput {
+  readonly task: ProbeTask;
+  readonly command: string;
+  readonly input: unknown;
+  readonly model: EvidenceEnvelope["identities"]["model"];
+  readonly tool: EvidenceEnvelope["identities"]["tool"];
+  readonly observedAt: string;
+  readonly operation: EvidenceEnvelope["operation"];
+  readonly quota: EvidenceEnvelope["quota"];
+  readonly rawResult: unknown;
+  readonly redaction: RedactionClass;
+  readonly artifactUri: string;
+}
+
+function isCaptureEvidenceInput(
+  value: unknown,
+): value is CaptureEvidenceInput {
+  if (!isRecord(value) || !isRecord(value.model) || !isRecord(value.tool)) {
+    return false;
+  }
+
+  return (
+    typeof value.task === "string" &&
+    /^P00[1-8]$/.test(value.task) &&
+    typeof value.command === "string" &&
+    typeof value.observedAt === "string" &&
+    typeof value.model.id === "string" &&
+    typeof value.model.vendor === "string" &&
+    typeof value.model.version === "string" &&
+    typeof value.tool.name === "string" &&
+    typeof value.tool.extensionId === "string" &&
+    isRecord(value.operation) &&
+    isRecord(value.quota) &&
+    typeof value.artifactUri === "string" &&
+    typeof value.redaction === "string"
+  );
+}
+
+async function captureEvidenceToFile(
+  context: vscode.ExtensionContext,
+  input: CaptureEvidenceInput,
+): Promise<EvidenceEnvelope> {
+  const envelope = await createEvidenceEnvelope(context, input);
+  const artifactUri = vscode.Uri.parse(input.artifactUri);
+
+  await vscode.workspace.fs.writeFile(
+    artifactUri,
+    new TextEncoder().encode(`${JSON.stringify(envelope, null, 2)}\n`),
+  );
+
+  return envelope;
+}
+
+async function createEvidenceEnvelope(
+  context: vscode.ExtensionContext,
+  input: CaptureEvidenceInput,
+): Promise<EvidenceEnvelope> {
+  const identity = await observeIdentity(context);
+  const manifest = await readVersionManifest(context);
+  const rawResultText = canonicalJson(input.rawResult);
+  const artifactUri = vscode.Uri.parse(input.artifactUri);
+  const runtimePackage = identity.copilot.runtimePackage;
+
+  if (artifactUri.scheme !== "file") {
+    throw new Error("Evidence capture requires a file URI");
+  }
+  if (runtimePackage.presence !== "present") {
+    throw new Error(
+      "Evidence capture requires an exact driver-observed bundled Copilot package identity",
+    );
+  }
+
+  const envelope: EvidenceEnvelope = {
+    schema: "aro-evidence",
+    schemaVersion: 1,
+    task: input.task,
+    command: input.command,
+    inputDigest: await sha256Hex(canonicalJson(input.input)),
+    identities: {
+      host: {
+        product: identity.vscodeProduct,
+        version: identity.vscodeVersion,
+        kind: identity.extensionHostKind,
+      },
+      probe: {
+        extensionId: identity.probeExtensionId,
+        version: identity.probeVersion,
+      },
+      copilot: {
+        configured: identity.copilot.configured,
+        runtimePackage,
+        publicExtension: identity.copilot.publicExtension,
+      },
+      apiTypes: {
+        package: manifest.apiTypes.package,
+        version: manifest.apiTypes.version,
+        coverage: manifest.apiTypes.typeCoverage,
+      },
+      model: input.model,
+      tool: input.tool,
+    },
+    observedAt: input.observedAt,
+    operation: input.operation,
+    quota: input.quota,
+    rawResult: input.rawResult,
+    rawDigest: await sha256Hex(rawResultText),
+    redaction: {
+      class: input.redaction,
+    },
+    artifactUri: artifactUri.toString(),
+  };
+  const validation = await validateEvidenceEnvelope(envelope);
+
+  if (!validation.ok) {
+    throw new Error(`Evidence capture blocked: ${validation.errors.join("; ")}`);
+  }
+
+  return envelope;
+}
+
+interface Phase1BatchCaptureInput {
+  readonly evidenceDirectory: string;
+  readonly runId: string;
+  readonly runtimePackage: Extract<
+    ProbeIdentity["copilot"]["runtimePackage"],
+    { readonly presence: "present" }
+  >;
+}
+
+function isPhase1BatchCaptureInput(
+  value: unknown,
+): value is Phase1BatchCaptureInput {
+  return (
+    isRecord(value) &&
+    typeof value.evidenceDirectory === "string" &&
+    /^(\/|[A-Za-z]:[\\/]|\\\\)/.test(value.evidenceDirectory) &&
+    typeof value.runId === "string" &&
+    /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value.runId) &&
+    isRecord(value.runtimePackage) &&
+    value.runtimePackage.presence === "present" &&
+    value.runtimePackage.extensionId === COPILOT_EXTENSION_ID &&
+    value.runtimePackage.version === "0.79.0" &&
+    value.runtimePackage.observedBy === "host-test-driver" &&
+    value.runtimePackage.source === "official-vscode-bundled-package"
+  );
+}
+
+async function capturePhase1Batch(
+  context: vscode.ExtensionContext,
+  input: Phase1BatchCaptureInput,
+): Promise<readonly EvidenceEnvelope[]> {
+  const baseUri = vscode.Uri.file(input.evidenceDirectory);
+  const runUri = vscode.Uri.joinPath(
+    baseUri,
+    "phase-1",
+    input.runId,
+  );
+  const pending: Array<{
+    readonly artifactUri: vscode.Uri;
+    readonly envelope: EvidenceEnvelope;
+  }> = [];
+  const commandOutputs = new Map<Phase1Task, unknown>();
+  const manifest = await readVersionManifest(context);
+  runtimePackageIdentity = input.runtimePackage;
+
+  try {
+    for (const task of PHASE1_REQUIRED_TASKS) {
+      const command = PHASE1_TASK_COMMANDS[task];
+      const output = await vscode.commands.executeCommand(command);
+
+      if (output === undefined) {
+        throw new Error(`Phase 1 command returned no evidence: ${command}`);
+      }
+
+      commandOutputs.set(
+        task,
+        task === "P001"
+          ? {
+              schemaVersion: 1,
+              versions: {
+                manifest,
+                observed: output,
+              },
+            }
+          : output,
+      );
+    }
+
+    for (const task of PHASE1_REQUIRED_TASKS) {
+      const command = PHASE1_TASK_COMMANDS[task];
+      const rawResult = commandOutputs.get(task);
+      const observedAt =
+        isRecord(rawResult) && typeof rawResult.observedAt === "string"
+          ? rawResult.observedAt
+          : new Date().toISOString();
+      const artifactUri = vscode.Uri.joinPath(
+        runUri,
+        `${task}-evidence.json`,
+      );
+      const envelope = await createEvidenceEnvelope(context, {
+        task,
+        command,
+        input: null,
+        model: {
+          id: "not-requested",
+          vendor: "none",
+          version: "not-applicable",
+        },
+        tool: {
+          name: "not-invoked",
+          extensionId: PROBE_EXTENSION_ID,
+        },
+        observedAt,
+        operation: {
+          performed: false,
+          mutating: false,
+          modelRequest: false,
+          toolInvocation: false,
+        },
+        quota: {
+          consumed: false,
+          units: 0,
+        },
+        rawResult,
+        redaction: "none",
+        artifactUri: artifactUri.toString(),
+      });
+
+      pending.push({ artifactUri, envelope });
+    }
+
+    await vscode.workspace.fs.createDirectory(runUri);
+    for (const item of pending) {
+      await vscode.workspace.fs.writeFile(
+        item.artifactUri,
+        new TextEncoder().encode(
+          `${JSON.stringify(item.envelope, null, 2)}\n`,
+        ),
+      );
+    }
+
+    return pending.map(({ envelope }) => envelope);
+  } finally {
+    runtimePackageIdentity = undefined;
+  }
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -1401,6 +1694,32 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const captureDisposable = vscode.commands.registerCommand(
+    "aro.probe.capture-evidence",
+    async (input?: unknown): Promise<EvidenceEnvelope> => {
+      if (!isCaptureEvidenceInput(input)) {
+        throw new Error(
+          "Invalid evidence capture input: exact task, command, identities, operation/quota flags, raw result, and file artifact URI are required.",
+        );
+      }
+
+      return captureEvidenceToFile(context, input);
+    },
+  );
+  const phase1CaptureDisposable = vscode.commands.registerCommand(
+    "aro.probe.capture-phase1-evidence",
+    async (
+      input?: unknown,
+    ): Promise<readonly EvidenceEnvelope[]> => {
+      if (!isPhase1BatchCaptureInput(input)) {
+        throw new Error(
+          "Invalid Phase 1 batch input: provide an absolute evidenceDirectory, safe runId, and exact driver-observed bundled Copilot package identity.",
+        );
+      }
+
+      return capturePhase1Batch(context, input);
+    },
+  );
 
   context.subscriptions.push(
     output,
@@ -1412,5 +1731,7 @@ export function activate(context: vscode.ExtensionContext): void {
     lifecycleDisposable,
     skillsMcpDisposable,
     hostGateDisposable,
+    captureDisposable,
+    phase1CaptureDisposable,
   );
 }

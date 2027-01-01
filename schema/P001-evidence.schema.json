@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-evidence/P001/v1",
+  "allOf": [
+    { "$ref": "evidence-envelope.schema.json" },
+    {
+      "properties": {
+        "task": { "const": "P001" },
+        "rawResult": {
+          "type": "object",
+          "required": ["versions"],
+          "properties": {
+            "versions": {
+              "type": "object",
+              "required": ["manifest", "observed"],
+              "properties": {
+                "observed": {
+                  "type": "object",
+                  "required": ["copilot"],
+                  "properties": {
+                    "copilot": { "$ref": "evidence-envelope.schema.json#/properties/identities/properties/copilot" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

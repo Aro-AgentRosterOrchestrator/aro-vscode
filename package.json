@@ -20,7 +20,9 @@
     "onCommand:aro.probe.cost",
     "onCommand:aro.probe.lifecycle-decision",
     "onCommand:aro.probe.skills-mcp-support-decision",
-    "onCommand:aro.probe.host-gate"
+    "onCommand:aro.probe.host-gate",
+    "onCommand:aro.probe.capture-evidence",
+    "onCommand:aro.probe.capture-phase1-evidence"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -56,15 +58,34 @@
       {
         "command": "aro.probe.host-gate",
         "title": "Aro: Check Host Gate"
+      },
+      {
+        "command": "aro.probe.capture-evidence",
+        "title": "Aro: Capture Validated Evidence"
+      },
+      {
+        "command": "aro.probe.capture-phase1-evidence",
+        "title": "Aro: Capture Phase 1 Batch Evidence"
       }
     ]
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "clean": "node ./scripts/clean.mjs"
+    "clean": "node ./scripts/clean.mjs",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:host": "npm run build && node ./scripts/run-host-tests.mjs",
+    "test:ahp-observation": "node ./scripts/run-ahp-observation.mjs",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "evidence:verify": "npm run build && node ./scripts/verify-evidence.mjs",
+    "ahp:evidence:verify": "node ./scripts/verify-ahp-observation.mjs",
+    "closure:verify": "npm run build && node ./scripts/verify-phase1-closure.mjs"
   },
   "devDependencies": {
     "@types/vscode": "1.150.0",
+    "@vscode/test-electron": "3.1.0",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@microsoft/agent-host-protocol": "1.1.0"
   }
 }

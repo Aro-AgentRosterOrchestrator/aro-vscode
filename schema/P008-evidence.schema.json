@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-evidence/P008/v1",
+  "allOf": [
+    { "$ref": "evidence-envelope.schema.json" },
+    {
+      "properties": {
+        "task": { "const": "P008" },
+        "rawResult": { "type": "object", "required": ["identity", "status", "evidence", "blockers"] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P009",
+  "command": "",
+  "inputDigest": "not-a-digest",
+  "identities": {},
+  "observedAt": "yesterday",
+  "operation": {},
+  "quota": {},
+  "rawDigest": "not-a-digest",
+  "redaction": {},
+  "artifactUri": ""
+}

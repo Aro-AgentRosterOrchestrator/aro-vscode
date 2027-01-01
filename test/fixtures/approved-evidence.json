@@ -1,0 +1,111 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P002",
+  "command": "aro.probe.boundary",
+  "inputDigest": "fe76143451bdabf09cb32479629636c75d29ce30a2a628fe0d02d3f57eef6ea3",
+  "identities": {
+    "host": {
+      "product": "Visual Studio Code",
+      "version": "1.151.1",
+      "kind": "desktop"
+    },
+    "probe": {
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "version": "0.8.0"
+    },
+    "copilot": {
+      "configured": {
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0"
+      },
+      "runtimePackage": {
+        "presence": "present",
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0",
+        "observedBy": "host-test-driver",
+        "source": "official-vscode-bundled-package"
+      },
+      "publicExtension": {
+        "visibility": "not-visible",
+        "extensionId": null,
+        "version": null,
+        "isActive": null,
+        "activationState": "unobservable",
+        "activationAttempted": false
+      }
+    },
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "coverage": "OlderCompatibleSubset"
+    },
+    "model": {
+      "id": "fixture-model",
+      "vendor": "fixture-vendor",
+      "version": "1"
+    },
+    "tool": {
+      "name": "fixture-tool",
+      "extensionId": "fixture.publisher"
+    }
+  },
+  "observedAt": "2027-01-01T00:00:00.000Z",
+  "operation": {
+    "performed": false,
+    "mutating": false,
+    "modelRequest": false,
+    "toolInvocation": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0
+  },
+  "rawResult": {
+    "identity": {
+      "probeExtensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "probeVersion": "0.8.0",
+      "vscodeProduct": "Visual Studio Code",
+      "vscodeVersion": "1.151.1",
+      "copilot": {
+        "configured": {
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0"
+        },
+        "runtimePackage": {
+          "presence": "present",
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0",
+          "observedBy": "host-test-driver",
+          "source": "official-vscode-bundled-package"
+        },
+        "publicExtension": {
+          "visibility": "not-visible",
+          "extensionId": null,
+          "version": null,
+          "isActive": null,
+          "activationState": "unobservable",
+          "activationAttempted": false
+        }
+      },
+      "extensionHostKind": "desktop"
+    },
+    "matrix": [
+      {
+        "capability": "model.discovery",
+        "status": "Supported",
+        "api": "vscode.lm.selectChatModels"
+      }
+    ],
+    "raw": {
+      "copilotPublicVisibility": "not-visible",
+      "copilotPublicActivationState": "unobservable",
+      "copilotPublicActivationAttempted": false
+    }
+  },
+  "rawDigest": "104eed5a5fdd63ee52c0673adca09895913dc181bd3fbc6777ffdc3265708483",
+  "redaction": {
+    "class": "none"
+  },
+  "artifactUri": "file:///fixtures/approved-evidence.json"
+}

@@ -4,8 +4,8 @@
 
 > **Warning:** This plan is an execution aid, not implementation authority.
 > ADR-0001 through ADR-0005 are **Approved**, and their approval is complete.
-> @SteeveGL authorizes bounded implementation within those decisions unless a
-> later ADR narrows, supersedes, or changes that authorization.
+> Bounded implementation authority is defined by the
+> [Phase 0 authorization record](phase-0-authorization.md).
 
 Coding may begin for bounded work that follows the approved ADRs. Pin the
 VS Code and Copilot versions relevant to each spike, validation run, package, or
@@ -105,7 +105,11 @@ security and privacy controls must be complete before the Phase 11 gate.
 P1 consists of **VAL-001 through VAL-015 plus VAL-026**. Every P1 item must have
 a reproducible evidence artifact linked to a product decision. A code review,
 unit test alone, or document assertion is insufficient for behavior dependent
-on the Extension Host.
+on the Extension Host. Phase 1 host-boundary claims follow the
+[Phase 1 disposition rules](phase-1-disposition.md): each scoped claim closes
+as `Supported`, exact-version `Unsupported`, or `Excluded`. `Unsupported` is a
+valid fail-closed boundary decision when its required exact evidence is
+reviewed; `Unknown` must be replaced before the gate closes.
 
 ### P2 — gather evidence and make a release decision
 
@@ -145,7 +149,8 @@ Record the completed ADR approval and bounded implementation authorization.
 
 ### Deliverables
 
-- Record the Approved ADR baseline and @SteeveGL's authorization.
+- Record the Approved ADR baseline and @SteeveGL's authorization in the
+  [Phase 0 authorization record](phase-0-authorization.md).
 - Begin bounded implementation within those decisions; keep exploratory
   material non-authoritative.
 
@@ -172,14 +177,21 @@ Record the completed ADR approval and bounded implementation authorization.
 
 ### Gate
 
-**Authorization Gate:** Approved ADRs and @SteeveGL's bounded authorization
-allow implementation; each spike and release pins the versions it validates.
+**Authorization Gate:** The
+[Phase 0 authorization record](phase-0-authorization.md), Approved ADRs, and
+@SteeveGL's bounded authorization allow implementation; each spike and release
+pins the versions it validates.
 
 ## Phase 1 — Copilot Extension Host spike
 
 ### Objective
 
-Prove the actual supported VS Code and Copilot Extension Host boundary.
+Establish a final, exact-version resolution for every declared VS Code and
+Copilot host-boundary claim: `Supported` where a supported boundary is observed,
+`Unsupported` where the exact version has no usable supported boundary, or
+`Excluded` where the claim is outside the supported Phase 1 surface. Phase 1
+closes the observation gate; it does not require unavailable features to
+succeed. No claim may remain `Unknown` at gate review.
 
 ### Basis
 
@@ -191,35 +203,67 @@ Prove the actual supported VS Code and Copilot Extension Host boundary.
   mutation, VAL-003 effective capability observation, VAL-004 narrow-capability
   cost impact, and VAL-005 restart reconciliation.
 - P2 validation: Skills-over-MCP native support.
+- The approved-by-user plan amendment and its
+  [final disposition rules](phase-1-disposition.md).
+- A separately observed AHP path is available only through an officially
+  documented, out-of-process client boundary; it is not proof supplied by this
+  amendment and does not authorize implementation.
 
 ### Deliverables
 
-- Version-pinned Extension Host and Copilot integration.
-- Agent, tool, MCP, skill, model, and session discovery.
-- Effective permission and selected-tool observation.
-- Session creation and durable correlation.
-- Requested, resolved, and actual model observation.
-- Cancellation, timeout, restart, disconnect, and reconciliation probes.
-- Raw evidence plus a Supported / Unknown / Unsupported compatibility matrix.
-- A stop-the-line report for any behavior requiring an emulation or private API.
+- Exact VS Code, GitHub Copilot package, protocol/client, and (when used)
+  standalone Agent Host identities for every evidence set.
+- A traceable claim inventory covering the P001–P008 questions and the
+  VAL-001–VAL-005 and VAL-016 boundary questions.
+- Raw evidence plus a reviewed `Supported` / exact-version `Unsupported` /
+  `Excluded` final resolution matrix; every `Unsupported` or `Excluded` entry
+  names the scope, exact version, evidence, consequence, and fallback.
+- Supported-boundary observations for available public Extension Host or AHP
+  surfaces, without model requests, tool calls, mutation, provider
+  authentication, or quota use unless separately authorized.
+- Exact negative evidence and official contract references for every supported
+  boundary not exposed at the target version.
+- A separately bounded observation packet under Approved
+  [ADR-0006](../adr/0006-vscode-1511-copilot-agent-host-boundary.md); no
+  implementation or operation is authorized by this Phase 1 result.
+- A stop-the-line report for private, proposed, synthetic, or emulated APIs.
 
 ### Acceptance criteria
 
-- The probe runs inside the real Extension Host.
-- Copilot is proven authoritative for sessions, models, tools, permissions,
-  cancellation, and execution.
-- Unsupported or unknown behavior remains blocked or unknown rather than
-  emulated.
-- Missing completion evidence remains `outcome unknown`.
-- The supported boundary is reproducible for every declared host version.
+- Observations run through the real Extension Host or a separately approved,
+  registered out-of-process AHP boundary; each boundary is independently
+  attributable.
+- Every Phase 1 claim is reviewed and assigned `Supported`, exact-version
+  `Unsupported`, or `Excluded`; no final `Unknown` is permitted.
+- `Supported` means the behavior and version are reproducibly observed through a
+  public, officially documented supported boundary.
+- `Unsupported` is valid closure only with exact-version evidence that the
+  required interface is absent, unusable, or not exposed through a supported
+  boundary, plus a documented fail-closed consequence. It is not a claim that
+  the feature works.
+- `Excluded` is valid only when the claim is demonstrated to be outside Phase 1
+  or outside the declared supported product boundary; excluded behavior is not
+  implemented by an alternate or compatibility path.
+- Raw observations, official contract references, provenance, version scope,
+  reviewer, and disposition are attributable in the final matrix.
+- No private or proposed API, local MessagePort/private IPC, Copilot/VS Code
+  private SDK, synthetic package loading, host emulation, or inferred missing
+  fact is used.
+- Missing completion evidence remains `outcome unknown`, but that fact must be
+  represented by an explicit `Unsupported` or `Excluded` claim in the reviewed
+  Phase 1 matrix rather than a final `Unknown` disposition.
+- Phase 1 may close while affected downstream behavior remains fail-closed or
+  separately gated; closure does not prove or authorize that behavior.
 
 ### Blockers and open decisions
 
-- Supported API coverage for all required observations.
-- Pin the Copilot and VS Code versions used by the spike.
-- Whether effective tools and selected MCP tools are observable.
-- Live-session mutability limits.
-- P2 evidence for native Skills-over-MCP support.
+- Complete and review the exact-version claim inventory and evidence.
+- Independently review any AHP observation and its exact endpoint, protocol
+  generation, authorization, redaction, and no-operation constraints.
+- ADR-0006 is Approved and its observation-only boundary is reflected in the
+  final Phase 1 matrix.
+- Any mutating, provisioning, authenticating, model, tool, or lifecycle
+  operation requires a separate exact approval and evidence packet.
 
 ### Non-goals
 
@@ -230,9 +274,12 @@ Prove the actual supported VS Code and Copilot Extension Host boundary.
 
 ### Gate
 
-**Host Boundary Gate:** The selected versions have an executable, documented
-supported boundary, with all unsupported assumptions removed or explicitly
-blocked.
+**Host Boundary Gate:** P008 passes when the complete P001–P007 claim set has
+reviewed `Supported`, exact-version `Unsupported`, or `Excluded` dispositions,
+each with required evidence, version scope, consequence, and reviewer. PASS
+means the boundary is resolved and downstream dependencies consume the
+fail-closed result; it does not require unavailable features to succeed or
+authorize an AHP, host, model, tool, lifecycle, or mutating operation.
 
 ## Phase 2 — Domain and control-plane foundation
 

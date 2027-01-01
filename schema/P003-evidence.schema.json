@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-evidence/P003/v1",
+  "allOf": [
+    { "$ref": "evidence-envelope.schema.json" },
+    {
+      "properties": {
+        "task": { "const": "P003" },
+        "rawResult": { "type": "object", "required": ["identity", "capabilities"] }
+      }
+    }
+  ]
+}
