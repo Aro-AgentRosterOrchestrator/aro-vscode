@@ -99,6 +99,7 @@
     "phase2:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase2-gate.mjs",
     "phase3:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase3-gate.mjs",
     "phase4:verify": "npm run build && npm run build:gates && node --test test/durable-lifecycle-ledger.test.cjs && node ./scripts/verify-phase4-gate.mjs",
+    "phase5:verify": "npm run build && npm run build:gates && node --test test/phase5-gate.test.cjs && node ./scripts/verify-phase5-gate.mjs",
     "package:check": "node ./scripts/check-package.mjs"
   },
   "devDependencies": {

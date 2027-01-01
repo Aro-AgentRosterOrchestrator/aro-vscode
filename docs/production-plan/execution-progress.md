@@ -11,9 +11,12 @@ Phase 3 completion is separately bounded by the
 Phase 4 local durability is recorded by the
 [Phase 4 acceptance record](phase-4-acceptance.md) at base revision
 `94da96c3c36eec7035bcab351794a5a43c79cc4d`.
+Phase 5 is a contract-only PASS recorded by the
+[Phase 5 acceptance record](phase-5-acceptance.md) at base revision `80363d5`.
 No host, dispatch, planner, Judge, model, tool, MCP, session, publication, or
 external-effect behavior is authorized by the Phase 3 PASS; the separate Phase
-4 record authorizes only local `DispatchReady` workspaceState persistence.
+4 record authorizes only local `DispatchReady` workspaceState persistence, and
+the Phase 5 record authorizes only non-runtime authority-contract validation.
 
 ## P000 - Record the authorization baseline
 
@@ -214,7 +217,7 @@ The future gate sequence and its required evidence remain:
 | 2 | Control-plane Gate | PASS under the Phase 2 acceptance record: strict contracts, ownership, versions, Preflight consumers, and DispatchReady-only runtime evidence pass `npm run phase2:verify`. |
 | 3 | Catalog Integrity Gate | PASS under the Phase 3 acceptance record: strict in-memory artifact identity, trust, signatures, invalidation, reconciliation, inspection, and redacted export pass `npm run phase3:verify`. |
 | 4 | Durability Gate | PASS under the Phase 4 acceptance record: strict local workspaceState durability, integrity, duplicate/stale/corruption handling, Phase 3 compatibility, and excluded no-replay host recovery pass `npm run phase4:verify`. |
-| 5 | Authority Boundary Gate | Host session construction, effective capability observation, exact approval, and compensation remain gated. |
+| 5 | Authority Boundary Gate | PASS for the fail-closed `test/gates` authority contract only. Real session construction, selection/effective/permission observation, approval persistence, tool/MCP/skill/model execution, compensation, cost/behavior, Skills-over-MCP, and side effects remain Excluded pending exact future approval. |
 | 6 | Routing Gate | Eligibility, Planner handoff, scheduling, and bounded fallback remain gated. |
 | 7 | Model Policy Gate | Model policy, host fallback tracing, and evidence-governed policy changes remain gated. |
 | 8 | Quality Gate | Read-only Judges and independent Synthesis remain gated. |
@@ -328,6 +331,27 @@ The future gate sequence and its required evidence remain:
   and cannot be converted into completion, retry-safe, cancellation, rollback,
   or authoritative outcome. The local ledger performs no operation
   reconciliation and never replays externally effective work.
+
+## P019-P023 - Phase 5 authority boundary contract
+
+- **Status:** Contract-only PASS under the
+  [Phase 5 acceptance record](phase-5-acceptance.md).
+- **Evidence:** `test/gates/control-plane-phase5-gate.ts`,
+  `test/fixtures/phase-5-gate.json`,
+  `schema/control-plane/authority-gate.v1.schema.json`, focused tests, and
+  `npm run phase5:verify`.
+- **Policy:** requested, available, selected, effective, and permission are
+  separate for every capability kind; declarations/inventory never promote
+  selection; exact approval binds target kind/id, digest, operation, effect,
+  scope, preconditions, and expiry; stale state and host denial fail closed.
+- **Compensation:** A separate exact approval and scope is required and cannot
+  imply rollback.
+- **Skills:** Skills grant no MCP, tool, or authority.
+- **Excluded:** Session construction/control, selected/effective/permission
+  observation, tool/MCP/skill/model execution, external effects, cost/behavior
+  measurement, and the complete Skills-over-MCP lifecycle remain `Excluded`.
+- **Boundary:** Contract-valid is never execution-authorized. All excluded real
+  behavior requires exact future authorization and a separately passing gate.
 
 ## Portable Phase 1 evidence
 

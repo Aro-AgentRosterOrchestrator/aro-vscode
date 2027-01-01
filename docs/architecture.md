@@ -33,7 +33,9 @@ Phase 2 and Phase 3 gate contracts and validators live under `test/gates/`
 and compile only into the ignored gate-output directory; they are not extension
 runtime or package code. Phase 4 is separately bounded by the
 [Phase 4 acceptance record](production-plan/phase-4-acceptance.md) and
-`npm run phase4:verify`.
+`npm run phase4:verify`. The Phase 5 authority policy is likewise gate-only
+under the [Phase 5 acceptance record](production-plan/phase-5-acceptance.md)
+and `npm run phase5:verify`; it creates no runtime path or package entry.
 
 The package payload is explicitly limited to `out/extension.js`,
 `out/control-plane-lifecycle.js`, `out/durable-lifecycle-ledger.js`,
@@ -42,7 +44,9 @@ approved version manifest.
 
 ## Future capability boundary
 
-Phases 3–13 remain documented and gated in the
+Phase 3 and Phase 4 runtime boundaries are accepted only as documented above.
+Phase 5 has a contract-only gate PASS; its real host/runtime behavior remains
+Excluded. Phases 6–13 remain documented and gated in the
 [production plan](production-plan/production-plan.md). There is no executable
 capability registry, hidden gate-inspection command, or placeholder adapter.
 Future work must enter through its named phase gate and the applicable Approved
@@ -54,7 +58,7 @@ ADR, rather than treating this dry run as general implementation authority.
 flowchart LR
   Evidence["Existing Phase 1 host evidence"] --> DryRun["DispatchReady dry run (implemented)"]
   DryRun --> Ledger["Local workspaceState ledger (implemented)"]
-  Plan["Production plan and ADR phase gates"] --> Gates["Future Phases 5–13 (blocked)"]
+  Plan["Production plan and ADR phase gates"] --> Gates["Phase 5 runtime Excluded; Phases 6–13 blocked"]
   Gates -. "must be explicitly authorized" .-> Future["Future implementation (absent)"]
 ```
 

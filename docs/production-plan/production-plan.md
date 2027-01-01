@@ -493,8 +493,10 @@ claims backup guarantees nor invents host recovery.
 
 ### Objective
 
-Construct least-privileged sessions and bind approval to exact, current,
-side-effective scope.
+Define a strict, fail-closed minimum-authority and exact-approval contract.
+The Phase 5 machine-gate completion is **contract-only**: it does not construct or
+observe sessions and does not execute tools, MCPs, skills, models, approvals,
+or side effects.
 
 ### Basis
 
@@ -505,15 +507,21 @@ side-effective scope.
 
 ### Deliverables
 
-- Minimum-authority session construction.
-- Explicit agent, tool, MCP, skill, and model selections.
-- Effective-tool and permission observation.
-- Approval classes for bounded read-only automation, task approval, side
-  effects, and publication/installation.
-- Exact target, digest, operation, scope, preconditions, and expiry.
-- Stale-target and changed-digest detection.
+- A gate-only minimum-authority policy for agent, tool, MCP, skill, and model
+  states, keeping requested, available, selected, effective, and permission
+  records separate.
+- Explicit fail-closed rules that declarations and inventory cannot promote
+  selected, effective, or permission state.
+- A contract-only approval effect vocabulary that separates read-only,
+  side-effect, and compensation operations; it grants no authority for any of
+  them.
+- Exact target kind/id, digest, operation, effect, scope, preconditions, and
+  expiry.
+- Stale-target, changed-digest, expiry, and host-denial detection.
 - Host-denial handling and separate guarded compensation.
-- Telemetry for tool-scope cost without authority changes.
+- Explicitly separate compensation scope that cannot imply rollback.
+- Explicit `Excluded` treatment for cost/behavior measurement and the full
+  Skills-over-MCP lifecycle.
 
 ### Acceptance criteria
 
@@ -523,14 +531,18 @@ side-effective scope.
 - Routing and Judge success never grants approval.
 - Host denial fails closed.
 - Compensation requires its own scope, preconditions, and authority.
-- Session construction uses only host-supported capability behavior.
+- The machine gate validates the authority contract but never authorizes
+  execution.
+- A contract-only PASS remains separate from real session construction or
+  selection/effective/permission observation.
 
 ### Blockers and open decisions
 
-- Effective selected-MCP-tool observation.
-- Approval persistence and renewal policy.
-- P2 native Skills-over-MCP evidence.
-- P1 cost/latency value of narrow selections.
+- Real host/session/tool/MCP/skill/model behavior remains separately gated and
+  Excluded.
+- Effective selected/MCP-tool/permission observation remains Excluded.
+- Approval persistence and renewal policy remain separately gated.
+- P2 native Skills-over-MCP and P1 cost/behavior evidence remain Excluded.
 
 ### Non-goals
 
@@ -541,8 +553,12 @@ side-effective scope.
 
 ### Gate
 
-**Authority Boundary Gate:** Every tool and side effect is proven to be
-available, scoped, approved, and current at dispatch time.
+**Authority Boundary Gate:** PASS for the strict, test-only fail-closed
+authority contract in the [Phase 5 acceptance record](phase-5-acceptance.md).
+This PASS does not prove or authorize runtime availability, session
+construction, selection/effective state observation, dispatch, any host/tool/
+MCP/skill/model operation, compensation, or side effect. Each remains
+`Excluded` and requires exact, future approval plus a separately passing gate.
 
 ## Phase 6 — Routing, planning, and fallback
 

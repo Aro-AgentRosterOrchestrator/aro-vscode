@@ -14,6 +14,10 @@ the recorded approved ADR boundary. Phase 2 is accepted separately by the
 names the applicable base revision, scope, approver, and exclusions.
 Phase 4 local durability is recorded separately by the
 [Phase 4 acceptance record](docs/production-plan/phase-4-acceptance.md).
+The Phase 5 authority contract is a test-only fail-closed PASS, separately
+bounded by the
+[Phase 5 acceptance record](docs/production-plan/phase-5-acceptance.md); it
+adds no runtime or package authority.
 
 Everything else remains gated by the existing
 [production plan](docs/production-plan/production-plan.md) and its documented
