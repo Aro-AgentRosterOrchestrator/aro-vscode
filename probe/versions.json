@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "probe": {
     "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "vscode": {
     "product": "Visual Studio Code",

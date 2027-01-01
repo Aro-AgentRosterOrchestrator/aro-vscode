@@ -2,6 +2,12 @@ import * as vscode from "vscode";
 
 import type {
   BoundaryObservation,
+  CapabilityFact,
+  CapabilityKind,
+  CapabilityObservation,
+  CapabilityProbeInput,
+  CapabilityState,
+  NonModelCapabilityKind,
   ModelObservation,
   ProbeIdentity,
   ProbeVersionManifest,
@@ -365,6 +371,189 @@ async function observeBoundary(
   };
 }
 
+function observedFact(
+  values: readonly string[],
+  source: string,
+): CapabilityFact {
+  return {
+    state: "observed",
+    values: [...values],
+    source,
+    reason: null,
+  };
+}
+
+function unknownFact(source: string, reason: string): CapabilityFact {
+  return {
+    state: "unknown",
+    values: null,
+    source,
+    reason,
+  };
+}
+
+function declaredFact(values: readonly string[]): CapabilityFact {
+  return {
+    state: "declared",
+    values: [...values],
+    source: "command-input",
+    reason: null,
+  };
+}
+
+function isCapabilityProbeInput(
+  value: unknown,
+): value is CapabilityProbeInput {
+  if (value === undefined) {
+    return true;
+  }
+
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const requested = value.requested;
+
+  if (requested === undefined) {
+    return true;
+  }
+
+  if (!isRecord(requested)) {
+    return false;
+  }
+
+  const allowedKinds = new Set<CapabilityKind>([
+    "agent",
+    "tool",
+    "mcp",
+    "skill",
+    "model",
+  ]);
+
+  return Object.entries(requested).every(
+    ([kind, values]) =>
+      allowedKinds.has(kind as CapabilityKind) &&
+      Array.isArray(values) &&
+      values.every((item) => typeof item === "string"),
+  );
+}
+
+function unknownCapabilityState(
+  capability: NonModelCapabilityKind,
+  requested: CapabilityFact,
+  reason: string,
+): CapabilityState {
+  return {
+    capability,
+    requested,
+    available: unknownFact("none", reason),
+    selected: unknownFact("none", reason),
+    effective: unknownFact("none", reason),
+    effectiveCapabilityPermission: unknownFact("none", reason),
+  };
+}
+
+function requestedFact(
+  capability: CapabilityKind,
+  input: CapabilityProbeInput | undefined,
+): CapabilityFact {
+  const requested = input?.requested?.[capability];
+
+  return requested === undefined
+    ? unknownFact(
+        "none",
+        `No requested ${capability} identities were declared for this probe.`,
+      )
+    : declaredFact(requested);
+}
+
+async function observeCapabilities(
+  context: vscode.ExtensionContext,
+  input: CapabilityProbeInput | undefined,
+): Promise<CapabilityObservation> {
+  const boundary = await observeBoundary(context);
+  const models = boundary.raw.models;
+  const modelIdentities = models.map(
+    (model) => `${model.vendor}/${model.id}@${model.version}`,
+  );
+  const toolNames = boundary.raw.tools.map((tool) => tool.name);
+  const modelPermissions = models.map(
+    (model) =>
+      `${model.vendor}/${model.id}@${model.version}=${model.requestPermission}`,
+  );
+  const unavailableReason =
+    "No stable public Extension API exposes this capability state.";
+
+  return {
+    schemaVersion: 1,
+    task: "P003",
+    observedAt: new Date().toISOString(),
+    identity: boundary.identity,
+    boundarySchemaVersion: boundary.schemaVersion,
+    capabilities: [
+      unknownCapabilityState(
+        "agent",
+        requestedFact("agent", input),
+        unavailableReason,
+      ),
+      {
+        capability: "tool",
+        requested: requestedFact("tool", input),
+        available: observedFact(toolNames, "vscode.lm.tools"),
+        selected: unknownFact(
+          "none",
+          "Registered tools do not reveal tools selected for a Copilot request.",
+        ),
+        effective: unknownFact(
+          "none",
+          "Registered tools do not reveal effective agent or session tools.",
+        ),
+        effectiveCapabilityPermission: unknownFact(
+          "none",
+          "Tool registration metadata does not reveal effective agent or session invocation permission.",
+        ),
+      },
+      unknownCapabilityState(
+        "mcp",
+        requestedFact("mcp", input),
+        unavailableReason,
+      ),
+      unknownCapabilityState(
+        "skill",
+        requestedFact("skill", input),
+        unavailableReason,
+      ),
+      {
+        capability: "model",
+        requested: requestedFact("model", input),
+        available: observedFact(modelIdentities, "vscode.lm.selectChatModels"),
+        selected: unknownFact(
+          "none",
+          "No active ChatRequest is inspected by this command.",
+        ),
+        effective: unknownFact(
+          "none",
+          "Model availability does not reveal the model effective for a Copilot session.",
+        ),
+        effectiveCapabilityPermission: unknownFact(
+          "none",
+          "Per-model request access does not reveal effective Copilot session permission.",
+        ),
+        requestPermission:
+          boundary.raw.modelRequestPermissionObserved
+            ? observedFact(
+                modelPermissions,
+                "ExtensionContext.languageModelAccessInformation.canSendRequest",
+              )
+            : unknownFact(
+                "ExtensionContext.languageModelAccessInformation.canSendRequest",
+                "No model was available for a permission observation.",
+              ),
+      },
+    ],
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
   const identityDisposable = vscode.commands.registerCommand(
@@ -382,6 +571,28 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const capabilitiesDisposable = vscode.commands.registerCommand(
+    "aro.probe.capabilities",
+    async (input?: unknown): Promise<CapabilityObservation> => {
+      if (!isCapabilityProbeInput(input)) {
+        throw new Error(
+          "Invalid capability probe input: requested values must be string arrays keyed by capability.",
+        );
+      }
 
-  context.subscriptions.push(output, identityDisposable, boundaryDisposable);
+      const observation = await observeCapabilities(context, input);
+
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
+
+      return observation;
+    },
+  );
+
+  context.subscriptions.push(
+    output,
+    identityDisposable,
+    boundaryDisposable,
+    capabilitiesDisposable,
+  );
 }

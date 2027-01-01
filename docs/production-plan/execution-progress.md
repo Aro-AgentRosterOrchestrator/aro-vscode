@@ -25,3 +25,16 @@
 - **Validation:** `npm run build`, dependency audit, package payload, exact pin
   checks, protected-source checks, and independent review pass. No test was
   added.
+
+## P003 - Observe effective capabilities
+
+- **Status:** Implemented
+- **Scope:** Record requested, available, selected, effective, and permission
+  facts separately for agent, tool, MCP, skill, and model capabilities.
+- **Evidence:** `aro.probe.capabilities` emits a versioned capability snapshot
+  and preserves unavailable states as `unknown`.
+- **Stop condition:** Available or registered state is never promoted to
+  selected or effective state.
+- **Validation:** `npm run build`, dependency audit, package payload, exact pin
+  checks, protected-source checks, and independent review pass. No test was
+  added.

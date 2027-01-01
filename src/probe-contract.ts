@@ -72,3 +72,53 @@ export interface BoundaryObservation {
     readonly cancellationEventObserved: boolean;
   };
 }
+
+export type CapabilityFact =
+  | {
+      readonly state: "declared" | "observed";
+      readonly values: readonly string[];
+      readonly source: string;
+      readonly reason: null;
+    }
+  | {
+      readonly state: "unknown";
+      readonly values: null;
+      readonly source: string | null;
+      readonly reason: string;
+    };
+
+export type CapabilityKind = "agent" | "tool" | "mcp" | "skill" | "model";
+export type NonModelCapabilityKind = Exclude<CapabilityKind, "model">;
+
+export interface CapabilityProbeInput {
+  readonly requested?: Partial<
+    Record<CapabilityKind, readonly string[]>
+  >;
+}
+
+interface CapabilityStateBase {
+  readonly requested: CapabilityFact;
+  readonly available: CapabilityFact;
+  readonly selected: CapabilityFact;
+  readonly effective: CapabilityFact;
+  readonly effectiveCapabilityPermission: CapabilityFact;
+}
+
+export type CapabilityState =
+  | (CapabilityStateBase & {
+      readonly capability: NonModelCapabilityKind;
+      readonly requestPermission?: never;
+    })
+  | (CapabilityStateBase & {
+      readonly capability: "model";
+      readonly requestPermission: CapabilityFact;
+    });
+
+export interface CapabilityObservation {
+  readonly schemaVersion: 1;
+  readonly task: "P003";
+  readonly observedAt: string;
+  readonly identity: ProbeIdentity;
+  readonly boundarySchemaVersion: 1;
+  readonly capabilities: readonly CapabilityState[];
+}
