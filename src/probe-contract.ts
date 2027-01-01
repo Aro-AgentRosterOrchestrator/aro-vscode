@@ -165,3 +165,81 @@ export interface MutationObservation {
   readonly blockers: readonly MutationBlocker[];
   readonly reason: string;
 }
+
+export interface CostProbeInput {
+  readonly schemaVersion: 1;
+  readonly model: {
+    readonly id: string;
+    readonly vendor: string;
+    readonly version: string;
+  };
+  readonly sample: {
+    readonly id: string;
+    readonly text: string;
+  };
+  readonly broadSelection: {
+    readonly capability: "tool";
+    readonly names: readonly string[];
+  };
+  readonly minimumCompatibleSelection: {
+    readonly capability: "tool";
+    readonly names: readonly string[];
+    readonly compatibility: {
+      readonly status: "declared-by-caller";
+      readonly basis: string;
+    };
+  };
+  readonly repetitions: number;
+}
+
+export interface CostSample {
+  readonly repetition: number;
+  readonly order: "broad-first" | "minimum-first";
+  readonly sampleTokens: number;
+  readonly broadTokens: number;
+  readonly minimumCompatibleTokens: number;
+  readonly tokenDelta: number;
+  readonly sampleTokenizationLatencyMs: number;
+  readonly broadTokenizationLatencyMs: number;
+  readonly minimumTokenizationLatencyMs: number;
+}
+
+export interface UnknownEvidence {
+  readonly status: "Unknown";
+  readonly reason: string;
+}
+
+export interface CostObservation {
+  readonly schemaVersion: 1;
+  readonly task: "P005";
+  readonly observedAt: string;
+  readonly identity: ProbeIdentity;
+  readonly measurementKind: "public-tool-contract-tokenization-proxy";
+  readonly model: CostProbeInput["model"];
+  readonly sampleId: string;
+  readonly broadToolNames: readonly string[];
+  readonly minimumCompatibleToolNames: readonly string[];
+  readonly compatibility: CostProbeInput["minimumCompatibleSelection"]["compatibility"];
+  readonly payloadDigests: {
+    readonly sample: string;
+    readonly broad: string;
+    readonly minimumCompatible: string;
+    readonly compatibility: string;
+  };
+  readonly samples: readonly CostSample[];
+  readonly summary: {
+    readonly broadTokenAverage: number;
+    readonly minimumCompatibleTokenAverage: number;
+    readonly tokenDeltaAverage: number;
+    readonly latencyMinMs: number;
+    readonly latencyMedianMs: number;
+    readonly latencyMaxMs: number;
+  };
+  readonly modelRequestPerformed: false;
+  readonly toolInvocationPerformed: false;
+  readonly activeSessionChanged: false;
+  readonly capabilityCompatibilityInferred: false;
+  readonly hostContextTokenDelta: UnknownEvidence;
+  readonly generationLatency: UnknownEvidence;
+  readonly behaviorDifference: UnknownEvidence;
+}

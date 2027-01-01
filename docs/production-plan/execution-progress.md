@@ -38,6 +38,24 @@
   checks, protected-source checks, and independent review pass. No test or
   live mutation was attempted.
 
+## P005 - Measure narrow-capability cost
+
+- **Status:** Implemented with residual evidence
+- **Scope:** Tokenize a fixed caller-provided sample plus broad and
+  caller-declared narrow public tool contracts. Model execution and tool
+  invocation are not performed.
+- **Evidence:** `aro.probe.cost` records bounded repetition results, average
+  token delta, and tokenization latency while preserving generation latency
+  and behavior difference as `Unknown`.
+- **Stop condition:** Unknown tools, duplicate selections, ambiguous models,
+  and a narrow set outside the declared broad set fail closed.
+- **Residual:** Generation latency, actual host-context token delta, and
+  behavior difference remain `Unknown` because no model request or tool
+  invocation is authorized.
+- **Validation:** `npm run build`, dependency audit, package payload, exact pin
+  checks, protected-source checks, and independent review pass. No test,
+  model request, or tool invocation was performed.
+
 ## P003 - Observe effective capabilities
 
 - **Status:** Implemented

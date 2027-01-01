@@ -7,6 +7,9 @@ import type {
   CapabilityObservation,
   CapabilityProbeInput,
   CapabilityState,
+  CostObservation,
+  CostProbeInput,
+  CostSample,
   NonModelCapabilityKind,
   ModelObservation,
   MutationObservation,
@@ -439,6 +442,66 @@ function isCapabilityProbeInput(
   );
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        typeof item === "string" && item.length > 0 && item.length <= 256,
+    )
+  );
+}
+
+function isCostProbeInput(value: unknown): value is CostProbeInput {
+  if (
+    !isRecord(value) ||
+    value.schemaVersion !== 1 ||
+    !isRecord(value.model) ||
+    !isRecord(value.sample) ||
+    !isRecord(value.broadSelection) ||
+    !isRecord(value.minimumCompatibleSelection) ||
+    !isRecord(value.minimumCompatibleSelection.compatibility)
+  ) {
+    return false;
+  }
+
+  return (
+    typeof value.model.id === "string" &&
+    value.model.id.length > 0 &&
+    value.model.id.length <= 256 &&
+    typeof value.model.vendor === "string" &&
+    value.model.vendor.length > 0 &&
+    value.model.vendor.length <= 256 &&
+    typeof value.model.version === "string" &&
+    value.model.version.length > 0 &&
+    value.model.version.length <= 256 &&
+    typeof value.sample.id === "string" &&
+    value.sample.id.length > 0 &&
+    value.sample.id.length <= 256 &&
+    typeof value.sample.text === "string" &&
+    value.sample.text.length > 0 &&
+    new TextEncoder().encode(value.sample.text).byteLength <= 20_000 &&
+    value.broadSelection.capability === "tool" &&
+    isStringArray(value.broadSelection.names) &&
+    value.broadSelection.names.length <= 100 &&
+    value.minimumCompatibleSelection.capability === "tool" &&
+    isStringArray(value.minimumCompatibleSelection.names) &&
+    value.minimumCompatibleSelection.names.length <= 100 &&
+    value.minimumCompatibleSelection.compatibility.status ===
+      "declared-by-caller" &&
+    typeof value.minimumCompatibleSelection.compatibility.basis ===
+      "string" &&
+    value.minimumCompatibleSelection.compatibility.basis.length > 0 &&
+    new TextEncoder().encode(
+      value.minimumCompatibleSelection.compatibility.basis,
+    ).byteLength <= 4_000 &&
+    typeof value.repetitions === "number" &&
+    Number.isInteger(value.repetitions) &&
+    value.repetitions >= 1 &&
+    value.repetitions <= 10
+  );
+}
+
 function unknownCapabilityState(
   capability: NonModelCapabilityKind,
   requested: CapabilityFact,
@@ -644,6 +707,315 @@ async function observeMutation(
   };
 }
 
+function assertUniqueToolNames(names: readonly string[], label: string): void {
+  const unique = new Set(names);
+
+  if (unique.size !== names.length) {
+    throw new Error(`${label} contains duplicate tool names`);
+  }
+}
+
+async function observeCost(
+  context: vscode.ExtensionContext,
+  input: CostProbeInput,
+): Promise<CostObservation> {
+  const commandDeadline = performance.now() + 60_000;
+  const withCommandDeadline = async <T>(
+    operation: PromiseLike<T>,
+    label: string,
+  ): Promise<T> => {
+    const remainingMs = commandDeadline - performance.now();
+
+    if (remainingMs <= 0) {
+      throw new Error(`Cost probe exceeded its 60 second deadline: ${label}`);
+    }
+
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = setTimeout(
+        () =>
+          reject(
+            new Error(`Cost probe exceeded its 60 second deadline: ${label}`),
+          ),
+        remainingMs,
+      );
+    });
+
+    try {
+      return await Promise.race([operation, deadline]);
+    } finally {
+      if (timeout !== undefined) {
+        clearTimeout(timeout);
+      }
+    }
+  };
+  const identity = await withCommandDeadline(
+    observeIdentity(context),
+    "host identity",
+  );
+  const models = await withCommandDeadline(
+    vscode.lm.selectChatModels({
+      id: input.model.id,
+      vendor: input.model.vendor,
+      version: input.model.version,
+    }),
+    "model resolution",
+  );
+
+  if (models.length !== 1) {
+    throw new Error(
+      `Cost model selection must resolve exactly once; resolved ${models.length}`,
+    );
+  }
+
+  const model = models[0];
+
+  if (model === undefined) {
+    throw new Error("Cost model disappeared after exact selection");
+  }
+
+  const toolsByName = new Map(vscode.lm.tools.map((tool) => [tool.name, tool]));
+
+  assertUniqueToolNames(input.broadSelection.names, "broadSelection.names");
+  assertUniqueToolNames(
+    input.minimumCompatibleSelection.names,
+    "minimumCompatibleSelection.names",
+  );
+
+  for (const name of input.broadSelection.names) {
+    if (!toolsByName.has(name)) {
+      throw new Error(`Broad selection contains unavailable tool: ${name}`);
+    }
+  }
+
+  for (const name of input.minimumCompatibleSelection.names) {
+    if (!input.broadSelection.names.includes(name)) {
+      throw new Error(
+        `Minimum-compatible selection contains tool outside broad set: ${name}`,
+      );
+    }
+  }
+
+  const canonicalize = (value: unknown): unknown => {
+    if (value === null || typeof value !== "object") {
+      return value;
+    }
+
+    if (Array.isArray(value)) {
+      return value.map(canonicalize);
+    }
+
+    const record = value as Record<string, unknown>;
+
+    return Object.fromEntries(
+      Object.keys(record)
+        .sort()
+        .map((key) => [key, canonicalize(record[key])]),
+    );
+  };
+  const serializeSelection = (names: readonly string[]): string =>
+    JSON.stringify(
+      canonicalize({
+        sample: input.sample.text,
+        tools: names.map((name) => {
+          const tool = toolsByName.get(name);
+
+          if (tool === undefined) {
+            throw new Error(`Unavailable tool during serialization: ${name}`);
+          }
+
+          return {
+            name: tool.name,
+            description: tool.description,
+            inputSchema: tool.inputSchema ?? null,
+          };
+        }),
+      }),
+    );
+  const digest = async (value: string): Promise<string> => {
+    const bytes = new TextEncoder().encode(value);
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+
+    return Array.from(new Uint8Array(hash), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+  };
+  const countTokensBounded = async (
+    text: string,
+  ): Promise<{ readonly tokens: number; readonly latencyMs: number }> => {
+    const source = new vscode.CancellationTokenSource();
+    const startedAt = performance.now();
+    const remainingMs = commandDeadline - startedAt;
+
+    if (remainingMs <= 0) {
+      source.dispose();
+      throw new Error("Cost probe exceeded the 60 second command deadline");
+    }
+
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = setTimeout(() => {
+        source.cancel();
+        reject(new Error("Cost tokenization exceeded the 5000 ms deadline"));
+      }, Math.min(5_000, remainingMs));
+    });
+
+    try {
+      const tokens = await Promise.race([
+        model.countTokens(text, source.token),
+        deadline,
+      ]);
+
+      return {
+        tokens,
+        latencyMs: performance.now() - startedAt,
+      };
+    } finally {
+      if (timeout !== undefined) {
+        clearTimeout(timeout);
+      }
+
+      source.dispose();
+    }
+  };
+  const samplePayload = input.sample.text;
+  const broadPayload = serializeSelection(input.broadSelection.names);
+  const minimumCompatiblePayload = serializeSelection(
+    input.minimumCompatibleSelection.names,
+  );
+  const maximumPayloadBytes = 1_000_000;
+
+  for (const [label, payload] of [
+    ["broad", broadPayload],
+    ["minimum-compatible", minimumCompatiblePayload],
+  ] as const) {
+    if (new TextEncoder().encode(payload).byteLength > maximumPayloadBytes) {
+      throw new Error(`${label} tokenization payload exceeds 1 MB`);
+    }
+  }
+
+  const samples: CostSample[] = [];
+
+  for (let repetition = 1; repetition <= input.repetitions; repetition += 1) {
+    const broadFirst = repetition % 2 === 1;
+    const sampleMeasurement = await countTokensBounded(samplePayload);
+    const firstMeasurement = broadFirst
+      ? await countTokensBounded(broadPayload)
+      : await countTokensBounded(minimumCompatiblePayload);
+    const secondMeasurement = broadFirst
+      ? await countTokensBounded(minimumCompatiblePayload)
+      : await countTokensBounded(broadPayload);
+    const broadMeasurement = broadFirst
+      ? firstMeasurement
+      : secondMeasurement;
+    const minimumCompatibleMeasurement = broadFirst
+      ? secondMeasurement
+      : firstMeasurement;
+
+    samples.push({
+      repetition,
+      order: broadFirst ? "broad-first" : "minimum-first",
+      sampleTokens: sampleMeasurement.tokens,
+      broadTokens: broadMeasurement.tokens,
+      minimumCompatibleTokens: minimumCompatibleMeasurement.tokens,
+      tokenDelta:
+        broadMeasurement.tokens - minimumCompatibleMeasurement.tokens,
+      sampleTokenizationLatencyMs: sampleMeasurement.latencyMs,
+      broadTokenizationLatencyMs: broadMeasurement.latencyMs,
+      minimumTokenizationLatencyMs: minimumCompatibleMeasurement.latencyMs,
+    });
+  }
+
+  const broadTokenAverage =
+    samples.reduce((total, sample) => total + sample.broadTokens, 0) /
+    samples.length;
+  const minimumCompatibleTokenAverage =
+    samples.reduce(
+      (total, sample) => total + sample.minimumCompatibleTokens,
+      0,
+    ) / samples.length;
+  const tokenDeltaAverage =
+    broadTokenAverage - minimumCompatibleTokenAverage;
+  const latencies = samples
+    .flatMap((sample) => [
+      sample.sampleTokenizationLatencyMs,
+      sample.broadTokenizationLatencyMs,
+      sample.minimumTokenizationLatencyMs,
+    ])
+    .sort((left, right) => left - right);
+  const medianIndex = Math.floor(latencies.length / 2);
+  const latencyMedianMs =
+    latencies.length % 2 === 0
+      ? ((latencies[medianIndex - 1] ?? 0) +
+          (latencies[medianIndex] ?? 0)) /
+        2
+      : (latencies[medianIndex] ?? 0);
+
+  return {
+    schemaVersion: 1,
+    task: "P005",
+    observedAt: new Date().toISOString(),
+    identity,
+    measurementKind: "public-tool-contract-tokenization-proxy",
+    model: {
+      id: model.id,
+      vendor: model.vendor,
+      version: model.version,
+    },
+    sampleId: input.sample.id,
+    broadToolNames: [...input.broadSelection.names],
+    minimumCompatibleToolNames: [
+      ...input.minimumCompatibleSelection.names,
+    ],
+    compatibility: {
+      ...input.minimumCompatibleSelection.compatibility,
+    },
+    payloadDigests: {
+      sample: await withCommandDeadline(digest(samplePayload), "sample digest"),
+      broad: await withCommandDeadline(digest(broadPayload), "broad digest"),
+      minimumCompatible: await withCommandDeadline(
+        digest(minimumCompatiblePayload),
+        "minimum-compatible digest",
+      ),
+      compatibility: await withCommandDeadline(
+        digest(
+          JSON.stringify(
+            canonicalize(input.minimumCompatibleSelection.compatibility),
+          ),
+        ),
+        "compatibility digest",
+      ),
+    },
+    samples,
+    summary: {
+      broadTokenAverage,
+      minimumCompatibleTokenAverage,
+      tokenDeltaAverage,
+      latencyMinMs: latencies[0] ?? 0,
+      latencyMedianMs,
+      latencyMaxMs: latencies[latencies.length - 1] ?? 0,
+    },
+    modelRequestPerformed: false,
+    toolInvocationPerformed: false,
+    activeSessionChanged: false,
+    capabilityCompatibilityInferred: false,
+    hostContextTokenDelta: {
+      status: "Unknown",
+      reason:
+        "The public API does not expose VS Code Copilot's actual tool-context serialization.",
+    },
+    generationLatency: {
+      status: "Unknown",
+      reason: "P005 does not submit a language-model request.",
+    },
+    behaviorDifference: {
+      status: "Unknown",
+      reason:
+        "P005 does not execute the task through either capability selection.",
+    },
+  };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
   const identityDisposable = vscode.commands.registerCommand(
@@ -689,6 +1061,23 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
+  const costDisposable = vscode.commands.registerCommand(
+    "aro.probe.cost",
+    async (input?: unknown): Promise<CostObservation> => {
+      if (!isCostProbeInput(input)) {
+        throw new Error(
+          "Invalid cost probe input: provide schema 1, exact model identity, broad and minimum-compatible tool selections with compatibility basis, sample, and 1-10 repetitions.",
+        );
+      }
+
+      const observation = await observeCost(context, input);
+
+      output.appendLine(JSON.stringify(observation, null, 2));
+      output.show(true);
+
+      return observation;
+    },
+  );
 
   context.subscriptions.push(
     output,
@@ -696,5 +1085,6 @@ export function activate(context: vscode.ExtensionContext): void {
     boundaryDisposable,
     capabilitiesDisposable,
     mutationDisposable,
+    costDisposable,
   );
 }
