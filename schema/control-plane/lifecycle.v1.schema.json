@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-control-plane/lifecycle/v1",
+  "title": "Aro fixture-only control-plane lifecycle",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "domain": {
+      "enum": [
+        "Product",
+        "Experience",
+        "Architecture",
+        "Code",
+        "Infrastructure",
+        "Data",
+        "AI",
+        "Security",
+        "Research",
+        "Content",
+        "Coordination"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "requestId",
+        "correlationId",
+        "intent",
+        "expectedOutput",
+        "constraints",
+        "submittedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-request" },
+        "schemaVersion": { "const": 1 },
+        "requestId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "intent": { "type": "string", "minLength": 1 },
+        "expectedOutput": { "type": "string", "minLength": 1 },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "submittedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "domain",
+        "objective",
+        "expectedOutput",
+        "constraints"
+      ],
+      "properties": {
+        "schema": { "const": "aro-task" },
+        "schemaVersion": { "const": 1 },
+        "taskId": { "$ref": "#/$defs/id" },
+        "requestId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "domain": { "$ref": "#/$defs/domain" },
+        "objective": { "type": "string", "minLength": 1 },
+        "expectedOutput": { "type": "string", "minLength": 1 },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "routeId",
+        "taskId",
+        "correlationId",
+        "state",
+        "domain",
+        "specialistId",
+        "approvalId",
+        "reason"
+      ],
+      "properties": {
+        "schema": { "const": "aro-route" },
+        "schemaVersion": { "const": 1 },
+        "routeId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "state": {
+          "enum": ["Prepared", "Proposed", "Approved", "DispatchReady"]
+        },
+        "domain": { "$ref": "#/$defs/domain" },
+        "specialistId": { "$ref": "#/$defs/id" },
+        "approvalId": {
+          "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "approvalId",
+        "routeId",
+        "taskId",
+        "correlationId",
+        "status",
+        "scope",
+        "approvedBy",
+        "approvedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-approval" },
+        "schemaVersion": { "const": 1 },
+        "approvalId": { "$ref": "#/$defs/id" },
+        "routeId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "status": { "const": "granted" },
+        "scope": { "const": "prepare-route-to-dispatch-ready" },
+        "approvedBy": { "type": "string", "minLength": 1 },
+        "approvedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "evidenceId",
+        "requestId",
+        "taskId",
+        "correlationId",
+        "kind",
+        "authority",
+        "summary",
+        "observedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-control-plane-evidence" },
+        "schemaVersion": { "const": 1 },
+        "evidenceId": { "$ref": "#/$defs/id" },
+        "requestId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": ["routing", "approval", "execution", "quality"]
+        },
+        "authority": { "enum": ["aro", "external-authoritative"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "observedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "outcomeId",
+        "taskId",
+        "correlationId",
+        "outcome",
+        "reason",
+        "observedAt"
+      ],
+      "properties": {
+        "schema": { "const": "aro-control-plane-outcome" },
+        "schemaVersion": { "const": 1 },
+        "outcomeId": { "$ref": "#/$defs/id" },
+        "taskId": { "$ref": "#/$defs/id" },
+        "correlationId": { "$ref": "#/$defs/id" },
+        "outcome": {
+          "enum": [
+            "APPROVED",
+            "REPLAN_REQUIRED",
+            "CLARIFICATION_REQUIRED",
+            "NO_RIGHT_FIT",
+            "REJECTED"
+          ]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "observedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/task" },
+    { "$ref": "#/$defs/route" },
+    { "$ref": "#/$defs/approval" },
+    { "$ref": "#/$defs/evidence" },
+    { "$ref": "#/$defs/outcome" }
+  ]
+}

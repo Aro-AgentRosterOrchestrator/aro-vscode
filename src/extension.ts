@@ -35,6 +35,10 @@ import type {
   ProbeTask,
   RedactionClass,
 } from "./evidence";
+import {
+  runDispatchReadyDryRun,
+  type DispatchReadyDryRunResult,
+} from "./control-plane-lifecycle";
 
 const PROBE_EXTENSION_ID = "aro-agent-roster-orchestrator.aro-vscode";
 const COPILOT_EXTENSION_ID = "GitHub.copilot-chat";
@@ -1601,6 +1605,61 @@ async function capturePhase1Batch(
 
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("Aro Host Probe");
+  const controlPlaneDryRunDisposable = vscode.commands.registerCommand(
+    "aro.controlPlane.dryRun",
+    async (input?: unknown): Promise<DispatchReadyDryRunResult> => {
+      let commandInput = input;
+      if (commandInput === undefined) {
+        const selection = await vscode.window.showOpenDialog({
+          canSelectFiles: true,
+          canSelectFolders: false,
+          canSelectMany: false,
+          filters: { JSON: ["json"] },
+          title: "Select Aro dispatch-ready input",
+        });
+        const file = selection?.[0];
+        if (file === undefined) {
+          return { ok: false, code: "INVALID_CONTRACT" };
+        }
+
+        try {
+          const document = new TextDecoder().decode(
+            await vscode.workspace.fs.readFile(file),
+          );
+          const parsed: unknown = JSON.parse(document);
+          commandInput =
+            isRecord(parsed) && "input" in parsed ? parsed.input : parsed;
+        } catch (error: unknown) {
+          const reason =
+            error instanceof Error ? error.message : "Unknown file error";
+          await vscode.window.showErrorMessage(
+            `Aro could not read the selected JSON: ${reason}`,
+          );
+          return { ok: false, code: "INVALID_CONTRACT" };
+        }
+      }
+
+      const result = runDispatchReadyDryRun(commandInput);
+
+      output.appendLine(JSON.stringify(result, null, 2));
+      output.show(true);
+      if (!result.ok) {
+        await vscode.window.showErrorMessage(
+          `Aro route check failed: ${result.code}`,
+        );
+      } else if (result.disposition === "planning") {
+        await vscode.window.showInformationMessage(
+          `Aro requires planning: ${result.outcome.outcome}`,
+        );
+      } else {
+        await vscode.window.showInformationMessage(
+          "Aro route is ready at the dispatch boundary. Nothing was dispatched.",
+        );
+      }
+
+      return result;
+    },
+  );
   const identityDisposable = vscode.commands.registerCommand(
     "aro.probe.identity",
     (): Promise<ProbeIdentity> => observeIdentity(context),
@@ -1723,6 +1782,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     output,
+    controlPlaneDryRunDisposable,
     identityDisposable,
     boundaryDisposable,
     capabilitiesDisposable,

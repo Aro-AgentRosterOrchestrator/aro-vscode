@@ -1,3 +1,6 @@
 node_modules/
+.vscode-test/
 .task-temp/
 docs/
+test/
+test-results/

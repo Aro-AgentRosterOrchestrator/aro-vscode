@@ -12,7 +12,7 @@ const fixture = () =>
     ),
   );
 
-test("AHP-01 observation evidence validates and exact dependency is pinned", async () => {
+test("AHP-01 observation evidence validates and exact evidence dependency is pinned", async () => {
   const { validateAhpObservation } = await import(
     "../scripts/ahp-observation-evidence.mjs"
   );
@@ -21,8 +21,15 @@ test("AHP-01 observation evidence validates and exact dependency is pinned", asy
     fs.readFileSync(path.join(root, "package.json"), "utf8"),
   );
   assert.equal(
-    manifest.dependencies["@microsoft/agent-host-protocol"],
+    manifest.devDependencies["@microsoft/agent-host-protocol"],
     "1.1.0",
+  );
+  assert.equal(
+    Object.hasOwn(
+      manifest.dependencies ?? {},
+      "@microsoft/agent-host-protocol",
+    ),
+    false,
   );
   const lock = JSON.parse(
     fs.readFileSync(path.join(root, "package-lock.json"), "utf8"),

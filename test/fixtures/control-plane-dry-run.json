@@ -1,0 +1,55 @@
+{
+  "schema": "aro-control-plane-dry-run-fixture",
+  "schemaVersion": 1,
+  "input": {
+    "request": {
+      "schema": "aro-request",
+      "schemaVersion": 1,
+      "requestId": "request-efficiency-001",
+      "correlationId": "correlation-efficiency-001",
+      "intent": "Prepare a fixture-only control-plane route.",
+      "expectedOutput": "A dispatch-ready route calculation with no external effect.",
+      "constraints": [
+        "No dispatch",
+        "No persistence",
+        "No host, model, tool, session, or network access"
+      ],
+      "submittedAt": "2027-01-01T17:00:00Z"
+    },
+    "task": {
+      "schema": "aro-task",
+      "schemaVersion": 1,
+      "taskId": "task-efficiency-001",
+      "requestId": "request-efficiency-001",
+      "correlationId": "correlation-efficiency-001",
+      "domain": "Code",
+      "objective": "Identify the sole exact-domain route.",
+      "expectedOutput": "Dispatch-ready boundary record.",
+      "constraints": ["Stop before dispatch"]
+    },
+    "candidates": [
+      {
+        "routeId": "route-code-001",
+        "domain": "Code",
+        "specialistId": "specialist-code-001"
+      },
+      {
+        "routeId": "route-security-001",
+        "domain": "Security",
+        "specialistId": "specialist-security-001"
+      }
+    ],
+    "approval": {
+      "schema": "aro-approval",
+      "schemaVersion": 1,
+      "approvalId": "approval-efficiency-001",
+      "routeId": "route-code-001",
+      "taskId": "task-efficiency-001",
+      "correlationId": "correlation-efficiency-001",
+      "status": "granted",
+      "scope": "prepare-route-to-dispatch-ready",
+      "approvedBy": "fixture-approver",
+      "approvedAt": "2027-01-01T17:00:01Z"
+    }
+  }
+}

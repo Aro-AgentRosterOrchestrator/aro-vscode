@@ -17,6 +17,11 @@ authorize publication or unrelated external effects.
 An approved later ADR or an explicit revocation by @SteeveGL may narrow, replace,
 or revoke this authorization.
 
+This approval remains bound to the revision recorded above. It must not be read
+as acceptance of later uncommitted work or as authorization for P009+ or a Phase
+2 gate. Any later implementation requires its own exact-scope acceptance record
+unless an approved decision explicitly supersedes this revision boundary.
+
 ## Evidence
 
 - [ADR-0001: Orchestration lifecycle and authority](../adr/0001-orchestration-lifecycle-and-authority.md)

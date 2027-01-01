@@ -1,5 +1,14 @@
 # Production plan execution progress
 
+## Current authority boundary
+
+The Phase 0 authorization is historical and bound to repository revision
+`21020e3d02d83d999bb5e061c7438f3bea88aec1`. The current work after that
+revision, including every P009+ implementation and evidence record, is
+uncommitted worktree work. It is not accepted, is not a passed phase gate, and
+must be treated as ungated unless a later exact-scope acceptance record names a
+revision, approver, accepted scope, stopping boundary, and exclusions.
+
 ## P000 - Record the authorization baseline
 
 - **Status:** Implemented
@@ -174,3 +183,125 @@
 - **Validation:** `npm run build`, dependency audit, package payload, exact pin
   checks, protected-source checks, and independent review pass. No test was
   added.
+
+## Current repository boundary
+
+| Disposition | Scope |
+| --- | --- |
+| Implemented historical evidence | Existing Phase 1 host evidence. |
+| Uncommitted prototype | The in-memory dispatch-ready dry run; not accepted as a P009+ or Phase 2 implementation. |
+| Gated | Every remaining Phase 2–13 capability remains governed by the [production plan](production-plan.md), its named gates, dependencies, owners, and the Approved ADRs. |
+
+There is deliberately no executable capability registry or hidden gate
+introspection command. The production plan remains the non-runtime source for
+future gate information; absent capabilities fail closed because no adapter,
+service, command, mock, fallback, or alternate path exists.
+
+The future gate sequence and its required evidence remain:
+
+| Phase | Gate | Current disposition |
+| --- | --- | --- |
+| 2 | Control-plane Gate | The bounded dispatch-ready dry run is an uncommitted, unaccepted prototype; the gate is not passed, and complete contracts, transitions, migration, and future consumers remain gated. |
+| 3 | Catalog Integrity Gate | Artifact identity, signature, invalidation, and inspection capabilities remain gated. |
+| 4 | Durability Gate | Persistence, idempotency, reconciliation, and migration remain gated. |
+| 5 | Authority Boundary Gate | Host session construction, effective capability observation, exact approval, and compensation remain gated. |
+| 6 | Routing Gate | Eligibility, Planner handoff, scheduling, and bounded fallback remain gated. |
+| 7 | Model Policy Gate | Model policy, host fallback tracing, and evidence-governed policy changes remain gated. |
+| 8 | Quality Gate | Read-only Judges and independent Synthesis remain gated. |
+| 9 | Evolution Gate | Gap evidence, independent proposals, apply, regression, and compensation remain gated. |
+| 10 | Trust Gate | Preferences, diagnostics, and security/privacy controls remain gated. |
+| 11 | Regression Gate | Integrated fixtures, supported-host E2E, cost, quota, timeout, and flakiness evidence remain gated. |
+| 12 | Distribution Gate | Reproducible packaging, migration/provenance, and publication remain gated. |
+| 13 | Production Hardening Gate | Degraded runtime, drift/integrity/recovery, and operational readiness remain gated. |
+
+## P009 - Define versioned control-plane schemas
+
+- **Status:** Uncommitted, unaccepted worktree prototype; the Control-plane
+  Gate is not passed. The bounded dry-run slice exists only in the worktree,
+  while the complete Phase 2 contract surface remains fail-closed.
+- **Evidence:** [P009/P010/P012/P017a canonical slice](p009-contracts.md)
+  consolidates Request, Task, Route, Approval, Evidence, Outcome, transitions,
+  and the fixture-only dry run.
+- **Boundary:** Aro owns preparation and routing only through `DispatchReady`.
+  It does not dispatch, persist, run a planner/Judge, or access a host.
+
+## P010 - Enforce owned state transitions
+
+- **Status:** Uncommitted, unaccepted prototype for the finite dry-run
+  transition path; the Phase 2 gate and complete transition validation remain
+  open.
+- **Evidence:** The one transition/error model is `Prepared -> Proposed ->
+  Approved -> DispatchReady`. Invalid, unauthorized, ambiguous, and host-private
+  inputs fail closed or enter a planning outcome.
+
+## P011 - Define contract migration policy
+
+- **Status:** Uncommitted policy documentation and Phase 2 gated; no accepted
+  policy or runtime migration engine is present.
+- **Evidence:** [P011 policy](p011-contract-migration.md) retains all current
+  contracts at v1 and defers migration mechanics until a real v2 is proposed.
+
+## P012 - Define the Preflight outcome contract
+
+- **Status:** Uncommitted prototype vocabulary and Phase 2 gated; the dry run
+  is not accepted and no future consumer is implemented.
+- **Evidence:** [The consolidated P009/P010/P012/P017a
+  record](p009-contracts.md) retains five outcomes without future consumer,
+  recovery, planner, or Judge policy.
+
+## P013 - Implement artifact identity records
+
+- **Status:** Uncommitted documentation and Phase 3 gated; no accepted catalog
+  or activation implementation exists.
+- **Evidence:** [P013 disposition](p013-artifact-identities.md) retains the
+  minimal requirements as documentation until a real catalog consumer exists.
+
+## P014 - Enforce digest-change invalidation
+
+- **Status:** Uncommitted documentation and Phase 3 gated; no accepted
+  invalidation consumer or activation policy exists.
+- **Evidence:** [P014 disposition](p014-digest-invalidation.md) records the
+  review-block requirement without an activation consumer or runtime policy.
+
+## P015 - Validate signature-verification formats
+
+- **Status:** Uncommitted, unaccepted boundary evidence; the operational
+  capability and Phase 3 gate remain open.
+- **Evidence:** [P015 signature-boundary evidence](p015-signature-boundary.md)
+  records per-artifact verification as Unsupported for VS Code 1.151.1/AHP
+  1.0.0 and the narrow Marketplace package-install exception.
+- **Residual:** VAL-017 signed/tampered/unsigned operational proof remains open;
+  `verified` must never be inferred from this boundary evidence.
+
+## P016 - Add catalog inspection and export
+
+- **Status:** Uncommitted documentation and Phase 3 gated; no accepted
+  generalized inspection/export machinery is implemented.
+- **Evidence:** [P016 disposition](p016-catalog-inspection.md) records that
+  catalog inspection/export, redaction, canonicalization, and truncation await
+  a concrete consumer and disclosure boundary.
+
+## P017a - Add the pure Request and Task lifecycle calculation
+
+- **Status:** Uncommitted, unaccepted prototype for the in-memory
+  dispatch-ready dry-run calculation, with no durable ledger or passed gate.
+- **Evidence:** [The consolidated P009/P010/P012/P017a record](p009-contracts.md)
+  ends at `DispatchReady` and excludes dispatch, terminal execution, external
+  references, persistence, and recovery.
+
+## P017 - Implement the durable lifecycle ledger
+
+- **Status:** Gated in Phase 4.
+- **Boundary:** No ledger, storage, migration, append-only persistence, restart
+  recovery, or durable idempotency exists. Terminal completion remains
+  impossible without authoritative external execution and quality evidence.
+
+## Portable Phase 1 evidence blocker
+
+Phase 1 closure verification still depends on generated files under the ignored
+`test-results/` directory. Those files are intentionally preserved locally, but
+they are not tracked portable evidence. A clean clone cannot complete all Phase
+1 verifiers until the evidence is regenerated, or until sanitized evidence is
+archived at a tracked, documented location and the verification paths are
+updated. This is a verification-portability blocker, not a reason to remove the
+local evidence or required Phase 1 tooling.
