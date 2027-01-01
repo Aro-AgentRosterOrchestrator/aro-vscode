@@ -1,12 +1,10 @@
 # Aro VS Code — Flat Production Plan
 
-> **Status:** Execution aid only. Production implementation is blocked by the
-> Phase 0 Authority Gate. ADR-0001 through ADR-0005 are marked Approved in
-> their files, but named human owners and approvers, production acceptance, a
-> supported host range, and a scoped implementation charter are not recorded.
-> Proceed only through bounded documentation, spikes, and validation
-> authorized below. Accepted human decisions override this plan; observed,
-> version-pinned host evidence overrides assumptions.
+> **Status:** Execution aid only. Governing ADRs are currently Proposed, so
+> production implementation is blocked by the Phase 0 Authority Gate. Proceed
+> only through bounded documentation, spikes, and validation authorized below.
+> Accepted human decisions override this plan; observed, version-pinned host
+> evidence overrides assumptions.
 
 **Release policy:** Close every **P1 blocker** with reproducible evidence.
 Close every **P2 release-risk item** with evidence or record named-owner
@@ -24,14 +22,8 @@ acceptance, affected versions, impact, fallback, and review date.
      no unowned/unresolved P0; approved support range, boundaries, approvers,
      and bidirectional traceability. **P1:** unresolved production authority
      is a release blocker.
-   - **Progress:** BLOCKED — no named decision owners/approvers, explicit
-     production acceptance, supported host range, or scoped charter are
-     recorded. P1/P2 classifications conflict for VAL-004, VAL-009, VAL-010,
-     VAL-014, and VAL-015; bidirectional requirement traceability is not
-     demonstrated. No production implementation is authorized until these
-     gaps are resolved.
-   - **Gate:** Authorize only a bounded Phase 1 spike after Phase 0 closes; no
-     production implementation before then.
+   - **Gate:** Authorize only a bounded Phase 1 spike; no production
+     implementation on Proposed authority.
 
 2. [ ] **Phase 1 / Host Boundary Gate — prove the real Extension Host
    boundary.**
