@@ -106,6 +106,7 @@
     "phase8:verify": "npm run build && npm run build:gates && node --test test/phase8-gate.test.cjs && node ./scripts/verify-phase8-gate.mjs",
     "phase9:verify": "npm run build && npm run build:gates && node --test test/phase9-gate.test.cjs && node ./scripts/verify-phase9-gate.mjs",
     "phase10:verify": "npm run build && npm run build:gates && node --test test/phase10-gate.test.cjs && node ./scripts/verify-phase10-gate.mjs",
+    "phase11:verify": "npm run build && npm run build:gates && node --test test/phase11-gate.test.cjs && node ./scripts/verify-phase11-gate.mjs",
     "package:check": "node ./scripts/check-package.mjs"
   },
   "devDependencies": {

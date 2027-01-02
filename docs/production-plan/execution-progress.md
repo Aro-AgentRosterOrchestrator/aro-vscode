@@ -229,7 +229,7 @@ The future gate sequence and its required evidence remain:
 | 8 | Quality Gate | CONTRACT-ONLY PASS under the Phase 8 acceptance record: deterministic supplied-artifact Preflight/Quality evaluation, recovery, Synthesis, disagreement, Phase 7 independence degradation, and experimental calibration pass `npm run phase8:verify`; all model, host, runtime, route, approval, mutation, dispatch, publication, and production-evidence behavior remains Excluded. |
 | 9 | Evolution Gate | CONTRACT-ONLY PASS under the Phase 9 acceptance record: append-only thresholds, digest-bound proposals, synthetic role labels, exact simulation, regression, guarded compensation, and retention gates pass `npm run phase9:verify`; all catalog, artifact, activation, host, model, tool, session, network, publication, runtime, and policy effects remain Excluded, and VAL-019/020/021 remain synthetic P2-open. |
 | 10 | Trust Gate | CONTRACT-ONLY PASS at base `9055cf4`: reversible presentation-only preference, VAL-022-025 synthetic-study, bounded local redacted diagnostic, and threat/privacy contracts pass `npm run phase10:verify`; persistence, UI, telemetry, network, host/tool/MCP/model/runtime behavior, real-user validation, and retention policy remain Excluded or P2-open. |
-| 11 | Regression Gate | Integrated fixtures, supported-host E2E, cost, quota, timeout, and flakiness evidence remain gated. |
+| 11 | Regression Gate | Fixture-only contract/harness completed under the Phase 11 acceptance record: Phase 2-10 validators, 14 semantic scenarios, isolation, zero-cost budgets, and repeated-run statistics pass `npm run phase11:verify`; the complete real-host P050 matrix remains P1-OPEN and all unsupported host operations are BLOCKED or EXCLUDED, never passed. |
 | 12 | Distribution Gate | Reproducible packaging, migration/provenance, and publication remain gated. |
 | 13 | Production Hardening Gate | Degraded runtime, drift/integrity/recovery, and operational readiness remain gated. |
 
@@ -461,6 +461,36 @@ The future gate sequence and its required evidence remain:
   activation, human approval persistence, host/model/tool/session/network/
   publication/runtime effects, and production Evolution authority. VAL-019,
   VAL-020, and VAL-021 remain synthetic and P2-open.
+
+## P045-P050 - Phase 11 fixture-only regression and excluded host matrix
+
+- **Status:** P045-P049 contract/harness completed under the
+  [Phase 11 acceptance record](phase-11-acceptance.md); Regression Gate remains
+  P1-open for P050.
+- **Evidence:** `test/gates/control-plane-phase11-gate.ts`,
+  `test/fixtures/phase-11-gate.json`, strict regression/evidence schemas,
+  `scripts/regression/run-fixture-regression.mjs`, focused tests, and
+  `npm run phase11:verify`.
+- **P045:** a disposable fixture-copy runner executes the existing
+  Phase 2-10 validators sequentially with hard timeout, concurrency, run,
+  and synthetic zero-cost/zero-quota limits; process sandboxing remains
+  P1-open.
+- **P046:** all 14 required scenarios use versioned fixtures, structured
+  path/value assertions, and explicit forbidden outcomes rather than
+  whole-text matching.
+- **P047:** network, publication, secrets, real data, quota, real-host
+  dispatch, out-of-scope mutation, and external effects are represented as
+  blocked boundaries; actual process-level denial remains P1-open.
+- **P048:** all synthetic benchmark budget counters remain zero, but real
+  pre-run disclosure, selected limits, accounting, and excess cancellation are
+  not claimed. VAL-014 remains P1-open.
+- **P049:** three repeated runs preserve individual verdicts and report pass
+  rates, verdict variance, intermittent status, and latency/cost
+  distributions.
+- **P050:** the complete real-host matrix is not run or passed. Exact host
+  operations unsupported or excluded by Phases 1/4/5 are classified only as
+  BLOCKED or EXCLUDED, and the production Regression Gate remains
+  P1-OPEN.
 
 ## Portable Phase 1 evidence
 

@@ -889,6 +889,16 @@ P2-open.
 Prove the integrated contracts, safety boundaries, recovery behavior, and
 supported Extension Host flows with isolated, reproducible evidence.
 
+### Current disposition
+
+The P045-P049 fixture-only regression contract and harness are completed at
+base `3ad4fb3`. The 14-scenario contract corpus, Phase 2-10 validator
+integration, isolation controls, zero-cost budgets, and repeated-run evidence
+pass `npm run phase11:verify`. P050 and the Regression Gate remain **P1-OPEN**:
+required real host operations remain Unsupported or Excluded by the Phase 1,
+4, and 5 boundaries and are classified `BLOCKED` or `EXCLUDED`, not passed.
+No host emulation or mock compatibility is accepted as E2E evidence.
+
 ### Basis
 
 - ADR-0005 regression infrastructure and evidence requirements.
@@ -938,10 +948,10 @@ Required scenarios:
 
 ### Blockers and open decisions
 
-- Initial regression-corpus scope and structured assertion schema.
-- Stable fixtures and semantic-assertion boundary.
 - Supported-host E2E infrastructure.
-- P1 benchmark cost limits and statistical flakiness representation.
+- Separately authorized supported session, model, tool, cancellation,
+  recovery, dispatch, publication, and authoritative-outcome operations.
+- The exact supported-version P050 matrix and reviewed real-host evidence.
 
 ### Non-goals
 

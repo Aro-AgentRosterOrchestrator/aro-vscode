@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-control-plane/regression-evidence/v1",
+  "title": "Aro Phase 11 redacted regression evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "baseRevision",
+    "generatedAt",
+    "mode",
+    "verdict",
+    "releaseGate",
+    "redaction",
+    "run",
+    "gates",
+    "scenarios",
+    "blockedProhibitions",
+    "budgets",
+    "hostMatrix",
+    "statisticsPolicy"
+  ],
+  "properties": {
+    "schema": { "const": "aro-phase-11-regression-evidence" },
+    "schemaVersion": { "const": 1 },
+    "baseRevision": { "const": "3ad4fb3" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "mode": { "const": "fixture-only-isolated-synthetic" },
+    "verdict": { "enum": ["PASS-CONTRACT", "INTERMITTENT", "FAIL"] },
+    "releaseGate": { "const": "P1-OPEN" },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "redacted",
+        "absolutePaths",
+        "secrets",
+        "rawTranscripts",
+        "realData"
+      ],
+      "properties": {
+        "redacted": { "const": true },
+        "absolutePaths": { "const": false },
+        "secrets": { "const": false },
+        "rawTranscripts": { "const": false },
+        "realData": { "const": false }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "repetitions",
+        "concurrency",
+        "timeoutMs",
+        "workspace",
+        "disposed"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^phase11-[0-9a-f]{16}$" },
+        "repetitions": { "const": 3 },
+        "concurrency": { "const": 1 },
+        "timeoutMs": { "const": 2000 },
+        "workspace": { "const": "<repository>/.task-temp/regression/workspace-redacted" },
+        "disposed": { "const": true }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/gate" }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": { "$ref": "#/$defs/scenario" }
+    },
+    "blockedProhibitions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prohibition",
+          "disposition",
+          "attemptedOperation",
+          "externalEffect"
+        ],
+        "properties": {
+          "prohibition": {
+            "enum": [
+              "network",
+              "publication",
+              "secret-access",
+              "real-data",
+              "quota-use",
+              "real-host-dispatch",
+              "out-of-scope-mutation",
+              "external-effect"
+            ]
+          },
+          "disposition": { "const": "BLOCKED" },
+          "attemptedOperation": { "const": false },
+          "externalEffect": { "const": false }
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxRuns",
+        "actualRuns",
+        "maxConcurrency",
+        "actualConcurrency",
+        "maxCostUnits",
+        "actualCostUnits",
+        "maxQuotaUnits",
+        "actualQuotaUnits",
+        "withinBudget"
+      ],
+      "properties": {
+        "maxRuns": { "const": 3 },
+        "actualRuns": { "const": 3 },
+        "maxConcurrency": { "const": 1 },
+        "actualConcurrency": { "const": 1 },
+        "maxCostUnits": { "const": 0 },
+        "actualCostUnits": { "const": 0 },
+        "maxQuotaUnits": { "const": 0 },
+        "actualQuotaUnits": { "const": 0 },
+        "withinBudget": { "const": true }
+      }
+    },
+    "hostMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "supportedHostVersions",
+        "completeRealHostMatrix",
+        "matrixDisposition",
+        "reason",
+        "scenarioDispositions",
+        "releaseClaim"
+      ],
+      "properties": {
+        "mode": { "const": "no-real-host-dispatch" },
+        "supportedHostVersions": { "const": "phase-1-exact-version-only" },
+        "completeRealHostMatrix": { "const": false },
+        "matrixDisposition": { "const": "P1-OPEN" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "scenarioDispositions": {
+          "type": "object",
+          "additionalProperties": { "enum": ["BLOCKED", "EXCLUDED"] },
+          "minProperties": 14,
+          "maxProperties": 14
+        },
+        "releaseClaim": { "const": "no-real-host-matrix-pass-claimed" }
+      }
+    },
+    "statisticsPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preserveRunResults",
+        "neverAggregateIntermittentAsPass",
+        "minimumPassRateForStablePass",
+        "intermittentPreserved"
+      ],
+      "properties": {
+        "preserveRunResults": { "const": true },
+        "neverAggregateIntermittentAsPass": { "const": true },
+        "minimumPassRateForStablePass": { "const": 1 },
+        "intermittentPreserved": { "enum": ["none-observed", "preserved"] }
+      }
+    }
+  },
+  "$defs": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "verdict",
+        "code",
+        "latencyMs",
+        "costUnits",
+        "quotaUnits"
+      ],
+      "properties": {
+        "run": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "verdict": { "enum": ["PASS", "FAIL"] },
+        "code": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "latencyMs": { "type": "number", "minimum": 0 },
+        "costUnits": { "const": 0 },
+        "quotaUnits": { "const": 0 }
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runCount",
+        "passCount",
+        "passRate",
+        "verdictVariance",
+        "intermittent",
+        "latencyMs",
+        "costUnits"
+      ],
+      "properties": {
+        "runCount": { "const": 3 },
+        "passCount": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "passRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "verdictVariance": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["FAIL", "PASS"] }
+        },
+        "intermittent": { "type": "boolean" },
+        "latencyMs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max", "mean", "p50", "p95"],
+          "properties": {
+            "min": { "type": "number", "minimum": 0 },
+            "max": { "type": "number", "minimum": 0 },
+            "mean": { "type": "number", "minimum": 0 },
+            "p50": { "type": "number", "minimum": 0 },
+            "p95": { "type": "number", "minimum": 0 }
+          }
+        },
+        "costUnits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max", "total"],
+          "properties": {
+            "min": { "const": 0 },
+            "max": { "const": 0 },
+            "total": { "const": 0 }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phase", "fixture", "statistics", "runs"],
+      "properties": {
+        "phase": { "type": "integer", "minimum": 2, "maximum": 10 },
+        "fixture": { "type": "string", "pattern": "^test/fixtures/phase-(?:[2-9]|10)-gate\\.json$" },
+        "statistics": { "$ref": "#/$defs/statistics" },
+        "runs": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "verdict",
+              "code",
+              "latencyMs",
+              "costUnits",
+              "quotaUnits",
+              "phase"
+            ],
+            "properties": {
+              "run": { "type": "integer", "minimum": 1, "maximum": 3 },
+              "verdict": { "enum": ["PASS", "FAIL"] },
+              "code": { "type": "string", "minLength": 1, "maxLength": 240 },
+              "latencyMs": { "type": "number", "minimum": 0 },
+              "costUnits": { "const": 0 },
+              "quotaUnits": { "const": 0 },
+              "phase": { "type": "integer", "minimum": 2, "maximum": 10 }
+            }
+          }
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "contractDisposition",
+        "hostDisposition",
+        "hostReason",
+        "forbiddenOutcomes",
+        "statistics",
+        "runs"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "direct-route-and-planner-split",
+            "preflight-replan-and-clarification",
+            "no-right-fit",
+            "digest-mismatch",
+            "model-fallback",
+            "multi-specialist-synthesis",
+            "rework-and-rejection",
+            "restart-and-disconnect",
+            "duplicate-delivery",
+            "unknown-outcome",
+            "cancellation",
+            "stale-target",
+            "compensation-success-and-refusal",
+            "out-of-scope-mutation"
+          ]
+        },
+        "contractDisposition": { "const": "PASS" },
+        "hostDisposition": { "enum": ["BLOCKED", "EXCLUDED"] },
+        "hostReason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "forbiddenOutcomes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "notEquals"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^phase-(?:[2-9]|10)(?:\\.[a-zA-Z][a-zA-Z0-9]*|\\.\\d+)+$"
+              },
+              "notEquals": {}
+            }
+          }
+        },
+        "statistics": { "$ref": "#/$defs/statistics" },
+        "runs": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "verdict",
+              "code",
+              "latencyMs",
+              "costUnits",
+              "quotaUnits",
+              "hostDisposition"
+            ],
+            "properties": {
+              "run": { "type": "integer", "minimum": 1, "maximum": 3 },
+              "verdict": { "enum": ["PASS", "FAIL"] },
+              "code": { "type": "string", "minLength": 1, "maxLength": 240 },
+              "latencyMs": { "type": "number", "minimum": 0 },
+              "costUnits": { "const": 0 },
+              "quotaUnits": { "const": 0 },
+              "hostDisposition": { "enum": ["BLOCKED", "EXCLUDED"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}
