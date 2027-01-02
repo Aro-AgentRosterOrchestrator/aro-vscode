@@ -257,7 +257,18 @@ async function main() {
   );
   const sourceRevision = run(
     "git",
-    ["rev-parse", "HEAD"],
+    [
+      "log",
+      "-1",
+      "--format=%H",
+      "--",
+      "README.md",
+      "package.json",
+      "package-lock.json",
+      "probe",
+      "src",
+      "tsconfig.json",
+    ],
   ).trim();
   const artifactStat = await fs.stat(artifactPath);
   const manifest = {
