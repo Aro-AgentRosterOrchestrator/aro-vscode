@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "runtime": {
+    "product": "Code",
+    "version": "1.151.1",
+    "executable": ".vscode-test/vscode-linux-x64-1.151.1/code"
+  },
+  "extension": {
+    "id": "aro-agent-roster-orchestrator.aro-vscode",
+    "version": "0.8.0",
+    "artifactSha256": "23c9480d76c134bd6129456888c9bd6bf96bd4af2ec8e22dfe8fa9ff5b0632dc"
+  },
+  "transitions": [
+    {
+      "operation": "install-current",
+      "disposition": "PASS",
+      "observedVersion": "0.8.0"
+    },
+    {
+      "operation": "uninstall-current",
+      "disposition": "PASS",
+      "extensionPresent": false
+    },
+    {
+      "operation": "reinstall-current",
+      "disposition": "PASS",
+      "extensionPresent": true,
+      "observedVersion": "0.8.0"
+    }
+  ],
+  "ledgerContinuity": {
+    "disposition": "NOT_EVIDENCED",
+    "reason": "The supported CLI smoke proves install, uninstall, and reinstall only; no workspaceState survival claim is made."
+  },
+  "unsupportedTransitions": [
+    {
+      "operation": "upgrade",
+      "disposition": "NOT_EVIDENCED"
+    },
+    {
+      "operation": "downgrade",
+      "disposition": "NOT_EVIDENCED"
+    },
+    {
+      "operation": "migration",
+      "disposition": "NOT_EVIDENCED"
+    },
+    {
+      "operation": "rollback",
+      "disposition": "NOT_EVIDENCED"
+    },
+    {
+      "operation": "failed-install-recovery",
+      "disposition": "NOT_EVIDENCED"
+    }
+  ]
+}

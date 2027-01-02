@@ -230,7 +230,7 @@ The future gate sequence and its required evidence remain:
 | 9 | Evolution Gate | CONTRACT-ONLY PASS under the Phase 9 acceptance record: append-only thresholds, digest-bound proposals, synthetic role labels, exact simulation, regression, guarded compensation, and retention gates pass `npm run phase9:verify`; all catalog, artifact, activation, host, model, tool, session, network, publication, runtime, and policy effects remain Excluded, and VAL-019/020/021 remain synthetic P2-open. |
 | 10 | Trust Gate | CONTRACT-ONLY PASS at base `9055cf4`: reversible presentation-only preference, VAL-022-025 synthetic-study, bounded local redacted diagnostic, and threat/privacy contracts pass `npm run phase10:verify`; persistence, UI, telemetry, network, host/tool/MCP/model/runtime behavior, real-user validation, and retention policy remain Excluded or P2-open. |
 | 11 | Regression Gate | Fixture-only contract/harness completed under the Phase 11 acceptance record: Phase 2-10 validators, 14 semantic scenarios, isolation, zero-cost budgets, and repeated-run statistics pass `npm run phase11:verify`; the complete real-host P050 matrix remains P1-OPEN and all unsupported host operations are BLOCKED or EXCLUDED, never passed. |
-| 12 | Distribution Gate | Reproducible packaging, migration/provenance, and publication remain gated. |
+| 12 | Distribution Gate | P051 and P053 are supported-scope complete under the Phase 12 acceptance record; P052 remains P1-OPEN with only VS Code 1.151.1 current-version install/uninstall/reinstall evidenced, signing unsupported, and publication forbidden. P050 keeps the Distribution Gate P1-OPEN. |
 | 13 | Production Hardening Gate | Degraded runtime, drift/integrity/recovery, and operational readiness remain gated. |
 
 ## P009 - Define versioned control-plane schemas
@@ -491,6 +491,32 @@ The future gate sequence and its required evidence remain:
   operations unsupported or excluded by Phases 1/4/5 are classified only as
   BLOCKED or EXCLUDED, and the production Regression Gate remains
   P1-OPEN.
+
+## P051-P053 - Phase 12 bounded package and claim evidence
+
+- **Status:** P051 and P053 are supported-scope complete under the
+  [Phase 12 acceptance record](phase-12-acceptance.md). P052 and the
+  Distribution Gate remain P1-open because P050 and the unsupported package
+  state transitions are not closed.
+- **Evidence:** `npm run phase12:verify`, strict distribution/evidence schemas,
+  `scripts/phase12/`, the Phase 12 fixture and focused tests, and tracked
+  artifacts under `evidence/phase-12/`.
+- **P051:** two `@vscode/vsce@4.1.1` builds are byte-identical under a fixed
+  source date. The exact nine-file runtime allowlist, command-only activation,
+  absent permissions/authority fields, zero runtime npm dependencies,
+  `package-lock.json` hash, normalized CycloneDX SBOM, artifact SHA-256, and
+  unsupported/unconfigured signing state are verified.
+- **P052:** isolated official VS Code 1.151.1 current-version installation,
+  uninstall, and same-version reinstallation pass. Upgrade, downgrade,
+  migration, rollback, failed-install recovery, and uninstall/reinstall ledger
+  continuity are NOT_EVIDENCED and remain P1-open.
+- **P053:** compatibility is limited to the exact observed VS Code current
+  installation; support, privacy, security, and provenance claims are
+  explicitly limited. Unsigned status and forbidden publication are recorded
+  without broader release claims.
+- **Distribution Gate:** remains **P1-OPEN** while P050, P052 residual package
+  state evidence, broader trust controls, and separate publication
+  authorization remain incomplete.
 
 ## Portable Phase 1 evidence
 

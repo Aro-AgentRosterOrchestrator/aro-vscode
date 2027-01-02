@@ -1,5 +1,4 @@
 import fs from "node:fs/promises";
-import { existsSync as fsSyncExists } from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -20,15 +19,6 @@ const runtimeStateDirectory = path.join(
   "packet-2-host-state",
 );
 const evidenceDirectory = path.join(root, "test-results");
-
-async function pathExists(candidate) {
-  try {
-    await fs.access(candidate);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 async function readExtensionManifest(extensionDirectory) {
   try {
@@ -116,47 +106,50 @@ async function prepareRuntimeState() {
   return { extensionsDirectory, userDataDirectory };
 }
 
-function chooseDisplay() {
-  const start = 90 + (process.pid % 40);
-
-  for (let display = start; display < 200; display += 1) {
-    const socket = path.join("/tmp/.X11-unix", `X${display}`);
-    if (!fsSyncExists(socket)) {
-      return display;
-    }
-  }
-
-  throw new Error("No free Xvfb display number is available");
-}
-
-async function waitForXvfb(child, display) {
-  const socket = path.join("/tmp/.X11-unix", `X${display}`);
-  const deadline = Date.now() + 5000;
-
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`Xvfb exited before readiness with code ${child.exitCode}`);
-    }
-    if (await pathExists(socket)) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-
-  throw new Error(`Xvfb did not create display :${display}`);
+async function allocateDisplay(child) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(
+      () => reject(new Error("Xvfb did not allocate a display")),
+      5000,
+    );
+    let output = "";
+    child.stdout.on("data", (chunk) => {
+      output += chunk.toString();
+      const match = output.match(/^(\d+)\n/u);
+      if (match === null) return;
+      clearTimeout(timeout);
+      const display = Number.parseInt(match[1], 10);
+      resolve(display);
+    });
+    child.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once("exit", (code) => {
+      clearTimeout(timeout);
+      reject(new Error(`Xvfb exited before allocation with code ${code}`));
+    });
+  });
 }
 
 async function withXvfb(action) {
-  const display = chooseDisplay();
   const child = spawn(
     "Xvfb",
-    [`:${display}`, "-nolisten", "tcp", "-screen", "0", "1280x720x24"],
+    [
+      "-displayfd",
+      "1",
+      "-nolisten",
+      "tcp",
+      "-screen",
+      "0",
+      "1280x720x24",
+    ],
     { stdio: ["ignore", "pipe", "pipe"] },
   );
   child.stderr.on("data", (chunk) => process.stderr.write(chunk));
 
   try {
-    await waitForXvfb(child, display);
+    const display = await allocateDisplay(child);
     return await action(`:${display}`);
   } finally {
     if (child.exitCode === null) {

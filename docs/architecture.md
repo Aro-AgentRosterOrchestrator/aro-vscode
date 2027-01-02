@@ -49,7 +49,14 @@ selection path, or package entry.
 The package payload is explicitly limited to `out/extension.js`,
 `out/control-plane-lifecycle.js`, `out/durable-lifecycle-ledger.js`,
 `out/routing-planner.js`, `out/evidence.js`, and `out/probe-contract.js`, plus
-package metadata and the approved version manifest.
+package metadata, this README, and the approved version manifest. Phase 12
+verifies that exact nine-file allowlist in a reproducible unsigned VSIX,
+alongside a locked CycloneDX dependency SBOM and hash/provenance manifest.
+Package evidence is local only; signing is unconfigured and publication is not
+authorized. Isolated VS Code 1.151.1 install, uninstall, and same-version
+reinstall are supported-scope evidence, while ledger continuity across
+uninstall/reinstall, version migration, rollback, and failed-install recovery
+are not evidenced.
 
 ## Future capability boundary
 

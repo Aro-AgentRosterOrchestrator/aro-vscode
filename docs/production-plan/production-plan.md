@@ -1017,6 +1017,20 @@ capabilities and claims match the approved behavior.
 **Distribution Gate:** A reproducible package, migration evidence, provenance,
 support claims, and publication authorization are independently reviewed.
 
+### Supported-scope disposition
+
+At base `3fe89d8`, P051 and P053 have bounded supported-scope evidence under
+the [Phase 12 acceptance record](phase-12-acceptance.md): reproducible exact
+VSIX packaging, locked SBOM, manifest/payload verification, integrity and
+provenance evidence, and claim reconciliation. P052 is bounded to successful
+current-version install, uninstall, and reinstall evidence for VS Code
+`1.151.1`; it remains **P1-OPEN** for ledger continuity, upgrade, downgrade,
+migration, rollback, and failed-install recovery. Signing is unsupported and
+unconfigured, and publication is not authorized.
+
+P050 remains P1-open. Therefore the Distribution Gate remains **P1-OPEN** and
+must not be marked PASS.
+
 ## Phase 13 — Production hardening
 
 ### Objective
