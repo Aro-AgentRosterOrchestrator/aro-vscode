@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "artifact": {
+    "name": "aro-agent-roster-orchestrator-aro-vscode-0.8.0.vsix",
+    "path": ".task-temp/distribution/aro-agent-roster-orchestrator-aro-vscode-0.8.0.vsix",
+    "sha256": "2f8964aa062ac8a63effe8fc9eaf1564684b716880729dc61d7f8bc17384fa2d",
+    "size": 36859
+  },
+  "reproducibility": {
+    "sourceDateEpoch": 1704067200,
+    "sourceDate": "2024-01-01T00:00:00.000Z",
+    "candidateSha256": [
+      "2f8964aa062ac8a63effe8fc9eaf1564684b716880729dc61d7f8bc17384fa2d",
+      "2f8964aa062ac8a63effe8fc9eaf1564684b716880729dc61d7f8bc17384fa2d"
+    ],
+    "exactMatch": true,
+    "packager": "@vscode/vsce@4.1.1"
+  },
+  "integrity": {
+    "packageLockSha256": "3f5900dcbf3b7f4d1ea8bcdb7264b20c2de2938ce2e1dd83e06cacf7f460cf19",
+    "sbomSha256": "d6d1c87577e03f4960e2315461a6b325f684d942f7604a9f094bf836782cd727",
+    "runtimeAllowlist": [
+      "README.md",
+      "out/control-plane-lifecycle.js",
+      "out/durable-lifecycle-ledger.js",
+      "out/evidence.js",
+      "out/extension.js",
+      "out/probe-contract.js",
+      "out/routing-planner.js",
+      "package.json",
+      "probe/versions.json"
+    ]
+  },
+  "package": {
+    "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+    "version": "0.8.0",
+    "engines": {
+      "vscode": "1.151.1"
+    },
+    "activationEvents": [
+      "onCommand:aro.controlPlane.dryRun",
+      "onCommand:aro.probe.identity",
+      "onCommand:aro.probe.boundary",
+      "onCommand:aro.probe.capabilities",
+      "onCommand:aro.probe.mutation",
+      "onCommand:aro.probe.cost",
+      "onCommand:aro.probe.lifecycle-decision",
+      "onCommand:aro.probe.skills-mcp-support-decision",
+      "onCommand:aro.probe.host-boundary",
+      "onCommand:aro.probe.capture-evidence",
+      "onCommand:aro.probe.capture-host-observation-evidence"
+    ],
+    "commands": [
+      "aro.controlPlane.dryRun",
+      "aro.probe.identity",
+      "aro.probe.boundary",
+      "aro.probe.capabilities",
+      "aro.probe.mutation",
+      "aro.probe.cost",
+      "aro.probe.lifecycle-decision",
+      "aro.probe.skills-mcp-support-decision",
+      "aro.probe.host-boundary",
+      "aro.probe.capture-evidence",
+      "aro.probe.capture-host-observation-evidence"
+    ],
+    "runtimeDependencies": [],
+    "forbiddenFieldsAbsent": [
+      "extensionDependencies",
+      "extensionPack",
+      "enabledApiProposals",
+      "capabilities",
+      "authentication",
+      "views"
+    ]
+  },
+  "provenance": {
+    "sourceRevision": "ea5a9b3ac26e55d0a1a1830333a1712bb78a62a7",
+    "node": "v22.23.3",
+    "npm": "10.9.9",
+    "publicationPerformed": false,
+    "publicationAuthorized": false,
+    "signature": {
+      "status": "UNSUPPORTED_UNCONFIGURED",
+      "signed": false
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "verdict": "SUPPORTED-SCOPE-COMPLETE",
+  "distributionReadiness": "P1-OPEN",
+  "items": {
+    "P050": "P1-OPEN",
+    "P051": "SUPPORTED-SCOPE-COMPLETE",
+    "P052": "BOUNDED-SCOPE / P1-OPEN",
+    "P053": "SUPPORTED-SCOPE-COMPLETE"
+  },
+  "artifact": {
+    "name": "aro-agent-roster-orchestrator-aro-vscode-0.8.0.vsix",
+    "sha256": "2f8964aa062ac8a63effe8fc9eaf1564684b716880729dc61d7f8bc17384fa2d",
+    "size": 36859,
+    "reproducible": true,
+    "candidateSha256": [
+      "2f8964aa062ac8a63effe8fc9eaf1564684b716880729dc61d7f8bc17384fa2d",
+      "2f8964aa062ac8a63effe8fc9eaf1564684b716880729dc61d7f8bc17384fa2d"
+    ],
+    "packageLockSha256": "3f5900dcbf3b7f4d1ea8bcdb7264b20c2de2938ce2e1dd83e06cacf7f460cf19",
+    "sbomSha256": "d6d1c87577e03f4960e2315461a6b325f684d942f7604a9f094bf836782cd727",
+    "runtimeAllowlist": [
+      "README.md",
+      "out/control-plane-lifecycle.js",
+      "out/durable-lifecycle-ledger.js",
+      "out/evidence.js",
+      "out/extension.js",
+      "out/probe-contract.js",
+      "out/routing-planner.js",
+      "package.json",
+      "probe/versions.json"
+    ],
+    "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+    "extensionVersion": "0.8.0",
+    "vscodeVersion": "1.151.1",
+    "sourceRevision": "ea5a9b3ac26e55d0a1a1830333a1712bb78a62a7",
+    "signature": {
+      "status": "UNSUPPORTED_UNCONFIGURED",
+      "signed": false
+    },
+    "publication": {
+      "performed": false,
+      "authorized": false
+    }
+  },
+  "installation": {
+    "runtimeVersion": "1.151.1",
+    "transitions": [
+      {
+        "operation": "install-current",
+        "disposition": "PASS",
+        "observedVersion": "0.8.0"
+      },
+      {
+        "operation": "uninstall-current",
+        "disposition": "PASS",
+        "extensionPresent": false
+      },
+      {
+        "operation": "reinstall-current",
+        "disposition": "PASS",
+        "extensionPresent": true,
+        "observedVersion": "0.8.0"
+      }
+    ],
+    "ledgerContinuity": {
+      "disposition": "NOT_EVIDENCED",
+      "reason": "The supported CLI smoke proves install, uninstall, and reinstall only; no workspaceState survival claim is made."
+    },
+    "unsupportedTransitions": [
+      {
+        "operation": "upgrade",
+        "disposition": "NOT_EVIDENCED"
+      },
+      {
+        "operation": "downgrade",
+        "disposition": "NOT_EVIDENCED"
+      },
+      {
+        "operation": "migration",
+        "disposition": "NOT_EVIDENCED"
+      },
+      {
+        "operation": "rollback",
+        "disposition": "NOT_EVIDENCED"
+      },
+      {
+        "operation": "failed-install-recovery",
+        "disposition": "NOT_EVIDENCED"
+      }
+    ]
+  },
+  "claims": [
+    {
+      "area": "compatibility",
+      "statement": "The package is evidenced only for VS Code 1.151.1 in the isolated current-version smoke.",
+      "disposition": "SUPPORTED",
+      "evidence": [
+        "artifact.vscodeVersion",
+        "installation.runtimeVersion"
+      ]
+    },
+    {
+      "area": "support",
+      "statement": "No production support, SLA, host, or Copilot compatibility commitment is made.",
+      "disposition": "LIMITED",
+      "evidence": [
+        "distributionReadiness",
+        "checks.installationTransitions"
+      ]
+    },
+    {
+      "area": "privacy",
+      "statement": "The package runtime declares no network, telemetry, secret, or external-effect capability; Trust diagnostics privacy controls remain open where broader production behavior is not evidenced.",
+      "disposition": "LIMITED",
+      "evidence": [
+        "checks.manifestAndPayload",
+        "items.P050"
+      ]
+    },
+    {
+      "area": "security",
+      "statement": "Manifest and payload least-privilege checks pass, but production security validation remains open through P050 and later stages.",
+      "disposition": "LIMITED",
+      "evidence": [
+        "checks.manifestAndPayload",
+        "items.P050"
+      ]
+    },
+    {
+      "area": "provenance",
+      "statement": "Local hash-based reproducibility and build inputs are recorded; no trusted publisher attestation is claimed.",
+      "disposition": "LIMITED",
+      "evidence": [
+        "artifact.sha256",
+        "artifact.sourceRevision"
+      ]
+    },
+    {
+      "area": "signing",
+      "statement": "VSIX signing is unsupported and unconfigured; the artifact is unsigned.",
+      "disposition": "UNSUPPORTED",
+      "evidence": [
+        "artifact.signature"
+      ]
+    },
+    {
+      "area": "publication",
+      "statement": "Publication is not authorized and is forbidden by this contract.",
+      "disposition": "FORBIDDEN",
+      "evidence": [
+        "artifact.publication",
+        "distributionReadiness"
+      ]
+    }
+  ],
+  "checks": {
+    "fixtureContract": "PASS",
+    "manifestAndPayload": "PASS",
+    "lockedDependencies": "PASS",
+    "artifactIntegrity": "PASS",
+    "reproducibility": "PASS",
+    "installationTransitions": "PASS",
+    "claimsReconciled": "PASS",
+    "quotaConsumption": 0,
+    "realAgentHostOperations": 0
+  }
+}
