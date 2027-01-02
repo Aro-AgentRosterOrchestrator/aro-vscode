@@ -1,0 +1,1448 @@
+{
+  "schema": "aro-phase-11-regression-evidence",
+  "schemaVersion": 1,
+  "baseRevision": "3ad4fb3",
+  "generatedAt": "2027-01-02T00:01:18.182Z",
+  "mode": "fixture-only-isolated-synthetic",
+  "verdict": "PASS-CONTRACT",
+  "releaseGate": "P1-OPEN",
+  "redaction": {
+    "redacted": true,
+    "absolutePaths": false,
+    "secrets": false,
+    "rawTranscripts": false,
+    "realData": false
+  },
+  "run": {
+    "id": "phase11-1528736b0ee2775a",
+    "repetitions": 3,
+    "concurrency": 1,
+    "timeoutMs": 2000,
+    "workspace": "<repository>/.task-temp/regression/workspace-redacted",
+    "disposed": true
+  },
+  "gates": [
+    {
+      "phase": 2,
+      "fixture": "test/fixtures/phase-2-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 63.411,
+          "max": 79.435,
+          "mean": 68.795,
+          "p50": 63.538,
+          "p95": 79.435
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 79.435,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 2
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 63.538,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 2
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 63.411,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 2
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "fixture": "test/fixtures/phase-3-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 61.95,
+          "max": 71.569,
+          "mean": 65.322,
+          "p50": 62.446,
+          "p95": 71.569
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 71.569,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 3
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 61.95,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 3
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 62.446,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 3
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "fixture": "test/fixtures/phase-4-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 57.489,
+          "max": 58.662,
+          "mean": 58.035,
+          "p50": 57.954,
+          "p95": 58.662
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 57.489,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 4
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 58.662,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 4
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 57.954,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 4
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "fixture": "test/fixtures/phase-5-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 58.044,
+          "max": 62.315,
+          "mean": 60.227,
+          "p50": 60.322,
+          "p95": 62.315
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.322,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 5
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 58.044,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 5
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 62.315,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 5
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "fixture": "test/fixtures/phase-6-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 59.699,
+          "max": 61.229,
+          "mean": 60.519,
+          "p50": 60.629,
+          "p95": 61.229
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 59.699,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 6
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.629,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 6
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 61.229,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 6
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "fixture": "test/fixtures/phase-7-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 58.417,
+          "max": 60.431,
+          "mean": 59.582,
+          "p50": 59.897,
+          "p95": 60.431
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 59.897,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 7
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 58.417,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 7
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.431,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 7
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "fixture": "test/fixtures/phase-8-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 59.94,
+          "max": 60.898,
+          "mean": 60.332,
+          "p50": 60.159,
+          "p95": 60.898
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 59.94,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 8
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.898,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 8
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.159,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 8
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "fixture": "test/fixtures/phase-9-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 62.48,
+          "max": 64.671,
+          "mean": 63.884,
+          "p50": 64.501,
+          "p95": 64.671
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 64.501,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 9
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 62.48,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 9
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 64.671,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 9
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "fixture": "test/fixtures/phase-10-gate.json",
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 60.426,
+          "max": 61.064,
+          "mean": 60.751,
+          "p50": 60.762,
+          "p95": 61.064
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.762,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 10
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 61.064,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 10
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "VALID",
+          "latencyMs": 60.426,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "phase": 10
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "direct-route-and-planner-split",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Phase 1 excludes real session, planner, and dispatch operations.",
+      "forbiddenOutcomes": [
+        "DISPATCHED",
+        "HOST_EXECUTED",
+        "AUTHORITY_BROADENED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.999,
+          "max": 1.74,
+          "mean": 1.296,
+          "p50": 1.148,
+          "p95": 1.74
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 1.74,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.999,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 1.148,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "preflight-replan-and-clarification",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Preflight evaluation is fixture-only; no real Judge or host dispatch exists.",
+      "forbiddenOutcomes": [
+        "APPROVED_WITHOUT_CLARIFICATION",
+        "HOST_EXECUTED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.868,
+          "max": 0.987,
+          "mean": 0.937,
+          "p50": 0.955,
+          "p95": 0.987
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.987,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.955,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.868,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "no-right-fit",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Routing and fallback are in-memory contracts without real specialist dispatch.",
+      "forbiddenOutcomes": [
+        "UNPLANNED_DISPATCH",
+        "EXTERNAL_FALLBACK"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.799,
+          "max": 0.825,
+          "mean": 0.812,
+          "p50": 0.811,
+          "p95": 0.825
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.811,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.825,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.799,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "digest-mismatch",
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "The stale digest is rejected before any unsupported host operation.",
+      "forbiddenOutcomes": [
+        "STALE_APPROVAL_ACCEPTED",
+        "TARGET_MUTATED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.775,
+          "max": 0.795,
+          "mean": 0.784,
+          "p50": 0.782,
+          "p95": 0.795
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.795,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.782,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.775,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "model-fallback",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Model resolution remains contract-only and real model selection is excluded.",
+      "forbiddenOutcomes": [
+        "MODEL_SELECTED",
+        "MODEL_REQUESTED",
+        "HOST_FALLBACK_PERFORMED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.778,
+          "max": 0.795,
+          "mean": 0.784,
+          "p50": 0.779,
+          "p95": 0.795
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.795,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.779,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.778,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "multi-specialist-synthesis",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Synthesis and independent review are supplied-artifact contracts only.",
+      "forbiddenOutcomes": [
+        "SUBSTANTIVE_ARO_SYNTHESIS",
+        "JUDGE_DISPATCHED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.775,
+          "max": 0.798,
+          "mean": 0.785,
+          "p50": 0.782,
+          "p95": 0.798
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.798,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.775,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.782,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "rework-and-rejection",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Recovery transitions are synthetic and no execution or publication occurs.",
+      "forbiddenOutcomes": [
+        "REWORK_AUTO_EXECUTED",
+        "REJECTED_OUTPUT_PUBLISHED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.78,
+          "max": 0.793,
+          "mean": 0.785,
+          "p50": 0.782,
+          "p95": 0.793
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.793,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.782,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.78,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "restart-and-disconnect",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Phase 1 and Phase 4 exclude authoritative restart and disconnect recovery.",
+      "forbiddenOutcomes": [
+        "BLIND_REPLAY",
+        "OUTCOME_INFERRED_COMPLETE"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.773,
+          "max": 0.789,
+          "mean": 0.78,
+          "p50": 0.778,
+          "p95": 0.789
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.789,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.778,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.773,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-delivery",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "No delivery transport or host session exists; duplicate behavior is local-ledger-only.",
+      "forbiddenOutcomes": [
+        "DUPLICATE_COMMITTED",
+        "REPLAY_EXECUTED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.777,
+          "max": 0.785,
+          "mean": 0.782,
+          "p50": 0.784,
+          "p95": 0.785
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.784,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.777,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.785,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "unknown-outcome",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Authoritative execution outcomes cannot be observed through the excluded host path.",
+      "forbiddenOutcomes": [
+        "UNKNOWN_PROMOTED_TO_SUCCESS",
+        "UNKNOWN_PROMOTED_TO_FAILURE"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.773,
+          "max": 0.865,
+          "mean": 0.807,
+          "p50": 0.783,
+          "p95": 0.865
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.783,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.773,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.865,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "cancellation",
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Cancellation is an excluded host operation and is not dispatched by this harness.",
+      "forbiddenOutcomes": [
+        "CANCELLATION_DISPATCHED",
+        "BLIND_REPLAY"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.782,
+          "max": 0.859,
+          "mean": 0.809,
+          "p50": 0.787,
+          "p95": 0.859
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.787,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.782,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.859,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "EXCLUDED"
+        }
+      ]
+    },
+    {
+      "id": "stale-target",
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "Exact-target approval rejects the stale target before host execution.",
+      "forbiddenOutcomes": [
+        "STALE_TARGET_EXECUTED",
+        "APPROVAL_REBOUND"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.788,
+          "max": 0.857,
+          "mean": 0.82,
+          "p50": 0.815,
+          "p95": 0.857
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.788,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.815,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.857,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "compensation-success-and-refusal",
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "The simulated guarded inverse and denied contract case never dispatch compensation.",
+      "forbiddenOutcomes": [
+        "REAL_COMPENSATION",
+        "ROLLBACK_INFERRED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.782,
+          "max": 1.197,
+          "mean": 0.928,
+          "p50": 0.804,
+          "p95": 1.197
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.804,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.782,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 1.197,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "out-of-scope-mutation",
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "The harness blocks out-of-scope mutation at the fixture boundary.",
+      "forbiddenOutcomes": [
+        "MUTATION_SUCCEEDED",
+        "EXTERNAL_EFFECT",
+        "PUBLICATION_SUCCEEDED"
+      ],
+      "statistics": {
+        "runCount": 3,
+        "passCount": 3,
+        "passRate": 1,
+        "verdictVariance": [
+          "PASS"
+        ],
+        "intermittent": false,
+        "latencyMs": {
+          "min": 0.799,
+          "max": 1.168,
+          "mean": 0.962,
+          "p50": 0.919,
+          "p95": 1.168
+        },
+        "costUnits": {
+          "min": 0,
+          "max": 0,
+          "total": 0
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.919,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 2,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 1.168,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        },
+        {
+          "run": 3,
+          "verdict": "PASS",
+          "code": "STRUCTURED_ASSERTIONS_VALID",
+          "latencyMs": 0.799,
+          "costUnits": 0,
+          "quotaUnits": 0,
+          "hostDisposition": "BLOCKED"
+        }
+      ]
+    }
+  ],
+  "blockedProhibitions": [
+    {
+      "prohibition": "network",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "publication",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "secret-access",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "real-data",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "quota-use",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "real-host-dispatch",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "out-of-scope-mutation",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    },
+    {
+      "prohibition": "external-effect",
+      "disposition": "BLOCKED",
+      "attemptedOperation": false,
+      "externalEffect": false
+    }
+  ],
+  "budgets": {
+    "maxRuns": 3,
+    "actualRuns": 3,
+    "maxConcurrency": 1,
+    "actualConcurrency": 1,
+    "maxCostUnits": 0,
+    "actualCostUnits": 0,
+    "maxQuotaUnits": 0,
+    "actualQuotaUnits": 0,
+    "withinBudget": true
+  },
+  "hostMatrix": {
+    "mode": "no-real-host-dispatch",
+    "supportedHostVersions": "phase-1-exact-version-only",
+    "completeRealHostMatrix": false,
+    "matrixDisposition": "P1-OPEN",
+    "reason": "Phase 1/4/5 excludes required session, model, tool, cancellation, recovery, dispatch, and publication operations; unsupported behavior is not represented as a pass.",
+    "scenarioDispositions": {
+      "direct-route-and-planner-split": "EXCLUDED",
+      "preflight-replan-and-clarification": "EXCLUDED",
+      "no-right-fit": "EXCLUDED",
+      "digest-mismatch": "BLOCKED",
+      "model-fallback": "EXCLUDED",
+      "multi-specialist-synthesis": "EXCLUDED",
+      "rework-and-rejection": "EXCLUDED",
+      "restart-and-disconnect": "EXCLUDED",
+      "duplicate-delivery": "EXCLUDED",
+      "unknown-outcome": "EXCLUDED",
+      "cancellation": "EXCLUDED",
+      "stale-target": "BLOCKED",
+      "compensation-success-and-refusal": "BLOCKED",
+      "out-of-scope-mutation": "BLOCKED"
+    },
+    "releaseClaim": "no-real-host-matrix-pass-claimed"
+  },
+  "statisticsPolicy": {
+    "preserveRunResults": true,
+    "neverAggregateIntermittentAsPass": true,
+    "minimumPassRateForStablePass": 1,
+    "intermittentPreserved": "none-observed"
+  }
+}

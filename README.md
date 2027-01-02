@@ -51,11 +51,14 @@ npm run build
 npm test
 npm run phase7:verify
 npm run phase8:verify
+npm run phase11:verify
 ```
 
 `npm run test:host` runs the separately bounded host probe. See
 [architecture](docs/architecture.md) and the
 [production plan status](docs/production-plan/execution-progress.md).
+The Phase 11 command verifies only fixture-only contracts and emits redacted
+evidence; the real-host Regression Gate remains open.
 
 The published npm/extension payload is an explicit runtime allowlist:
 `package.json`, this README, `out/extension.js`,
