@@ -7,6 +7,61 @@
       "problemMatcher": "$tsc",
       "group": "build",
       "label": "npm: build"
+    },
+    {
+      "type": "process",
+      "label": "Aro: Package browser preview",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/node_modules/@vscode/vsce/vsce",
+        "package",
+        "--no-dependencies",
+        "--allow-missing-repository",
+        "--skip-license",
+        "--no-rewrite-relative-links",
+        "--out",
+        "${workspaceFolder}/.preview-current.vsix"
+      ],
+      "dependsOn": "npm: build",
+      "problemMatcher": []
+    },
+    {
+      "type": "process",
+      "label": "Aro: Install browser preview",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/scripts/browser-preview.mjs",
+        "install",
+        "${workspaceFolder}",
+        "${workspaceFolder}/.preview-current.vsix"
+      ],
+      "dependsOn": "Aro: Package browser preview",
+      "problemMatcher": []
+    },
+    {
+      "type": "process",
+      "label": "Aro: Start browser preview",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/scripts/browser-preview.mjs",
+        "serve",
+        "${workspaceFolder}"
+      ],
+      "dependsOn": "Aro: Install browser preview",
+      "dependsOrder": "sequence",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "aro-browser-preview",
+        "pattern": {
+          "regexp": "^\\[Aro Browser Preview\\] Error: (.*)$",
+          "message": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\[Aro Browser Preview\\] Starting readiness check",
+          "endsPattern": "^\\[Aro Browser Preview\\] Ready"
+        }
+      }
     }
   ]
 }

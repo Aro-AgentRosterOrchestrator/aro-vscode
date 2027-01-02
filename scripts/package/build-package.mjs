@@ -17,11 +17,14 @@ const runtimeAllowlist = [
   "out/control-plane-lifecycle.js",
   "out/routing-planner.js",
   "out/durable-lifecycle-ledger.js",
+  "out/route-readiness-model.js",
+  "out/route-readiness-view.js",
   "out/evidence.js",
   "out/probe-contract.js",
 ];
 const activationEvents = [
   "onCommand:aro.controlPlane.dryRun",
+  "onCommand:aro.routeReadiness.open",
   "onCommand:aro.probe.identity",
   "onCommand:aro.probe.boundary",
   "onCommand:aro.probe.capabilities",
@@ -124,7 +127,7 @@ async function inspectVsix(vsixPath) {
     packagedManifest.main !== "./out/extension.js" ||
     packagedManifest.browser !== undefined ||
     JSON.stringify(Object.keys(packagedManifest.contributes ?? {}).sort()) !==
-      JSON.stringify(["commands"])
+      JSON.stringify(["commands", "views"])
   ) {
     throw new Error("Packaged manifest extends the approved runtime/content entry points");
   }
@@ -132,7 +135,7 @@ async function inspectVsix(vsixPath) {
     JSON.stringify(packagedManifest.activationEvents) !==
     JSON.stringify(activationEvents)
   ) {
-    throw new Error("Packaged activation events differ from the approved command-only allowlist");
+    throw new Error("Packaged activation events differ from the approved command allowlist");
   }
   if (!packagedManifest.activationEvents.every((event) => event.startsWith("onCommand:"))) {
     throw new Error("Packaged manifest contains non-command activation");
@@ -143,8 +146,9 @@ async function inspectVsix(vsixPath) {
   if (
     JSON.stringify(contributedCommands) !==
     JSON.stringify(
-      packagedManifest.activationEvents.map((event) =>
-        event.slice("onCommand:".length)),
+      packagedManifest.activationEvents
+        .filter((event) => event.startsWith("onCommand:"))
+        .map((event) => event.slice("onCommand:".length)),
     )
   ) {
     throw new Error("Packaged commands and activation events do not match exactly");
@@ -200,6 +204,7 @@ async function packageOnce(candidatePath) {
       "package",
       "--no-dependencies",
       "--allow-missing-repository",
+      "--skip-license",
       "--no-rewrite-relative-links",
       "--out",
       candidatePath,

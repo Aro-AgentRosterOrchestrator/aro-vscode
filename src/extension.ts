@@ -47,6 +47,10 @@ import {
   type DispatchReadyAttempt,
   type DurableLifecycleErrorCode,
 } from "./durable-lifecycle-ledger";
+import {
+  RouteReadinessViewProvider,
+  type RouteReadinessRunResult,
+} from "./route-readiness-view";
 
 const PROBE_EXTENSION_ID = "aro-agent-roster-orchestrator.aro-vscode";
 const COPILOT_EXTENSION_ID = "GitHub.copilot-chat";
@@ -75,6 +79,70 @@ type DurableDispatchReadyDryRunResult =
       readonly costUnits: 0;
       readonly quotaUnits: 0;
     };
+
+type DispatchReadyFixtureSelection =
+  | {
+      readonly ok: true;
+      readonly input: unknown;
+      readonly commandArgument: unknown;
+      readonly fileName: string;
+    }
+  | {
+      readonly ok: false;
+      readonly fileName: string;
+      readonly reason: string;
+    }
+  | null;
+
+async function selectDispatchReadyFixture():
+  Promise<DispatchReadyFixtureSelection> {
+  const selection = await vscode.window.showOpenDialog({
+    canSelectFiles: true,
+    canSelectFolders: false,
+    canSelectMany: false,
+    filters: { JSON: ["json"] },
+    title: "Select Aro dispatch-ready input",
+  });
+  const file = selection?.[0];
+  if (file === undefined) return null;
+  const fileName = file.path.split("/").at(-1) ?? file.toString();
+  try {
+    const document = new TextDecoder().decode(
+      await vscode.workspace.fs.readFile(file),
+    );
+    const parsed: unknown = JSON.parse(document);
+    if (
+      isRecord(parsed) &&
+      Object.hasOwn(parsed, "input") &&
+      Object.hasOwn(parsed, "attempt") &&
+      isRecord(parsed.attempt)
+    ) {
+      return {
+        ok: true,
+        input: parsed.input,
+        commandArgument: {
+          input: parsed.input,
+          attempt: parsed.attempt,
+        },
+        fileName,
+      };
+    }
+    const input =
+      isRecord(parsed) && "input" in parsed ? parsed.input : parsed;
+    return {
+      ok: true,
+      input,
+      commandArgument: input,
+      fileName,
+    };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      fileName,
+      reason: error instanceof Error ? error.message : "Unknown file error",
+    };
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -1668,43 +1736,23 @@ export function activate(context: vscode.ExtensionContext): void {
         commandInput = commandInput.input;
       }
       if (commandInput === undefined) {
-        const selection = await vscode.window.showOpenDialog({
-          canSelectFiles: true,
-          canSelectFolders: false,
-          canSelectMany: false,
-          filters: { JSON: ["json"] },
-          title: "Select Aro dispatch-ready input",
-        });
-        const file = selection?.[0];
-        if (file === undefined) {
+        const selected = await selectDispatchReadyFixture();
+        if (selected === null) {
           return { ok: false, code: "INVALID_CONTRACT" };
         }
-
-        try {
-          const document = new TextDecoder().decode(
-            await vscode.workspace.fs.readFile(file),
-          );
-          const parsed: unknown = JSON.parse(document);
-          if (
-            isRecord(parsed) &&
-            Object.hasOwn(parsed, "input") &&
-            Object.hasOwn(parsed, "attempt") &&
-            isRecord(parsed.attempt)
-          ) {
-            suppliedAttempt =
-              parsed.attempt as unknown as DispatchReadyAttempt;
-            commandInput = parsed.input;
-          } else {
-            commandInput =
-              isRecord(parsed) && "input" in parsed ? parsed.input : parsed;
-          }
-        } catch (error: unknown) {
-          const reason =
-            error instanceof Error ? error.message : "Unknown file error";
+        if (!selected.ok) {
           void vscode.window.showErrorMessage(
-            `Aro could not read the selected JSON: ${reason}`,
+            `Aro could not read the selected JSON: ${selected.reason}`,
           );
           return { ok: false, code: "INVALID_CONTRACT" };
+        }
+        commandInput = selected.input;
+        if (
+          isRecord(selected.commandArgument) &&
+          Object.hasOwn(selected.commandArgument, "attempt")
+        ) {
+          suppliedAttempt =
+            selected.commandArgument.attempt as unknown as DispatchReadyAttempt;
         }
       }
 
@@ -1789,6 +1837,45 @@ export function activate(context: vscode.ExtensionContext): void {
         };
       }
       return result;
+    },
+  );
+  const routeReadinessProvider = new RouteReadinessViewProvider(
+    async (): Promise<RouteReadinessRunResult> => {
+      const selected = await selectDispatchReadyFixture();
+      if (selected === null) return { kind: "cancelled" };
+      if (!selected.ok) {
+        return {
+          kind: "error",
+          fileName: selected.fileName,
+          code: "INVALID_JSON",
+          detail: `Aro could not read the selected JSON: ${selected.reason}`,
+        };
+      }
+      const result =
+        await vscode.commands.executeCommand<DurableDispatchReadyDryRunResult>(
+          "aro.controlPlane.dryRun",
+          selected.commandArgument,
+        );
+      return {
+        kind: "result",
+        input: selected.input,
+        result,
+        fileName: selected.fileName,
+      };
+    },
+  );
+  const routeReadinessProviderDisposable =
+    vscode.window.registerWebviewViewProvider(
+      RouteReadinessViewProvider.viewType,
+      routeReadinessProvider,
+    );
+  const routeReadinessOpenDisposable = vscode.commands.registerCommand(
+    "aro.routeReadiness.open",
+    async (): Promise<void> => {
+      await vscode.commands.executeCommand("workbench.view.explorer");
+      await vscode.commands.executeCommand(
+        `${RouteReadinessViewProvider.viewType}.focus`,
+      );
     },
   );
   const identityDisposable = vscode.commands.registerCommand(
@@ -1914,6 +2001,8 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     output,
     controlPlaneDryRunDisposable,
+    routeReadinessProviderDisposable,
+    routeReadinessOpenDisposable,
     identityDisposable,
     boundaryDisposable,
     capabilitiesDisposable,

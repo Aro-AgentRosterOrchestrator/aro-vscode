@@ -1,6 +1,10 @@
 node_modules/
 .vscode-test/
 .task-temp/
+dist/
 docs/
 test/
 test-results/
+.preview-*/
+*.vsix
+*.log

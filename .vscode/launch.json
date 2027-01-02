@@ -15,6 +15,23 @@
       ],
       "preLaunchTask": "npm: build",
       "sourceMaps": true
+    },
+    {
+      "name": "Aro: Browser Preview",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/browser-preview.mjs",
+      "args": [
+        "open",
+        "${workspaceFolder}"
+      ],
+      "console": "internalConsole",
+      "serverReadyAction": {
+        "action": "openIntegratedBrowser",
+        "pattern": "\\[Aro Browser Preview\\] Ready URL: (https?://\\S+)",
+        "uriFormat": "%s"
+      },
+      "preLaunchTask": "Aro: Start browser preview"
     }
   ]
 }

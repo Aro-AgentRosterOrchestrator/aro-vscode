@@ -122,6 +122,8 @@ exports.run = async function run() {
       "utf8",
     ),
   );
+  const commands = await vscode.commands.getCommands(true);
+  assert.equal(commands.includes("aro.routeReadiness.open"), true);
   const firstDryRun = await vscode.commands.executeCommand(
     "aro.controlPlane.dryRun",
     dryRun.input,

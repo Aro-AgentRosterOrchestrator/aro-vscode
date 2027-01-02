@@ -12,6 +12,8 @@ const allowedExact = new Set([
   "out/control-plane-lifecycle.js",
   "out/routing-planner.js",
   "out/durable-lifecycle-ledger.js",
+  "out/route-readiness-model.js",
+  "out/route-readiness-view.js",
   "out/evidence.js",
   "out/probe-contract.js",
 ]);

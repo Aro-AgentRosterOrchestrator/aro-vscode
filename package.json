@@ -14,7 +14,9 @@
     "Other"
   ],
   "activationEvents": [
+    "onStartupFinished",
     "onCommand:aro.controlPlane.dryRun",
+    "onCommand:aro.routeReadiness.open",
     "onCommand:aro.probe.identity",
     "onCommand:aro.probe.boundary",
     "onCommand:aro.probe.capabilities",
@@ -34,6 +36,8 @@
     "out/control-plane-lifecycle.js",
     "out/routing-planner.js",
     "out/durable-lifecycle-ledger.js",
+    "out/route-readiness-model.js",
+    "out/route-readiness-view.js",
     "out/evidence.js",
     "out/probe-contract.js",
     "probe/versions.json"
@@ -43,6 +47,10 @@
       {
         "command": "aro.controlPlane.dryRun",
         "title": "Aro: Run Dispatch-Ready Dry Run"
+      },
+      {
+        "command": "aro.routeReadiness.open",
+        "title": "Aro: Open Route Readiness"
       },
       {
         "command": "aro.probe.identity",
@@ -84,7 +92,16 @@
         "command": "aro.probe.capture-host-observation-evidence",
         "title": "Aro: Capture Host Observations"
       }
-    ]
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "aro.routeReadiness",
+          "name": "Route Readiness",
+          "type": "webview"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.json",

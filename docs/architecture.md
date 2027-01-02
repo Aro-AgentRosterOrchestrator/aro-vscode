@@ -8,6 +8,14 @@
 approved `DispatchReady` result through `src/durable-lifecycle-ledger.ts`, and
 stops before dispatch.
 
+The contributed `aro.routeReadiness` Explorer webview is a read-only
+presentation adapter for that same command. It accepts one JSON fixture
+through VS Code's file picker and sends only an allowlisted message to the
+extension. The extension performs no UI-side dry-run calculation: it invokes
+`aro.controlPlane.dryRun`, maps the returned result for presentation, and keeps
+the strict persistence path unchanged. The webview uses a content-security
+policy, per-instance nonce, no remote resources, and the VS Code theme.
+
 `src/routing-planner.ts` performs conservative in-memory eligibility, graph
 planning, specialist-plan calculation, and bounded fallback. The route is
 direct only under exact structured checks; otherwise the result remains
@@ -40,7 +48,7 @@ commands are listed in `package.json`.
 
 ## Package boundary
 
-The packageable payload is the nine-file allowlist in the README. Distribution
+The packageable payload is the eleven-file allowlist in the README. Distribution
 verification checks the VSIX, lock graph, CycloneDX SBOM, integrity,
 provenance, and isolated VS Code 1.151.1 install/uninstall/reinstall behavior.
 Signing is unconfigured, publication is forbidden, and ledger continuity

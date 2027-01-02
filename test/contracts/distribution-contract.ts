@@ -7,13 +7,17 @@ const RUNTIME_ALLOWLIST = [
   "out/evidence.js",
   "out/extension.js",
   "out/probe-contract.js",
+  "out/route-readiness-model.js",
+  "out/route-readiness-view.js",
   "out/routing-planner.js",
   "package.json",
   "probe/versions.json",
 ] as const;
 
 const ACTIVATION_EVENTS = [
+  "onStartupFinished",
   "onCommand:aro.controlPlane.dryRun",
+  "onCommand:aro.routeReadiness.open",
   "onCommand:aro.probe.identity",
   "onCommand:aro.probe.boundary",
   "onCommand:aro.probe.capabilities",
