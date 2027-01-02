@@ -257,7 +257,7 @@ async function main() {
   );
   const sourceRevision = run(
     "git",
-    ["rev-parse", fixture.acceptanceBaseRevision],
+    ["rev-parse", "HEAD"],
   ).trim();
   const artifactStat = await fs.stat(artifactPath);
   const manifest = {

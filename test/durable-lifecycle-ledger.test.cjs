@@ -287,3 +287,117 @@ test("strict durable ledger schema validates persisted envelope", async () => {
     false,
   );
 });
+
+test("ledger backup is checksum-bound and restores safely into empty state", async () => {
+  const source = new MemoryStorage();
+  const target = new MemoryStorage();
+  await new DurableLifecycleLedger(source).append(
+    fixture.input,
+    approved(),
+    firstAttempt,
+  );
+  const exported = await new DurableLifecycleLedger(source).exportBackup();
+  assert.equal(exported.ok, true);
+  assert.match(exported.backup.integrity.checksum, /^[0-9a-f]{64}$/);
+
+  const restored = await new DurableLifecycleLedger(target).restoreBackup(
+    exported.backup,
+  );
+  assert.deepEqual(restored, {
+    ok: true,
+    restored: true,
+    disposition: "RESTORED",
+    eventCount: 1,
+  });
+  assert.deepEqual(
+    target.get(DURABLE_LIFECYCLE_STORAGE_KEY),
+    source.get(DURABLE_LIFECYCLE_STORAGE_KEY),
+  );
+  assert.deepEqual(
+    await new DurableLifecycleLedger(target).restoreBackup(exported.backup),
+    {
+      ok: true,
+      restored: false,
+      disposition: "ALREADY_CURRENT",
+      eventCount: 1,
+    },
+  );
+});
+
+test("backup corruption and divergent or later authoritative state are never overwritten", async () => {
+  const storage = new MemoryStorage();
+  const ledger = new DurableLifecycleLedger(storage);
+  const first = await ledger.append(fixture.input, approved(), firstAttempt);
+  assert.equal(first.ok, true);
+  const original = await ledger.exportBackup();
+  assert.equal(original.ok, true);
+
+  const changed = structuredClone(fixture.input);
+  changed.request.submittedAt = "2027-01-01T20:00:00Z";
+  changed.approval.approvedAt = "2027-01-01T20:01:00Z";
+  await ledger.append(changed, approved(changed), {
+    attemptId: "attempt-task-control-plane-001-2-cd34ef56ab12cd34",
+    attemptNumber: 2,
+    idempotencyKey: "idempotency-task-control-plane-001-2",
+  });
+  const later = structuredClone(
+    storage.get(DURABLE_LIFECYCLE_STORAGE_KEY),
+  );
+  assert.deepEqual(await ledger.restoreBackup(original.backup), {
+    ok: true,
+    restored: false,
+    disposition: "CURRENT_AHEAD",
+    eventCount: 2,
+  });
+  assert.deepEqual(storage.get(DURABLE_LIFECYCLE_STORAGE_KEY), later);
+
+  const corrupt = structuredClone(original.backup);
+  corrupt.ledger.events[0].attempt.snapshot.route.reason = "tampered";
+  assert.deepEqual(await ledger.restoreBackup(corrupt), {
+    ok: false,
+    code: "BACKUP_CORRUPT",
+  });
+  assert.deepEqual(storage.get(DURABLE_LIFECYCLE_STORAGE_KEY), later);
+
+  const divergentStorage = new MemoryStorage();
+  const divergentLedger = new DurableLifecycleLedger(divergentStorage);
+  const divergent = structuredClone(fixture.input);
+  divergent.request.constraints.push("divergent");
+  await divergentLedger.append(
+    divergent,
+    approved(divergent),
+    firstAttempt,
+  );
+  assert.deepEqual(
+    await divergentLedger.restoreBackup(original.backup),
+    { ok: false, code: "RESTORE_CONFLICT" },
+  );
+});
+
+test("concurrent append remains authoritative over an older restore", async () => {
+  const storage = new MemoryStorage();
+  const ledger = new DurableLifecycleLedger(storage);
+  await ledger.append(fixture.input, approved(), firstAttempt);
+  const older = await ledger.exportBackup();
+  assert.equal(older.ok, true);
+
+  const changed = structuredClone(fixture.input);
+  changed.request.constraints.push("concurrent-authoritative-state");
+  const append = ledger.append(changed, approved(changed), {
+    attemptId: "attempt-task-control-plane-001-2-cd34ef56ab12cd34",
+    attemptNumber: 2,
+    idempotencyKey: "idempotency-task-control-plane-001-2",
+  });
+  const restore = ledger.restoreBackup(older.backup);
+  assert.equal((await append).ok, true);
+  assert.deepEqual(await restore, {
+    ok: true,
+    restored: false,
+    disposition: "CURRENT_AHEAD",
+    eventCount: 2,
+  });
+  assert.equal(
+    storage.get(DURABLE_LIFECYCLE_STORAGE_KEY).integrity.eventCount,
+    2,
+  );
+});

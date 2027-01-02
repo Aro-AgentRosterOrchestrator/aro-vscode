@@ -53,6 +53,7 @@ npm run phase7:verify
 npm run phase8:verify
 npm run phase11:verify
 npm run phase12:verify
+npm run phase13:verify
 ```
 
 `npm run test:host` runs the separately bounded host probe. See
@@ -69,6 +70,16 @@ install/uninstall/reinstall transitions. P052 remains P1-open for ledger
 continuity and all version migration/recovery paths; signing is unsupported and
 publication is not authorized. The Phase 12 Distribution Gate therefore
 remains P1-open even though P051 and P053 supported scope is complete.
+
+Phase 13 adds a local exact-version startup guard, bounded zero-cost dry-run
+gate, and checksum-bound non-overwriting ledger backup/restore. Fault, timeout,
+corruption, drift, adversarial, load, and soak behavior is tested locally. The
+[Phase 13 acceptance record](docs/production-plan/phase-13-acceptance.md)
+remains P1/P2-open: rollback, downgrade, P044 operational validation, P050,
+P052, VAL-013, VAL-014, and the production gate are not proven. Operational
+documents are [draft/open runbooks](docs/operations/phase-13-runbooks.md).
+No production telemetry, support commitment, or production release is
+claimed.
 
 The published npm/extension payload is an explicit runtime allowlist:
 `package.json`, this README, `out/extension.js`,

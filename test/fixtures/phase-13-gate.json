@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "acceptanceBaseRevision": "4c6b276",
+  "verdict": "LOCAL-SUPPORTED-SCOPE / P1-P2-OPEN / RELEASE-FORBIDDEN",
+  "host": {
+    "vscodeVersion": "1.151.1",
+    "versionMatchPolicy": "exact",
+    "driftDisposition": "BLOCK_BEFORE_RUNTIME"
+  },
+  "items": {
+    "P054": "LOCAL-IMPLEMENTED / PRODUCTION-OPEN",
+    "P055": "LOCAL-IMPLEMENTED / PRODUCTION-OPEN",
+    "P056": "LOCAL-LOAD-SOAK-COMPLETE / ROLLBACK-DOWNGRADE-OPEN",
+    "P057": "DRAFT-OPEN",
+    "P058": "P1-OPEN",
+    "P059": "P2-OPEN",
+    "P060": "P1-OPEN",
+    "P061": "RELEASE-FORBIDDEN / P1-P2-OPEN"
+  },
+  "limits": {
+    "timeoutMs": 1000,
+    "maxConcurrency": 1,
+    "maxQueue": 4,
+    "maxCostUnits": 0,
+    "maxQuotaUnits": 0,
+    "maxRetries": 0
+  },
+  "backup": {
+    "source": "verified-durable-memento-ledger",
+    "algorithm": "sha256",
+    "exportContract": "CHECKSUM_BOUND",
+    "restorePolicy": "EMPTY_OR_CONTIGUOUS_FORWARD_ONLY",
+    "corruptionDisposition": "FAIL_CLOSED",
+    "laterStateDisposition": "NO_OVERWRITE",
+    "restoreEvidence": "LOCAL-PASS"
+  },
+  "hardeningEvidence": {
+    "fault": "LOCAL-PASS",
+    "timeout": "LOCAL-PASS",
+    "corruption": "LOCAL-PASS",
+    "drift": "LOCAL-PASS",
+    "adversarial": "LOCAL-PASS",
+    "load": "LOCAL-PASS",
+    "soak": "LOCAL-PASS",
+    "rollback": "NOT_EVIDENCED",
+    "downgrade": "NOT_EVIDENCED"
+  },
+  "releaseAudits": {
+    "P058": {
+      "classification": "P1-OPEN",
+      "openValidations": [
+        "VAL-001", "VAL-002", "VAL-003", "VAL-004", "VAL-005",
+        "VAL-006", "VAL-007", "VAL-008", "VAL-009", "VAL-010",
+        "VAL-011", "VAL-012", "VAL-013", "VAL-014", "VAL-015",
+        "VAL-026"
+      ],
+      "disposition": "NOT PASS"
+    },
+    "P059": {
+      "classification": "P2-OPEN",
+      "openValidations": [
+        "VAL-016", "VAL-017", "VAL-018", "VAL-019", "VAL-020",
+        "VAL-021", "VAL-022", "VAL-023", "VAL-024", "VAL-025"
+      ],
+      "disposition": "NOT PASS"
+    },
+    "P060": {
+      "classification": "P1-OPEN",
+      "disposition": "NOT PASS"
+    },
+    "P061": {
+      "classification": "RELEASE-FORBIDDEN",
+      "disposition": "NOT PASS"
+    }
+  },
+  "runbooks": {
+    "incident": "DRAFT-OPEN",
+    "disclosure": "DRAFT-OPEN",
+    "vulnerabilityResponse": "DRAFT-OPEN",
+    "escalation": "DRAFT-OPEN",
+    "support": "DRAFT-OPEN",
+    "serviceObjectives": "DRAFT-OPEN",
+    "rollbackNotice": "DRAFT-OPEN",
+    "downgradeNotice": "DRAFT-OPEN"
+  },
+  "telemetry": {
+    "productionCollection": false,
+    "contract": "SAFE-REDACTED-LOCAL-ONLY",
+    "mayChangePolicy": false,
+    "mayIncludeProtectedData": false
+  },
+  "prohibitions": {
+    "release": true,
+    "publication": true,
+    "externalEffects": true,
+    "productionTelemetry": true,
+    "costOrQuotaUse": true,
+    "retries": true
+  }
+}

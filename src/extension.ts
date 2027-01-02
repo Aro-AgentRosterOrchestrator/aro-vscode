@@ -36,8 +36,11 @@ import type {
   RedactionClass,
 } from "./evidence";
 import {
+  OperationalHardeningGate,
   runDispatchReadyDryRun,
+  validateSupportedHostVersion,
   type DispatchReadyDryRunResult,
+  type OperationalHardeningErrorCode,
 } from "./control-plane-lifecycle";
 import {
   DurableLifecycleLedger,
@@ -64,6 +67,13 @@ type DurableDispatchReadyDryRunResult =
   | {
       readonly ok: false;
       readonly code: DurableLifecycleErrorCode;
+    }
+  | {
+      readonly ok: false;
+      readonly code: OperationalHardeningErrorCode;
+      readonly retryCount: 0;
+      readonly costUnits: 0;
+      readonly quotaUnits: 0;
     };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -1627,7 +1637,14 @@ async function capturePhase1Batch(
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+  const startupGate = validateSupportedHostVersion(vscode.version);
+  if (!startupGate.ok) {
+    throw new Error(
+      `Aro activation is blocked: VS Code ${vscode.version} is unsupported; exactly 1.151.1 is required`,
+    );
+  }
   const output = vscode.window.createOutputChannel("Aro Host Probe");
+  const hardeningGate = new OperationalHardeningGate(vscode.version);
   const durableLifecycleLedger = new DurableLifecycleLedger(
     context.workspaceState,
   );
@@ -1689,7 +1706,12 @@ export function activate(context: vscode.ExtensionContext): void {
         }
       }
 
-      const result = runDispatchReadyDryRun(commandInput);
+      const guarded = await hardeningGate.execute((signal) => {
+        if (signal.aborted) throw new Error("Operation cancelled");
+        return runDispatchReadyDryRun(commandInput);
+      });
+      if (!guarded.ok) return guarded;
+      const result = guarded.value;
       let persistence:
         | {
             readonly schema: "aro-durable-lifecycle-append";

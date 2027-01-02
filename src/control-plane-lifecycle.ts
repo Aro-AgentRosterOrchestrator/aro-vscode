@@ -12,6 +12,235 @@ import {
 
 export const CONTROL_PLANE_SCHEMA_VERSION = 1 as const;
 export const DISPATCH_READY_APPROVAL_SCOPE = "prepare-route-to-dispatch-ready";
+export const SUPPORTED_VSCODE_VERSION = "1.151.1" as const;
+export const PHASE13_OPERATION_LIMITS = Object.freeze({
+  timeoutMs: 1_000,
+  maxConcurrency: 1,
+  maxQueue: 4,
+  maxCostUnits: 0,
+  maxQuotaUnits: 0,
+  maxRetries: 0,
+});
+
+export type OperationalHardeningErrorCode =
+  | "HOST_VERSION_UNSUPPORTED"
+  | "DEGRADED_MODE"
+  | "QUEUE_FULL"
+  | "OPERATION_TIMEOUT"
+  | "OPERATION_FAILED";
+
+export type OperationalHardeningResult<T> =
+  | { readonly ok: true; readonly value: T }
+  | {
+      readonly ok: false;
+      readonly code: OperationalHardeningErrorCode;
+      readonly retryCount: 0;
+      readonly costUnits: 0;
+      readonly quotaUnits: 0;
+    };
+
+export interface OperationalHardeningLimits {
+  readonly timeoutMs: number;
+  readonly maxConcurrency: number;
+  readonly maxQueue: number;
+  readonly maxCostUnits: 0;
+  readonly maxQuotaUnits: 0;
+  readonly maxRetries: 0;
+}
+
+interface QueuedOperation {
+  readonly operation: (signal: AbortSignal) => unknown | PromiseLike<unknown>;
+  readonly resolve: (value: OperationalHardeningResult<unknown>) => void;
+}
+
+export function validateSupportedHostVersion(
+  observedVersion: string,
+):
+  | { readonly ok: true }
+  | { readonly ok: false; readonly code: "HOST_VERSION_UNSUPPORTED" } {
+  return observedVersion === SUPPORTED_VSCODE_VERSION
+    ? { ok: true }
+    : { ok: false, code: "HOST_VERSION_UNSUPPORTED" };
+}
+
+function hardeningFailure(
+  code: OperationalHardeningErrorCode,
+): Extract<
+  OperationalHardeningResult<never>,
+  { readonly ok: false }
+> {
+  return {
+    ok: false,
+    code,
+    retryCount: 0,
+    costUnits: 0,
+    quotaUnits: 0,
+  };
+}
+
+export class OperationalHardeningGate {
+  private active = 0;
+  private degraded = false;
+  private readonly queue: QueuedOperation[] = [];
+
+  public constructor(
+    private readonly observedHostVersion: string,
+    private readonly limits: OperationalHardeningLimits =
+      PHASE13_OPERATION_LIMITS,
+  ) {
+    if (
+      !Number.isInteger(limits.timeoutMs) ||
+      limits.timeoutMs < 1 ||
+      limits.timeoutMs > PHASE13_OPERATION_LIMITS.timeoutMs ||
+      !Number.isInteger(limits.maxConcurrency) ||
+      limits.maxConcurrency < 1 ||
+      limits.maxConcurrency > PHASE13_OPERATION_LIMITS.maxConcurrency ||
+      !Number.isInteger(limits.maxQueue) ||
+      limits.maxQueue < 1 ||
+      limits.maxQueue > PHASE13_OPERATION_LIMITS.maxQueue ||
+      limits.maxCostUnits !== 0 ||
+      limits.maxQuotaUnits !== 0 ||
+      limits.maxRetries !== 0
+    ) {
+      throw new Error("Operational limits exceed the Phase 13 safety ceiling");
+    }
+  }
+
+  public execute<T>(
+    operation: (signal: AbortSignal) => T | PromiseLike<T>,
+  ): Promise<OperationalHardeningResult<T>> {
+    if (!validateSupportedHostVersion(this.observedHostVersion).ok) {
+      return Promise.resolve(
+        hardeningFailure("HOST_VERSION_UNSUPPORTED"),
+      );
+    }
+    if (this.degraded) {
+      return Promise.resolve(hardeningFailure("DEGRADED_MODE"));
+    }
+    if (
+      this.active >= this.limits.maxConcurrency &&
+      this.queue.length >= this.limits.maxQueue
+    ) {
+      return Promise.resolve(hardeningFailure("QUEUE_FULL"));
+    }
+
+    return new Promise<OperationalHardeningResult<T>>((resolve) => {
+      this.queue.push({
+        operation,
+        resolve: (value) =>
+          resolve(value as OperationalHardeningResult<T>),
+      });
+      this.pump();
+    });
+  }
+
+  public mode(): "active" | "degraded" {
+    return this.degraded ? "degraded" : "active";
+  }
+
+  private pump(): void {
+    while (
+      !this.degraded &&
+      this.active < this.limits.maxConcurrency &&
+      this.queue.length > 0
+    ) {
+      const next = this.queue.shift();
+      if (next === undefined) return;
+      this.active += 1;
+      void this.run(next);
+    }
+  }
+
+  private async run(item: QueuedOperation): Promise<void> {
+    const controller = new AbortController();
+    let releaseAfterFailure = false;
+    let operationPromise: Promise<unknown>;
+    const startedAt = Date.now();
+    let timedOut = false;
+    let resolveTimeout:
+      | ((value: { readonly kind: "timeout" }) => void)
+      | undefined;
+    const timeoutOutcome =
+      new Promise<{ readonly kind: "timeout" }>((resolve) => {
+        resolveTimeout = resolve;
+      });
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      resolveTimeout?.({ kind: "timeout" });
+      controller.abort();
+    }, this.limits.timeoutMs);
+    try {
+      operationPromise = Promise.resolve(item.operation(controller.signal));
+    } catch {
+      clearTimeout(timeout);
+      this.degraded = true;
+      this.active -= 1;
+      item.resolve(hardeningFailure("OPERATION_FAILED"));
+      for (const queued of this.queue.splice(0)) {
+        queued.resolve(hardeningFailure("DEGRADED_MODE"));
+      }
+      this.pump();
+      return;
+    }
+
+    const elapsedAfterStart = Date.now() - startedAt;
+    if (timedOut || elapsedAfterStart >= this.limits.timeoutMs) {
+      clearTimeout(timeout);
+      this.degraded = true;
+      releaseAfterFailure = true;
+      controller.abort();
+      item.resolve(hardeningFailure("OPERATION_TIMEOUT"));
+      for (const queued of this.queue.splice(0)) {
+        queued.resolve(hardeningFailure("DEGRADED_MODE"));
+      }
+      void operationPromise.then(
+        () => this.releaseAfterTimeout(),
+        () => this.releaseAfterTimeout(),
+      );
+      return;
+    }
+
+    const settled = operationPromise.then(
+      (value) => ({ kind: "success" as const, value }),
+      () => ({ kind: "failed" as const }),
+    );
+    const timed = await Promise.race([
+      settled,
+      timeoutOutcome,
+    ]);
+    clearTimeout(timeout);
+
+    if (timed.kind === "timeout") {
+      this.degraded = true;
+      releaseAfterFailure = true;
+      controller.abort();
+      item.resolve(hardeningFailure("OPERATION_TIMEOUT"));
+      for (const queued of this.queue.splice(0)) {
+        queued.resolve(hardeningFailure("DEGRADED_MODE"));
+      }
+      void operationPromise.then(
+        () => this.releaseAfterTimeout(),
+        () => this.releaseAfterTimeout(),
+      );
+    } else if (timed.kind === "failed") {
+      this.degraded = true;
+      item.resolve(hardeningFailure("OPERATION_FAILED"));
+      for (const queued of this.queue.splice(0)) {
+        queued.resolve(hardeningFailure("DEGRADED_MODE"));
+      }
+    } else {
+      item.resolve({ ok: true, value: timed.value });
+    }
+    if (!releaseAfterFailure) {
+      this.active -= 1;
+      this.pump();
+    }
+  }
+
+  private releaseAfterTimeout(): void {
+    this.active -= 1;
+  }
+}
 
 export const GOVERNED_DOMAINS = [
   "Product",

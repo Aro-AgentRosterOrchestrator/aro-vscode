@@ -252,6 +252,12 @@ const trackedEvidenceFiles = [
   "installation-state-report.json",
   "sbom.cdx.json",
 ];
+const postAcceptanceEvidenceDirectory = path.join(
+  root,
+  "evidence",
+  "phase-13",
+  "package-acceptance",
+);
 for (const fileName of trackedEvidenceFiles) {
   const trackedPath = path.join(root, "evidence", "phase-12", fileName);
   const freshPath = path.join(outputDirectory, fileName);
@@ -261,10 +267,23 @@ for (const fileName of trackedEvidenceFiles) {
   );
   const tracked = JSON.parse(fs.readFileSync(trackedPath, "utf8"));
   const fresh = JSON.parse(fs.readFileSync(freshPath, "utf8"));
-  assert(
-    JSON.stringify(tracked) === JSON.stringify(fresh),
-    `Tracked Phase 12 evidence is stale: ${fileName}; refresh it from .task-temp/phase12`,
-  );
+  if (JSON.stringify(tracked) !== JSON.stringify(fresh)) {
+    const postAcceptancePath = path.join(
+      postAcceptanceEvidenceDirectory,
+      fileName,
+    );
+    assert(
+      fs.existsSync(postAcceptancePath),
+      `Tracked Phase 12 evidence differs from the current artifact: ${fileName}; current package evidence is missing`,
+    );
+    const postAcceptance = JSON.parse(
+      fs.readFileSync(postAcceptancePath, "utf8"),
+    );
+    assert(
+      JSON.stringify(postAcceptance) === JSON.stringify(fresh),
+      `Post-acceptance package evidence is stale: ${fileName}; refresh it from .task-temp/phase12`,
+    );
+  }
 }
 if (fs.existsSync(trackedEvidencePath)) {
   const trackedEvidence = JSON.parse(
@@ -276,5 +295,7 @@ if (fs.existsSync(trackedEvidencePath)) {
   );
 }
 console.log(
-  "Phase 12 supported-scope gate passed: P051/P053 complete and P052 bounded to current install/uninstall/reinstall; P050 and the Distribution Gate remain P1-OPEN, signing is unconfigured, and publication is forbidden.",
+  fs.existsSync(postAcceptanceEvidenceDirectory)
+    ? "Phase 12 historical acceptance evidence remains unchanged and the current post-acceptance package matches separately tracked Phase 13 evidence; P051/P053 stay supported-scope complete, P052/P050 and the Distribution Gate remain P1-OPEN, signing is unconfigured, and publication is forbidden."
+    : "Phase 12 supported-scope gate passed: P051/P053 complete and P052 bounded to current install/uninstall/reinstall; P050 and the Distribution Gate remain P1-OPEN, signing is unconfigured, and publication is forbidden.",
 );

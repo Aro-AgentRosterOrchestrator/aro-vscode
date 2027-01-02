@@ -518,6 +518,24 @@ The future gate sequence and its required evidence remain:
   state evidence, broader trust controls, and separate publication
   authorization remain incomplete.
 
+## P054-P061 - Phase 13 local hardening and open Production Gate
+
+- **Status:** local supported scope is recorded under the
+  [Phase 13 acceptance record](phase-13-acceptance.md) at base `4c6b276`;
+  P1/P2 and release remain open, and the Production Gate is forbidden.
+- **P054/P055:** exact-host startup blocking, a bounded one-concurrency/four-
+  queue local gate, zero quota/cost/retries, and checksum-bound non-overwriting
+  ledger backup/restore are implemented. Fault, timeout, drift, corruption, and
+  adversarial tests pass locally.
+- **P056:** local load/soak tests pass. Rollback and downgrade remain
+  `NOT_EVIDENCED`; local tests do not close P050 or P052.
+- **P057:** incident, disclosure, vulnerability, escalation, support,
+  objectives, rollback, and downgrade runbooks are draft/open.
+- **P058-P061:** P1 and P2 evidence audits, production configuration, and
+  release readiness are `NOT PASS`. P050, P052, P044 operational evidence,
+  VAL-013, VAL-014, and the Distribution Gate remain open. Production telemetry
+  is not implemented and publication is forbidden.
+
 ## Portable Phase 1 evidence
 
 Closure verification uses the sanitized archive tracked under `evidence/phase-1/`

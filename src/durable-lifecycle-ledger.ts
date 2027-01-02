@@ -27,7 +27,9 @@ export type DurableLifecycleErrorCode =
   | "STALE_ATTEMPT"
   | "IDEMPOTENCY_CONFLICT"
   | "IDENTITY_CONFLICT"
-  | "PERSISTENCE_FAILED";
+  | "PERSISTENCE_FAILED"
+  | "BACKUP_CORRUPT"
+  | "RESTORE_CONFLICT";
 
 export interface DurableLifecycleStorage {
   get<T>(key: string): T | undefined;
@@ -88,6 +90,16 @@ export interface DurableLifecycleEnvelope {
     readonly algorithm: "sha256";
     readonly eventCount: number;
     readonly headChecksum: string;
+  };
+}
+
+export interface DurableLifecycleBackup {
+  readonly schema: "aro-durable-lifecycle-backup";
+  readonly schemaVersion: 1;
+  readonly ledger: DurableLifecycleEnvelope;
+  readonly integrity: {
+    readonly algorithm: "sha256";
+    readonly checksum: string;
   };
 }
 
@@ -186,6 +198,19 @@ function sameIdentity(
   right: DurableLifecycleIdentity,
 ): boolean {
   return canonicalJson(left) === canonicalJson(right);
+}
+
+function ledgerIsPrefix(
+  earlier: DurableLifecycleEnvelope,
+  later: DurableLifecycleEnvelope,
+): boolean {
+  return (
+    earlier.events.length <= later.events.length &&
+    earlier.events.every(
+      (event, index) =>
+        canonicalJson(event) === canonicalJson(later.events[index]),
+    )
+  );
 }
 
 type ApprovedDispatchReadyResult = Extract<
@@ -434,19 +459,9 @@ export class DurableLifecycleLedger {
     calculation: DispatchReadyDryRunResult,
     suppliedAttempt?: DispatchReadyAttempt,
   ): Promise<DurableLifecycleAppendResult> {
-    const storageKey = this.storage as object;
-    const pending = storageQueues.get(storageKey) ?? Promise.resolve();
-    const operation = pending.then(() =>
+    return this.serialize(() =>
       this.appendSerialized(input, calculation, suppliedAttempt),
     );
-    storageQueues.set(
-      storageKey,
-      operation.then(
-      () => undefined,
-      () => undefined,
-      ),
-    );
-    return operation;
   }
 
   private async appendSerialized(
@@ -636,5 +651,162 @@ export class DurableLifecycleLedger {
     } catch {
       return failure("PERSISTENCE_FAILED");
     }
+  }
+
+  public async exportBackup(): Promise<
+    | { readonly ok: true; readonly backup: DurableLifecycleBackup }
+    | { readonly ok: false; readonly code: DurableLifecycleErrorCode }
+  > {
+    return this.serialize(() => this.exportBackupSerialized());
+  }
+
+  private async exportBackupSerialized(): Promise<
+    | { readonly ok: true; readonly backup: DurableLifecycleBackup }
+    | { readonly ok: false; readonly code: DurableLifecycleErrorCode }
+  > {
+    const inspection = await this.inspect();
+    if (!inspection.ok) return inspection;
+    return {
+      ok: true,
+      backup: {
+        schema: "aro-durable-lifecycle-backup",
+        schemaVersion: 1,
+        ledger: inspection.envelope,
+        integrity: {
+          algorithm: "sha256",
+          checksum: await sha256Hex(canonicalJson(inspection.envelope)),
+        },
+      },
+    };
+  }
+
+  public async restoreBackup(
+    value: unknown,
+  ): Promise<
+    | {
+        readonly ok: true;
+        readonly restored: boolean;
+        readonly disposition:
+          | "RESTORED"
+          | "ALREADY_CURRENT"
+          | "CURRENT_AHEAD";
+        readonly eventCount: number;
+      }
+    | { readonly ok: false; readonly code: DurableLifecycleErrorCode }
+  > {
+    return this.serialize(() => this.restoreBackupSerialized(value));
+  }
+
+  private async restoreBackupSerialized(
+    value: unknown,
+  ): Promise<
+    | {
+        readonly ok: true;
+        readonly restored: boolean;
+        readonly disposition:
+          | "RESTORED"
+          | "ALREADY_CURRENT"
+          | "CURRENT_AHEAD";
+        readonly eventCount: number;
+      }
+    | { readonly ok: false; readonly code: DurableLifecycleErrorCode }
+  > {
+    const validatedBackup = await this.validateBackup(value);
+    if (!validatedBackup.ok) return validatedBackup;
+    const backup = validatedBackup.backup;
+    const inspection = await this.inspect();
+    if (!inspection.ok) {
+      return inspection;
+    }
+    const current = inspection.envelope;
+    const serializedCurrent = canonicalJson(current);
+    const serializedBackup = canonicalJson(backup.ledger);
+    if (serializedCurrent === serializedBackup) {
+      return {
+        ok: true,
+        restored: false,
+        disposition: "ALREADY_CURRENT",
+        eventCount: current.events.length,
+      };
+    }
+    if (ledgerIsPrefix(backup.ledger, current)) {
+      return {
+        ok: true,
+        restored: false,
+        disposition: "CURRENT_AHEAD",
+        eventCount: current.events.length,
+      };
+    }
+    if (!ledgerIsPrefix(current, backup.ledger)) {
+      return failure("RESTORE_CONFLICT");
+    }
+    try {
+      await this.storage.update(
+        DURABLE_LIFECYCLE_STORAGE_KEY,
+        backup.ledger,
+      );
+    } catch {
+      return failure("PERSISTENCE_FAILED");
+    }
+    return {
+      ok: true,
+      restored: true,
+      disposition: "RESTORED",
+      eventCount: backup.ledger.events.length,
+    };
+  }
+
+  private async validateBackup(
+    value: unknown,
+  ): Promise<
+    | { readonly ok: true; readonly backup: DurableLifecycleBackup }
+    | { readonly ok: false; readonly code: DurableLifecycleErrorCode }
+  > {
+    if (
+      !isRecord(value) ||
+      !exactKeys(value, ["schema", "schemaVersion", "ledger", "integrity"]) ||
+      value.schema !== "aro-durable-lifecycle-backup" ||
+      value.schemaVersion !== 1 ||
+      !isRecord(value.integrity) ||
+      !exactKeys(value.integrity, ["algorithm", "checksum"]) ||
+      value.integrity.algorithm !== "sha256" ||
+      !HASH.test(String(value.integrity.checksum))
+    ) {
+      return failure("BACKUP_CORRUPT");
+    }
+    const ledgerValidation = await validateEnvelope(value.ledger);
+    if (
+      !ledgerValidation.ok ||
+      (await sha256Hex(canonicalJson(ledgerValidation.envelope))) !==
+        value.integrity.checksum
+    ) {
+      return failure("BACKUP_CORRUPT");
+    }
+    return {
+      ok: true,
+      backup: {
+        schema: "aro-durable-lifecycle-backup",
+        schemaVersion: 1,
+        ledger: ledgerValidation.envelope,
+        integrity: {
+          algorithm: "sha256",
+          checksum: value.integrity.checksum as string,
+        },
+      },
+    };
+  }
+
+  private serialize<T>(operation: () => Promise<T>): Promise<T> {
+    const storageKey = this.storage as object;
+    const pending = storageQueues.get(storageKey) ?? Promise.resolve();
+    const current = pending.then(operation);
+    storageQueues.set(
+      storageKey,
+      current.then(
+        () => undefined,
+        () => undefined,
+      ),
+    );
+    return current;
   }
 }

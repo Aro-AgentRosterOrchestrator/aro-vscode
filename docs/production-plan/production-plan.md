@@ -1033,6 +1033,12 @@ must not be marked PASS.
 
 ## Phase 13 — Production hardening
 
+The local Phase 13 supported-scope record is tracked at acceptance base
+`4c6b276` by [phase-13-acceptance.md](phase-13-acceptance.md). It does not close
+P050, P052, P044, VAL-013, VAL-014, the Distribution Gate, or the Production
+Gate. P054/P055 have local implementations, P056 has local load/soak evidence
+only, P057 is draft/open, and P058-P061 are NOT PASS. Release remains forbidden.
+
 ### Objective
 
 Prove safe operational behavior under failure, load, drift, corruption,
