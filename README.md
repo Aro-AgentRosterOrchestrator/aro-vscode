@@ -52,6 +52,7 @@ npm test
 npm run phase7:verify
 npm run phase8:verify
 npm run phase11:verify
+npm run phase12:verify
 ```
 
 `npm run test:host` runs the separately bounded host probe. See
@@ -59,6 +60,15 @@ npm run phase11:verify
 [production plan status](docs/production-plan/execution-progress.md).
 The Phase 11 command verifies only fixture-only contracts and emits redacted
 evidence; the real-host Regression Gate remains open.
+
+`npm run package:vsix` produces the byte-reproducible, unsigned local VSIX
+under `.task-temp/phase12/`. `npm run phase12:verify` additionally validates the
+exact payload and manifest boundary, locked CycloneDX SBOM, integrity and
+provenance manifest, release-claim evidence, and isolated VS Code 1.151.1
+install/uninstall/reinstall transitions. P052 remains P1-open for ledger
+continuity and all version migration/recovery paths; signing is unsupported and
+publication is not authorized. The Phase 12 Distribution Gate therefore
+remains P1-open even though P051 and P053 supported scope is complete.
 
 The published npm/extension payload is an explicit runtime allowlist:
 `package.json`, this README, `out/extension.js`,
