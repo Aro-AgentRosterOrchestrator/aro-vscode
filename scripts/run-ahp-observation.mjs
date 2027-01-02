@@ -25,7 +25,7 @@ const root = path.resolve(scriptDirectory, "..");
 const evidenceDirectory = path.join(
   root,
   "test-results",
-  "phase-1",
+  "host-observation",
   "ahp-observation-vscode-1.151.1",
 );
 const configPath = path.join(root, "config", "ahp-observation.example.json");

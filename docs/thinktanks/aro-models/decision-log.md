@@ -55,7 +55,7 @@ An agent without a declared restriction follows normal model policy.
 Aro does not request ratings. Explicit user comments become candidate evidence.
 Silence is not feedback, and intensity does not replace attribution.
 
-### Policy changes remain human-gated
+### Policy changes remain human-controlled
 
 Benchmarks, production evidence, and feedback may recommend a model-policy
 change, but never apply it silently.

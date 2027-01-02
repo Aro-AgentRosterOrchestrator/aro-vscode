@@ -2,8 +2,8 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 const {
-  OperationalHardeningGate,
-  PHASE13_OPERATION_LIMITS,
+  OperationalGuard,
+  OPERATION_LIMITS,
   validateSupportedHostVersion,
 } = require("../out/control-plane-lifecycle");
 
@@ -24,7 +24,7 @@ test("host drift is detected exactly before operation startup", async () => {
       code: "HOST_VERSION_UNSUPPORTED",
     });
     let calls = 0;
-    const result = await new OperationalHardeningGate(
+    const result = await new OperationalGuard(
       version,
       fastLimits,
     ).execute(() => {
@@ -37,16 +37,16 @@ test("host drift is detected exactly before operation startup", async () => {
 });
 
 test("concurrency and queue are bounded and overload consumes no quota", async () => {
-  const gate = new OperationalHardeningGate("1.151.1", fastLimits);
+  const contract = new OperationalGuard("1.151.1", fastLimits);
   let release;
   const blocker = new Promise((resolve) => {
     release = resolve;
   });
-  const active = gate.execute(() => blocker);
+  const active = contract.execute(() => blocker);
   const queued = Array.from({ length: 4 }, (_, index) =>
-    gate.execute(() => index),
+    contract.execute(() => index),
   );
-  const overload = await gate.execute(() => "forbidden");
+  const overload = await contract.execute(() => "forbidden");
   assert.deepEqual(overload, {
     ok: false,
     code: "QUEUE_FULL",
@@ -60,10 +60,10 @@ test("concurrency and queue are bounded and overload consumes no quota", async (
 });
 
 test("timeouts abort, degrade, clear queue, and never retry", async () => {
-  const gate = new OperationalHardeningGate("1.151.1", fastLimits);
+  const contract = new OperationalGuard("1.151.1", fastLimits);
   let calls = 0;
   let aborted = false;
-  const timeout = await gate.execute((signal) =>
+  const timeout = await contract.execute((signal) =>
     new Promise((resolve) => {
       calls += 1;
       signal.addEventListener("abort", () => {
@@ -81,8 +81,8 @@ test("timeouts abort, degrade, clear queue, and never retry", async () => {
   });
   assert.equal(calls, 1);
   assert.equal(aborted, true);
-  assert.equal(gate.mode(), "degraded");
-  assert.deepEqual(await gate.execute(() => "retry"), {
+  assert.equal(contract.mode(), "degraded");
+  assert.deepEqual(await contract.execute(() => "retry"), {
     ok: false,
     code: "DEGRADED_MODE",
     retryCount: 0,
@@ -92,8 +92,8 @@ test("timeouts abort, degrade, clear queue, and never retry", async () => {
 });
 
 test("synchronous timeout overruns are detected and never reported as success", async () => {
-  const gate = new OperationalHardeningGate("1.151.1", fastLimits);
-  const result = await gate.execute(() => {
+  const contract = new OperationalGuard("1.151.1", fastLimits);
+  const result = await contract.execute(() => {
     const deadline = Date.now() + fastLimits.timeoutMs + 20;
     while (Date.now() < deadline) {
       // Synchronous work cannot be preempted, but completion must not bypass the deadline.
@@ -107,33 +107,33 @@ test("synchronous timeout overruns are detected and never reported as success", 
     costUnits: 0,
     quotaUnits: 0,
   });
-  assert.equal(gate.mode(), "degraded");
+  assert.equal(contract.mode(), "degraded");
 });
 
 test("faults fail closed without retry and adversarial limits are rejected", async () => {
-  const gate = new OperationalHardeningGate("1.151.1", fastLimits);
+  const contract = new OperationalGuard("1.151.1", fastLimits);
   let calls = 0;
-  const failed = await gate.execute(() => {
+  const failed = await contract.execute(() => {
     calls += 1;
     throw new Error("injected");
   });
   assert.equal(failed.code, "OPERATION_FAILED");
   assert.equal(calls, 1);
   assert.equal(failed.retryCount, 0);
-  assert.equal(gate.mode(), "degraded");
+  assert.equal(contract.mode(), "degraded");
 
   assert.throws(
     () =>
-      new OperationalHardeningGate("1.151.1", {
-        ...PHASE13_OPERATION_LIMITS,
+      new OperationalGuard("1.151.1", {
+        ...OPERATION_LIMITS,
         maxRetries: 1,
       }),
     /safety ceiling/,
   );
   assert.throws(
     () =>
-      new OperationalHardeningGate("1.151.1", {
-        ...PHASE13_OPERATION_LIMITS,
+      new OperationalGuard("1.151.1", {
+        ...OPERATION_LIMITS,
         timeoutMs: 1_001,
       }),
     /safety ceiling/,

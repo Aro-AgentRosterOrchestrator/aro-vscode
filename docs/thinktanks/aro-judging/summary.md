@@ -38,7 +38,7 @@ The default scale is:
 - **3:** complete for intended scope
 - **4:** complete and independently verifiable
 
-An optional normalized aggregate may be derived for like-for-like metrics, but
+An optional normalized combined may be derived for like-for-like metrics, but
 comparisons remain segmented by output type, domain, role, and task class.
 
 Judge disagreement requires resolution when verdicts conflict, a critical

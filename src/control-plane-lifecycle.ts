@@ -13,7 +13,7 @@ import {
 export const CONTROL_PLANE_SCHEMA_VERSION = 1 as const;
 export const DISPATCH_READY_APPROVAL_SCOPE = "prepare-route-to-dispatch-ready";
 export const SUPPORTED_VSCODE_VERSION = "1.151.1" as const;
-export const PHASE13_OPERATION_LIMITS = Object.freeze({
+export const OPERATION_LIMITS = Object.freeze({
   timeoutMs: 1_000,
   maxConcurrency: 1,
   maxQueue: 4,
@@ -78,7 +78,7 @@ function hardeningFailure(
   };
 }
 
-export class OperationalHardeningGate {
+export class OperationalGuard {
   private active = 0;
   private degraded = false;
   private readonly queue: QueuedOperation[] = [];
@@ -86,23 +86,23 @@ export class OperationalHardeningGate {
   public constructor(
     private readonly observedHostVersion: string,
     private readonly limits: OperationalHardeningLimits =
-      PHASE13_OPERATION_LIMITS,
+      OPERATION_LIMITS,
   ) {
     if (
       !Number.isInteger(limits.timeoutMs) ||
       limits.timeoutMs < 1 ||
-      limits.timeoutMs > PHASE13_OPERATION_LIMITS.timeoutMs ||
+      limits.timeoutMs > OPERATION_LIMITS.timeoutMs ||
       !Number.isInteger(limits.maxConcurrency) ||
       limits.maxConcurrency < 1 ||
-      limits.maxConcurrency > PHASE13_OPERATION_LIMITS.maxConcurrency ||
+      limits.maxConcurrency > OPERATION_LIMITS.maxConcurrency ||
       !Number.isInteger(limits.maxQueue) ||
       limits.maxQueue < 1 ||
-      limits.maxQueue > PHASE13_OPERATION_LIMITS.maxQueue ||
+      limits.maxQueue > OPERATION_LIMITS.maxQueue ||
       limits.maxCostUnits !== 0 ||
       limits.maxQuotaUnits !== 0 ||
       limits.maxRetries !== 0
     ) {
-      throw new Error("Operational limits exceed the Phase 13 safety ceiling");
+      throw new Error("Operational limits exceed the Operational hardening safety ceiling");
     }
   }
 

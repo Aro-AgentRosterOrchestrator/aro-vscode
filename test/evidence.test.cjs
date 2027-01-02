@@ -7,8 +7,8 @@ const { pathToFileURL } = require("node:url");
 
 const {
   APPROVED_VERSIONS,
-  PHASE1_REQUIRED_TASKS,
-  PHASE1_TASK_COMMANDS,
+  HOST_OBSERVATION_REQUIRED_TASKS,
+  HOST_OBSERVATION_TASK_COMMANDS,
   canonicalJson,
   sha256Hex,
   validateP001Evidence,
@@ -272,8 +272,8 @@ const taskPayloads = {
   },
 };
 
-async function writePhase1Fixture(directory) {
-  for (const [index, task] of PHASE1_REQUIRED_TASKS.entries()) {
+async function writeHostObservationFixture(directory) {
+  for (const [index, task] of HOST_OBSERVATION_REQUIRED_TASKS.entries()) {
     const file = path.join(
       directory,
       index % 2 === 0 ? "nested" : "other",
@@ -317,7 +317,7 @@ async function writePhase1Fixture(directory) {
       schema: "aro-evidence",
       schemaVersion: 1,
       task,
-      command: PHASE1_TASK_COMMANDS[task],
+      command: HOST_OBSERVATION_TASK_COMMANDS[task],
       inputDigest: await sha256Hex(canonicalJson(null)),
       identities: {
         host: {
@@ -389,10 +389,10 @@ async function writePhase1Fixture(directory) {
   }
 }
 
-test("repository verifier recursively accepts required Phase 1 artifacts", async (t) => {
+test("repository verifier recursively accepts required Host observation artifacts", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aro-evidence-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-  await writePhase1Fixture(directory);
+  await writeHostObservationFixture(directory);
   const { verifyEvidenceDirectory } = await import(
     "../scripts/verify-evidence.mjs"
   );
@@ -400,13 +400,13 @@ test("repository verifier recursively accepts required Phase 1 artifacts", async
   const result = await verifyEvidenceDirectory(directory);
   assert.equal(result.ok, true);
   assert.equal(result.artifacts, 7);
-  assert.deepEqual(result.tasks, [...PHASE1_REQUIRED_TASKS]);
+  assert.deepEqual(result.tasks, [...HOST_OBSERVATION_REQUIRED_TASKS]);
 });
 
 test("repository verifier rejects missing tasks and changed artifact location", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aro-evidence-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-  await writePhase1Fixture(directory);
+  await writeHostObservationFixture(directory);
   const p008 = path.join(directory, "nested", "P008-evidence.json");
   const p008Value = JSON.parse(fs.readFileSync(p008, "utf8"));
   p008Value.artifactUri = pathToFileURL(
@@ -423,13 +423,13 @@ test("repository verifier rejects missing tasks and changed artifact location", 
   const result = await verifyEvidenceDirectory(directory);
   assert.equal(result.ok, false);
   assert.match(result.errors.join("\n"), /artifactUri must exactly/);
-  assert.match(result.errors.join("\n"), /required Phase 1 task is missing: P006/);
+  assert.match(result.errors.join("\n"), /required Host observation task is missing: P006/);
 });
 
 test("repository verifier rejects operation, MCP/skills, and quota evidence", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aro-evidence-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-  await writePhase1Fixture(directory);
+  await writeHostObservationFixture(directory);
   const p007 = path.join(directory, "other", "P007-evidence.json");
   const p007Value = JSON.parse(fs.readFileSync(p007, "utf8"));
   p007Value.operation.modelRequest = true;

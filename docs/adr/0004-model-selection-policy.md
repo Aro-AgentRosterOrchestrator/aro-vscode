@@ -13,7 +13,7 @@ unknown, while compatibility, availability, policy, and cost can be observed.
 A domain owns a model policy, not one permanent model.
 
 Model eligibility is resolved after domain, role, task scope, agent, tools, and
-skills. Selection is gated by:
+skills. Selection is controlled by:
 
 1. Copilot support
 2. agent and task compatibility
@@ -66,7 +66,7 @@ Requested-model fallback behavior also requires executable proof. See
 [VAL-006](validation-register.md#val-006-trusted-model-evidence-refresh)
 through [VAL-010](validation-register.md#val-010-learned-model-profile-thresholds).
 
-At base `1ebcf59`, the Phase 7 test-only contract gate implements the policy
+At base `1ebcf59`, the Model policy contract-only validation implements the policy
 shape and fail-closed invariants without host or model operation. Synthetic
 fixtures verify the contract only; they do not close VAL-006 through VAL-010
 or authorize real-host fallback, selection, measurements, learned activation,

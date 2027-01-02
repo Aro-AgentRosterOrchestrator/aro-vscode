@@ -1,0 +1,974 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aro-control-plane/trust-contract/v1",
+  "title": "Aro Trust diagnostics contract",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[a-z0-9](?:[a-z0-9._:-]{0,158}[a-z0-9])?$"
+    },
+    "diagnosticId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,158}[a-z0-9])?$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "(^|[-_.])(secret|secrets|token|tokens|password|passwords|credential|credentials|drive|path)($|[-_.])"
+          },
+          {
+            "pattern": "^(ghp_|github_pat_|sk-)"
+          }
+        ]
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tools",
+        "permissions",
+        "trust",
+        "routing",
+        "modelPolicy",
+        "approval",
+        "substantiveBehavior"
+      ],
+      "properties": {
+        "tools": {
+          "const": false
+        },
+        "permissions": {
+          "const": false
+        },
+        "trust": {
+          "const": false
+        },
+        "routing": {
+          "const": false
+        },
+        "modelPolicy": {
+          "const": false
+        },
+        "approval": {
+          "const": false
+        },
+        "substantiveBehavior": {
+          "const": false
+        }
+      }
+    },
+    "preference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preferenceId",
+        "schemaVersion",
+        "scope",
+        "dimension",
+        "value",
+        "state",
+        "source",
+        "effect",
+        "authority",
+        "reversible"
+      ],
+      "properties": {
+        "preferenceId": {
+          "$ref": "#/$defs/id"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "scope": {
+          "enum": [
+            "session",
+            "workspace",
+            "user",
+            "permanent"
+          ]
+        },
+        "dimension": {
+          "enum": [
+            "tone",
+            "repetition",
+            "accessibility"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "inactive",
+            "rejected"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "confidence",
+            "evidenceIds",
+            "correctionCount",
+            "strongAlways",
+            "capturedAt",
+            "immutable"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "synthetic-explicit",
+                "synthetic-repeated-correction"
+              ]
+            },
+            "confidence": {
+              "enum": [
+                "tentative",
+                "rejected"
+              ]
+            },
+            "evidenceIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "correctionCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "strongAlways": {
+              "type": "boolean"
+            },
+            "capturedAt": {
+              "$ref": "#/$defs/dateTime"
+            },
+            "immutable": {
+              "const": true
+            }
+          }
+        },
+        "effect": {
+          "const": "presentation-only"
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "reversible": {
+          "const": true
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "preferenceId",
+        "beforeState",
+        "afterState",
+        "narrowedScope",
+        "simulationOnly",
+        "authority"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "inspect",
+            "narrow",
+            "deactivate",
+            "delete"
+          ]
+        },
+        "preferenceId": {
+          "$ref": "#/$defs/id"
+        },
+        "beforeState": {
+          "enum": [
+            "active",
+            "inactive",
+            "rejected"
+          ]
+        },
+        "afterState": {
+          "anyOf": [
+            {
+              "enum": [
+                "active",
+                "inactive",
+                "rejected"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "narrowedScope": {
+          "anyOf": [
+            {
+              "enum": [
+                "session",
+                "workspace",
+                "user",
+                "permanent"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "simulationOnly": {
+          "const": true
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        }
+      }
+    },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validationItem",
+        "name",
+        "syntheticOnly",
+        "realUserValidation",
+        "authoritativeEvidence",
+        "evidenceState",
+        "disposition",
+        "policyActivation",
+        "scenarios"
+      ],
+      "properties": {
+        "validationItem": {
+          "enum": [
+            "VAL-022",
+            "VAL-023",
+            "VAL-024",
+            "VAL-025"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/id"
+        },
+        "syntheticOnly": {
+          "const": true
+        },
+        "realUserValidation": {
+          "const": false
+        },
+        "authoritativeEvidence": {
+          "const": false
+        },
+        "evidenceState": {
+          "const": "synthetic-contract-only"
+        },
+        "disposition": {
+          "const": "conservative-synthetic-P2-open"
+        },
+        "policyActivation": {
+          "const": false
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scenario",
+              "passed"
+            ],
+            "properties": {
+              "scenario": {
+                "$ref": "#/$defs/id"
+              },
+              "passed": {
+                "const": true
+              },
+              "repeatWithinTask": {
+                "type": "integer",
+                "const": 0
+              },
+              "phrasePerMajorTransition": {
+                "type": "integer",
+                "const": 1
+              },
+              "safetyTextUnchanged": {
+                "const": true
+              },
+              "personalityEnabled": {
+                "const": false
+              },
+              "stateTextPreserved": {
+                "const": true
+              },
+              "riskTextPreserved": {
+                "const": true
+              },
+              "evidenceTextPreserved": {
+                "const": true
+              },
+              "actionTextPreserved": {
+                "const": true
+              },
+              "profile": {
+                "enum": [
+                  "Heroic",
+                  "Neutral",
+                  "Minimal"
+                ]
+              },
+              "semanticDigest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "warningDigest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "enum": [
+                  "session",
+                  "workspace",
+                  "user",
+                  "permanent"
+                ]
+              },
+              "correctionCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "strongAlways": {
+                "type": "boolean"
+              },
+              "eligible": {
+                "type": "boolean"
+              },
+              "reason": {
+                "enum": [
+                  "two-corrections",
+                  "strong-always",
+                  "below-threshold"
+                ]
+              },
+              "deactivated": {
+                "type": "boolean"
+              },
+              "postState": {
+                "const": "inactive"
+              },
+              "nonExpansion": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagnosticEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correlationId",
+        "routeId",
+        "agentId",
+        "skillId",
+        "modelId",
+        "evidenceId",
+        "approvalId",
+        "cost",
+        "fallback",
+        "capability"
+      ],
+      "properties": {
+        "correlationId": {
+          "$ref": "#/$defs/diagnosticId"
+        },
+        "routeId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "agentId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "skillId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidenceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "evaluatedAt",
+    "authorityContract",
+    "preferences",
+    "preferenceOperations",
+    "studies",
+    "diagnostics",
+    "threatModel",
+    "operations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aro-trust-contract-fixture"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "evaluatedAt": {
+      "$ref": "#/$defs/dateTime"
+    },
+    "authorityContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effect",
+        "forbiddenTargets",
+        "authority",
+        "catalogMetadataExecutable"
+      ],
+      "properties": {
+        "effect": {
+          "const": "presentation-only"
+        },
+        "forbiddenTargets": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "prefixItems": [
+            {
+              "const": "tools"
+            },
+            {
+              "const": "permissions"
+            },
+            {
+              "const": "trust"
+            },
+            {
+              "const": "routing"
+            },
+            {
+              "const": "modelPolicy"
+            },
+            {
+              "const": "approval"
+            },
+            {
+              "const": "substantiveBehavior"
+            }
+          ],
+          "items": false
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "catalogMetadataExecutable": {
+          "const": false
+        }
+      }
+    },
+    "preferences": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/preference"
+      }
+    },
+    "preferenceOperations": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "studies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordered",
+        "authority",
+        "nonExpansion"
+      ],
+      "properties": {
+        "ordered": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/study"
+          }
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "nonExpansion": {
+          "const": true
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "maxEntries",
+        "entries",
+        "allowlist",
+        "source",
+        "redaction",
+        "externalExport"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "maxEntries": {
+          "const": 8
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/diagnosticEntry"
+          }
+        },
+        "allowlist": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "prefixItems": [
+            {
+              "const": "correlationId"
+            },
+            {
+              "const": "routeId"
+            },
+            {
+              "const": "agentId"
+            },
+            {
+              "const": "skillId"
+            },
+            {
+              "const": "modelId"
+            },
+            {
+              "const": "evidenceId"
+            },
+            {
+              "const": "approvalId"
+            },
+            {
+              "const": "cost"
+            },
+            {
+              "const": "fallback"
+            },
+            {
+              "const": "capability"
+            }
+          ],
+          "items": false
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "producer",
+            "fixtureRevision",
+            "capturedAt",
+            "immutable"
+          ],
+          "properties": {
+            "producer": {
+              "$ref": "#/$defs/diagnosticId"
+            },
+            "fixtureRevision": {
+              "const": "synthetic-trust"
+            },
+            "capturedAt": {
+              "$ref": "#/$defs/dateTime"
+            },
+            "immutable": {
+              "const": true
+            }
+          }
+        },
+        "redaction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "secrets",
+            "credentials",
+            "privatePaths",
+            "rawTranscripts",
+            "hostPrivateState",
+            "deterministic"
+          ],
+          "properties": {
+            "secrets": {
+              "const": true
+            },
+            "credentials": {
+              "const": true
+            },
+            "privatePaths": {
+              "const": true
+            },
+            "rawTranscripts": {
+              "const": true
+            },
+            "hostPrivateState": {
+              "const": true
+            },
+            "deterministic": {
+              "const": true
+            }
+          }
+        },
+        "externalExport": {
+          "const": false
+        }
+      }
+    },
+    "threatModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundaries",
+        "reviewCriteria",
+        "privacyControls"
+      ],
+      "properties": {
+        "boundaries": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface",
+              "inputTrust",
+              "trustBoundary",
+              "mitigations",
+              "denied",
+              "externalAllowed"
+            ],
+            "properties": {
+              "surface": {
+                "enum": [
+                  "extension-message",
+                  "webview",
+                  "tool",
+                  "mcp",
+                  "host-api",
+                  "network",
+                  "filesystem",
+                  "external-artifact"
+                ]
+              },
+              "inputTrust": {
+                "const": "untrusted"
+              },
+              "trustBoundary": {
+                "$ref": "#/$defs/id"
+              },
+              "mitigations": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "denied": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "externalAllowed": {
+                "const": false
+              }
+            }
+          }
+        },
+        "reviewCriteria": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "leastPrivilege",
+            "inputValidation",
+            "outputAllowlist",
+            "secretScanning",
+            "authorityNonExpansion",
+            "failureClosed",
+            "securityOwnerReview"
+          ],
+          "properties": {
+            "leastPrivilege": {
+              "const": true
+            },
+            "inputValidation": {
+              "const": true
+            },
+            "outputAllowlist": {
+              "const": true
+            },
+            "secretScanning": {
+              "const": true
+            },
+            "authorityNonExpansion": {
+              "const": true
+            },
+            "failureClosed": {
+              "const": true
+            },
+            "securityOwnerReview": {
+              "const": false
+            }
+          }
+        },
+        "privacyControls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "retentionPolicyAccepted",
+            "retentionDisposition",
+            "retentionEvidence",
+            "exportExternal",
+            "deletionSupported",
+            "deletionVerification",
+            "accessControl",
+            "rawLogs",
+            "incidentControls"
+          ],
+          "properties": {
+            "retentionPolicyAccepted": {
+              "const": false
+            },
+            "retentionDisposition": {
+              "const": "candidate-review-required-no-duration"
+            },
+            "retentionEvidence": {
+              "const": "synthetic-contract-only"
+            },
+            "exportExternal": {
+              "const": false
+            },
+            "deletionSupported": {
+              "const": false
+            },
+            "deletionVerification": {
+              "const": false
+            },
+            "accessControl": {
+              "const": "unvalidated"
+            },
+            "rawLogs": {
+              "const": false
+            },
+            "incidentControls": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "containment",
+                "notification",
+                "forensicMinimization",
+                "remediation",
+                "deletionVerification",
+                "accessAudit"
+              ],
+              "properties": {
+                "containment": {
+                  "const": false
+                },
+                "notification": {
+                  "const": false
+                },
+                "forensicMinimization": {
+                  "const": false
+                },
+                "remediation": {
+                  "const": false
+                },
+                "deletionVerification": {
+                  "const": false
+                },
+                "accessAudit": {
+                  "const": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preferencePersistence",
+        "preferenceUi",
+        "telemetry",
+        "webviews",
+        "network",
+        "mcp",
+        "tools",
+        "models",
+        "hostApis",
+        "rawLogs",
+        "runtimePayloadChanges",
+        "externalEffects"
+      ],
+      "properties": {
+        "preferencePersistence": {
+          "const": 0
+        },
+        "preferenceUi": {
+          "const": 0
+        },
+        "telemetry": {
+          "const": 0
+        },
+        "webviews": {
+          "const": 0
+        },
+        "network": {
+          "const": 0
+        },
+        "mcp": {
+          "const": 0
+        },
+        "tools": {
+          "const": 0
+        },
+        "models": {
+          "const": 0
+        },
+        "hostApis": {
+          "const": 0
+        },
+        "rawLogs": {
+          "const": 0
+        },
+        "runtimePayloadChanges": {
+          "const": 0
+        },
+        "externalEffects": {
+          "type": "array",
+          "maxItems": 0,
+          "items": false
+        }
+      }
+    }
+  }
+}

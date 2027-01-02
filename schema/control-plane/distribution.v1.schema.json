@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aro.invalid/schema/control-plane/distribution.v1.schema.json",
+  "title": "Aro Distribution readiness",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "distributionReadiness",
+    "items",
+    "package",
+    "transitions",
+    "claims",
+    "prohibitions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "distributionReadiness": {
+      "const": "P1-OPEN"
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "P050",
+        "P051",
+        "P052",
+        "P053"
+      ],
+      "properties": {
+        "P050": {
+          "const": "P1-OPEN"
+        },
+        "P051": {
+          "const": "SUPPORTED-SCOPE-COMPLETE"
+        },
+        "P052": {
+          "const": "BOUNDED-SCOPE / P1-OPEN"
+        },
+        "P053": {
+          "const": "SUPPORTED-SCOPE-COMPLETE"
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extensionId",
+        "version",
+        "vscodeVersion",
+        "packager",
+        "runtimeAllowlist",
+        "activationEvents",
+        "forbiddenManifestFields"
+      ],
+      "properties": {
+        "extensionId": {
+          "const": "aro-agent-roster-orchestrator.aro-vscode"
+        },
+        "version": {
+          "const": "0.8.0"
+        },
+        "vscodeVersion": {
+          "const": "1.151.1"
+        },
+        "packager": {
+          "const": "@vscode/vsce@4.1.1"
+        },
+        "runtimeAllowlist": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "activationEvents": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^onCommand:aro\\."
+          }
+        },
+        "forbiddenManifestFields": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported",
+        "notEvidenced"
+      ],
+      "properties": {
+        "supported": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "notEvidenced": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/claimCompatibility"
+        },
+        {
+          "$ref": "#/$defs/claimSupport"
+        },
+        {
+          "$ref": "#/$defs/claimPrivacy"
+        },
+        {
+          "$ref": "#/$defs/claimSecurity"
+        },
+        {
+          "$ref": "#/$defs/claimProvenance"
+        },
+        {
+          "$ref": "#/$defs/claimSigning"
+        },
+        {
+          "$ref": "#/$defs/claimPublication"
+        }
+      ],
+      "items": false
+    },
+    "prohibitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publication",
+        "signing",
+        "realAgentHostOperation",
+        "modelOrToolQuota"
+      ],
+      "properties": {
+        "publication": {
+          "const": true
+        },
+        "signing": {
+          "const": true
+        },
+        "realAgentHostOperation": {
+          "const": true
+        },
+        "modelOrToolQuota": {
+          "const": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "claimBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "area",
+        "statement",
+        "disposition"
+      ],
+      "properties": {
+        "area": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "disposition": {
+          "type": "string"
+        }
+      }
+    },
+    "claimCompatibility": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "compatibility"
+            },
+            "disposition": {
+              "const": "SUPPORTED"
+            }
+          }
+        }
+      ]
+    },
+    "claimSupport": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "support"
+            },
+            "disposition": {
+              "const": "LIMITED"
+            }
+          }
+        }
+      ]
+    },
+    "claimPrivacy": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "privacy"
+            },
+            "disposition": {
+              "const": "LIMITED"
+            }
+          }
+        }
+      ]
+    },
+    "claimSecurity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "security"
+            },
+            "disposition": {
+              "const": "LIMITED"
+            }
+          }
+        }
+      ]
+    },
+    "claimProvenance": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "provenance"
+            },
+            "disposition": {
+              "const": "LIMITED"
+            }
+          }
+        }
+      ]
+    },
+    "claimSigning": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "signing"
+            },
+            "disposition": {
+              "const": "UNSUPPORTED"
+            }
+          }
+        }
+      ]
+    },
+    "claimPublication": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/claimBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "area": {
+              "const": "publication"
+            },
+            "disposition": {
+              "const": "FORBIDDEN"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

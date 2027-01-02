@@ -40,7 +40,7 @@
 1. How are cost, latency, and quality weighted?
 
    **Suggestion:** Use policy profiles: `Quality`, `Balanced`, and `Cost`.
-   Default to Balanced; gate each model on minimum quality before optimizing
+   Default to Balanced; contract each model on minimum quality before optimizing
    cost or latency.
 
    **Proposed path:** [VAL-009](../../adr/validation-register.md#val-009-model-weighting).

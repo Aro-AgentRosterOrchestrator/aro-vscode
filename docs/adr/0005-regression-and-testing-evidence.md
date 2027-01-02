@@ -32,7 +32,7 @@ silent quota use.
 
 The regression design may compare structured state, required claims, hashes,
 constraints, verification evidence, and forbidden outcomes. The exact
-assertion schema remains an implementation-gate decision. Semantic judgment
+assertion schema remains an implementation-contract decision. Semantic judgment
 may use the Quality Judge after that boundary is validated.
 
 Regression and benchmark results produce evidence, not activation. Unsupported

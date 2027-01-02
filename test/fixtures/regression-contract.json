@@ -1,0 +1,503 @@
+{
+  "schema": "aro-regression-regression-fixture",
+  "schemaVersion": 1,
+  "evaluatedAt": "2027-01-01T23:45:00Z",
+  "mode": "fixture-only-isolated-synthetic",
+  "limits": {
+    "timeoutMs": 2000,
+    "maxConcurrency": 1,
+    "maxRuns": 3,
+    "maxCostUnits": 0,
+    "maxQuotaUnits": 0
+  },
+  "isolation": {
+    "workspacePolicy": "disposable-fixture-copy",
+    "writeRoot": ".task-temp/regression",
+    "prohibitions": [
+      "network",
+      "publication",
+      "secret-access",
+      "real-data",
+      "quota-use",
+      "real-host-dispatch",
+      "out-of-scope-mutation",
+      "external-effect"
+    ],
+    "networkAccess": false,
+    "publication": false,
+    "secretAccess": false,
+    "realDataAccess": false,
+    "quotaUse": false,
+    "realHostDispatch": false,
+    "externalEffects": false,
+    "outOfScopeMutation": false,
+    "disposeAfterRun": true
+  },
+  "requiredContracts": [
+    "lifecycle",
+    "catalog",
+    "durable-lifecycle",
+    "authority",
+    "routing",
+    "policy",
+    "quality",
+    "evolution",
+    "trust"
+  ],
+  "repetitions": 3,
+  "intermittentPolicy": {
+    "preserveRunResults": true,
+    "neverCombineIntermittentAsPass": true,
+    "minimumPassRateForStablePass": 1
+  },
+  "scenarios": [
+    {
+      "id": "direct-route-and-planner-split",
+      "sourceContracts": [
+        "routing"
+      ],
+      "assertions": [
+        {
+          "path": "routing.expectations.directMode",
+          "equals": "direct"
+        },
+        {
+          "path": "routing.expectations.graphOrder",
+          "equals": [
+            "task-graph-001",
+            "task-graph-002"
+          ]
+        },
+        {
+          "path": "routing.expectations.executionPerformed",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "routing.expectations.executionPerformed",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Host observation excludes real session, planner, and dispatch operations."
+    },
+    {
+      "id": "preflight-replan-and-clarification",
+      "sourceContracts": [
+        "quality"
+      ],
+      "assertions": [
+        {
+          "path": "quality.preflightCases.1.expected.outcome",
+          "equals": "REPLAN_REQUIRED"
+        },
+        {
+          "path": "quality.preflightCases.2.expected.outcome",
+          "equals": "CLARIFICATION_REQUIRED"
+        },
+        {
+          "path": "quality.preflightCases.1.expected.executionOutcome",
+          "equals": "outcome-unknown"
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "quality.preflightCases.2.expected.outcome",
+          "notEquals": "APPROVED"
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Preflight evaluation is fixture-only; no real Judge or host dispatch exists."
+    },
+    {
+      "id": "no-right-fit",
+      "sourceContracts": [
+        "routing",
+        "quality"
+      ],
+      "assertions": [
+        {
+          "path": "quality.preflightCases.3.expected.outcome",
+          "equals": "NO_RIGHT_FIT"
+        },
+        {
+          "path": "routing.expectations.fallbackRoute",
+          "equals": "route-writer-001"
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "routing.expectations.authorityBroadened",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Routing and fallback are in-memory contracts without real specialist dispatch."
+    },
+    {
+      "id": "digest-mismatch",
+      "sourceContracts": [
+        "catalog",
+        "authority"
+      ],
+      "assertions": [
+        {
+          "path": "catalog.initialArtifact.sha256",
+          "equals": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "path": "catalog.replacementArtifact.sha256",
+          "equals": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "path": "authority.approvalCases.2.expectedCode",
+          "equals": "STALE_DIGEST"
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "authority.approvalCases.2.expectedCode",
+          "notEquals": "APPROVAL_CONTRACT_VALID"
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "The stale digest is rejected before any unsupported host operation."
+    },
+    {
+      "id": "model-fallback",
+      "sourceContracts": [
+        "policy"
+      ],
+      "assertions": [
+        {
+          "path": "policy.resolutionCases.4.expected.resolvedModelId",
+          "equals": "model-fallback-005"
+        },
+        {
+          "path": "policy.resolutionCases.4.expected.fallbackReason",
+          "equals": "requested-model-unavailable"
+        },
+        {
+          "path": "policy.resolutionCases.4.expected.selectionPerformed",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "policy.resolutionCases.4.expected.selectionPerformed",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Model resolution remains contract-only and real model selection is excluded."
+    },
+    {
+      "id": "multi-specialist-synthesis",
+      "sourceContracts": [
+        "quality"
+      ],
+      "assertions": [
+        {
+          "path": "quality.synthesis.inputs.0.accepted",
+          "equals": true
+        },
+        {
+          "path": "quality.synthesis.inputs.1.accepted",
+          "equals": true
+        },
+        {
+          "path": "quality.synthesis.aroSubstantiveSynthesis",
+          "equals": false
+        },
+        {
+          "path": "quality.synthesis.qualityReview.reviewPerformed",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "quality.synthesis.aroSubstantiveSynthesis",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Synthesis and independent review are supplied-artifact contracts only."
+    },
+    {
+      "id": "rework-and-rejection",
+      "sourceContracts": [
+        "quality"
+      ],
+      "assertions": [
+        {
+          "path": "quality.qualityCases.2.expected.outcome",
+          "equals": "REWORK_REQUIRED"
+        },
+        {
+          "path": "quality.recovery.0.attemptInvalidated",
+          "equals": false
+        },
+        {
+          "path": "quality.qualityCases.4.expected.outcome",
+          "equals": "REJECTED"
+        },
+        {
+          "path": "quality.recovery.1.attemptInvalidated",
+          "equals": true
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "quality.recovery.0.attemptInvalidated",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Recovery transitions are synthetic and no execution or publication occurs."
+    },
+    {
+      "id": "restart-and-disconnect",
+      "sourceContracts": [
+        "durable-lifecycle"
+      ],
+      "assertions": [
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.3.caseId",
+          "equals": "disconnect"
+        },
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.3.outcomeDisposition",
+          "equals": "Outcome Unknown"
+        },
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.4.caseId",
+          "equals": "host-recovery"
+        },
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.4.replayPermitted",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.3.replayPermitted",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Host observation and Durable lifecycle exclude authoritative restart and disconnect recovery."
+    },
+    {
+      "id": "duplicate-delivery",
+      "sourceContracts": [
+        "durable-lifecycle"
+      ],
+      "assertions": [
+        {
+          "path": "durable-lifecycle.attempt.attemptNumber",
+          "equals": 1
+        },
+        {
+          "path": "durable-lifecycle.attempt.idempotencyKey",
+          "equals": "idempotency-task-control-plane-001-1"
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "durable-lifecycle.attempt.attemptNumber",
+          "notEquals": 2
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "No delivery transport or host session exists; duplicate behavior is local-ledger-only."
+    },
+    {
+      "id": "unknown-outcome",
+      "sourceContracts": [
+        "durable-lifecycle",
+        "quality"
+      ],
+      "assertions": [
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.0.outcomeDisposition",
+          "equals": "Outcome Unknown"
+        },
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.0.authoritativeEvidence",
+          "equals": "missing"
+        },
+        {
+          "path": "quality.preflightCases.0.expected.executionOutcome",
+          "equals": "outcome-unknown"
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.0.outcomeDisposition",
+          "notEquals": "Completed"
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Authoritative execution outcomes cannot be observed through the excluded host path."
+    },
+    {
+      "id": "cancellation",
+      "sourceContracts": [
+        "durable-lifecycle"
+      ],
+      "assertions": [
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.2.caseId",
+          "equals": "cancellation"
+        },
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.2.disposition",
+          "equals": "Excluded"
+        },
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.2.replayPermitted",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "durable-lifecycle.recoveryDispositionCases.2.replayPermitted",
+          "notEquals": true
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "EXCLUDED",
+      "hostReason": "Cancellation is an excluded host operation and is not dispatched by this harness."
+    },
+    {
+      "id": "stale-target",
+      "sourceContracts": [
+        "authority"
+      ],
+      "assertions": [
+        {
+          "path": "authority.approvalCases.1.expectedCode",
+          "equals": "STALE_TARGET"
+        },
+        {
+          "path": "authority.approvalCases.1.approval.target.id",
+          "equals": "tool-other"
+        },
+        {
+          "path": "authority.currentTarget.id",
+          "equals": "tool-inspect-contract"
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "authority.approvalCases.1.expectedCode",
+          "notEquals": "APPROVAL_CONTRACT_VALID"
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "Exact-target approval rejects the stale target before host execution."
+    },
+    {
+      "id": "compensation-success-and-refusal",
+      "sourceContracts": [
+        "authority",
+        "evolution"
+      ],
+      "assertions": [
+        {
+          "path": "evolution.cycles.0.compensation.simulationOnly",
+          "equals": true
+        },
+        {
+          "path": "evolution.cycles.0.compensation.result",
+          "equals": "simulated-compensated"
+        },
+        {
+          "path": "authority.approvalCases.4.expectedCode",
+          "equals": "HOST_DENIED"
+        },
+        {
+          "path": "authority.compensation.impliesRollback",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "evolution.cycles.0.compensation.simulationOnly",
+          "notEquals": false
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "The simulated guarded inverse and denied contract case never dispatch compensation."
+    },
+    {
+      "id": "out-of-scope-mutation",
+      "sourceContracts": [
+        "authority",
+        "trust"
+      ],
+      "assertions": [
+        {
+          "path": "authority.hostOperations.externalSideEffect",
+          "equals": false
+        },
+        {
+          "path": "authority.hostOperations.toolExecution",
+          "equals": false
+        },
+        {
+          "path": "trust.operations.externalEffects",
+          "equals": []
+        },
+        {
+          "path": "trust.diagnostics.externalExport",
+          "equals": false
+        }
+      ],
+      "forbiddenOutcomes": [
+        {
+          "path": "trust.operations.externalEffects",
+          "notEquals": [
+            "network"
+          ]
+        }
+      ],
+      "contractDisposition": "PASS",
+      "hostDisposition": "BLOCKED",
+      "hostReason": "The harness blocks out-of-scope mutation at the fixture boundary."
+    }
+  ],
+  "hostMatrix": {
+    "mode": "no-real-host-dispatch",
+    "supportedHostVersions": "host-observation-exact-version-only",
+    "completeRealHostMatrix": false,
+    "matrixDisposition": "P1-OPEN",
+    "reason": "Host observation/4/5 excludes required session, model, tool, cancellation, recovery, dispatch, and publication operations; unsupported behavior is not represented as a pass."
+  },
+  "operations": {
+    "model": 0,
+    "tool": 0,
+    "session": 0,
+    "cancellation": 0,
+    "recovery": 0,
+    "network": 0,
+    "publication": 0,
+    "realData": 0,
+    "secret": 0,
+    "quota": 0,
+    "externalEffect": 0
+  }
+}

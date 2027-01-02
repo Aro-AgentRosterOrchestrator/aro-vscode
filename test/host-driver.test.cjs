@@ -19,7 +19,7 @@ test("host test script and runner pin preserve Packet 2 constraints", () => {
   );
   assert.equal(
     manifest.scripts["test:host"],
-    "npm run build && node ./scripts/run-host-tests.mjs && node ./scripts/verify-phase1-closure.mjs ./test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0 ./evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
+    "npm run build && node ./scripts/run-host-tests.mjs && node ./scripts/verify-host-observation.mjs ./test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0 ./evidence/host-observation/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
   );
 });
 

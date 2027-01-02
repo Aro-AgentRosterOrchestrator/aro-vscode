@@ -175,7 +175,7 @@ async function main() {
   const copilotPackage =
     await validateBundledCopilotPackage(executablePath);
 
-  const runDirectory = path.join(evidenceDirectory, "phase-1", RUN_ID);
+  const runDirectory = path.join(evidenceDirectory, "host-observation", RUN_ID);
   await fs.rm(runDirectory, { recursive: true, force: true });
   const { extensionsDirectory, userDataDirectory } =
     await prepareRuntimeState();

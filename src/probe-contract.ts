@@ -279,15 +279,15 @@ export interface CostObservation {
   readonly behaviorDifference: UnknownEvidence;
 }
 
-export type LifecyclePhase =
+export type LifecycleStage =
   | "cancellation"
   | "timeout"
   | "restart"
   | "disconnect"
   | "reconciliation";
 
-export interface LifecycleScenarioDecision {
-  readonly phase: LifecyclePhase;
+export interface LifecycleStageDecision {
+  readonly stage: LifecycleStage;
   readonly status: "Blocked";
   readonly operationAttempted: false;
   readonly authoritativeCorrelationId: null;
@@ -320,7 +320,7 @@ export interface LifecycleNoOperationDecision {
   readonly blindReplayAttempted: false;
   readonly blindReplayPermitted: false;
   readonly blockers: readonly LifecycleBlocker[];
-  readonly scenarios: readonly LifecycleScenarioDecision[];
+  readonly scenarios: readonly LifecycleStageDecision[];
 }
 
 export interface SkillsMcpObservation {
@@ -361,7 +361,7 @@ export interface SkillsMcpObservation {
   readonly blocker: string;
 }
 
-export interface HostGateEvidence {
+export interface HostBoundaryEvidence {
   readonly task: "P001" | "P002" | "P003" | "P004" | "P005" | "P006" | "P007";
   readonly recordKind: string;
   readonly validationId:
@@ -379,7 +379,7 @@ export interface HostGateEvidence {
   readonly result: string;
 }
 
-export interface HostGateBlocker {
+export interface HostBoundaryBlocker {
   readonly task: "P002" | "P003" | "P005" | "P006" | "P007" | "P008";
   readonly validationId: "VAL-001" | "VAL-003" | "VAL-004" | "VAL-005" | "VAL-016" | null;
   readonly requiredEvidence: string;
@@ -389,8 +389,8 @@ export interface HostGateBlocker {
   readonly releaseClass: "P1" | "P2";
 }
 
-export interface HostBoundaryGate {
-  readonly recordKind: "p008-host-boundary-gate";
+export interface HostBoundaryObservation {
+  readonly recordKind: "p008-host-boundary";
   readonly schemaVersion: 1;
   readonly task: "P008";
   readonly observedAt: string;
@@ -403,10 +403,12 @@ export interface HostBoundaryGate {
     readonly exactTargetMatch: false;
   };
   readonly status: "PASS";
-  readonly stopTheLine: false;
-  readonly permittedNextPlanTask: "P009";
-  readonly evidence: readonly HostGateEvidence[];
-  readonly blockers: readonly HostGateBlocker[];
+  readonly closure: {
+    readonly status: "COMPLETE";
+    readonly scope: "NO_OPERATION_OBSERVATION";
+  };
+  readonly evidence: readonly HostBoundaryEvidence[];
+  readonly blockers: readonly HostBoundaryBlocker[];
   readonly safety: {
     readonly mocksUsed: false;
     readonly privateApisUsed: false;

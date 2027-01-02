@@ -7,7 +7,7 @@
 Aro may detect issues and propose changes, but never silently modifies a
 definition.
 
-### Persistent change is human-gated
+### Persistent change is human-controlled
 
 Every approved change requires evidence, a versioned proposal, human approval,
 digest tracking, and post-change measurement.

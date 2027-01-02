@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aro.invalid/schema/control-plane/authority.v1.schema.json",
+  "title": "Aro Authority fail-closed authority contract fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "minimumAuthority",
+    "capabilities",
+    "currentTarget",
+    "expectedApproval",
+    "evaluatedAt",
+    "approvalCases",
+    "compensation",
+    "skillAuthority",
+    "excludedClaims",
+    "hostOperations"
+  ],
+  "properties": {
+    "schema": { "const": "aro-authority-contract-fixture" },
+    "schemaVersion": { "const": 1 },
+    "minimumAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declarationPromotesSelection",
+        "inventoryPromotesSelection",
+        "broaderThanRequestPermitted",
+        "authorityDisposition"
+      ],
+      "properties": {
+        "declarationPromotesSelection": { "const": false },
+        "inventoryPromotesSelection": { "const": false },
+        "broaderThanRequestPermitted": { "const": false },
+        "authorityDisposition": {
+          "const": "blocked-until-exact-future-approval"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/capability" }
+    },
+    "currentTarget": { "$ref": "#/$defs/target" },
+    "expectedApproval": { "$ref": "#/$defs/approvalExpectation" },
+    "evaluatedAt": { "$ref": "#/$defs/dateTime" },
+    "approvalCases": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/approvalCase" }
+    },
+    "compensation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryApprovalId",
+        "approval",
+        "currentTarget",
+        "expectedApproval",
+        "evaluatedAt",
+        "hostDecision",
+        "separateScope",
+        "impliesRollback"
+      ],
+      "properties": {
+        "primaryApprovalId": { "$ref": "#/$defs/id" },
+        "approval": { "$ref": "#/$defs/approval" },
+        "currentTarget": { "$ref": "#/$defs/target" },
+        "expectedApproval": { "$ref": "#/$defs/approvalExpectation" },
+        "evaluatedAt": { "$ref": "#/$defs/dateTime" },
+        "hostDecision": { "enum": ["allow", "deny"] },
+        "separateScope": { "type": "string", "minLength": 1 },
+        "impliesRollback": { "const": false }
+      }
+    },
+    "skillAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grantsMcp", "grantsTools", "grantsAuthority"],
+      "properties": {
+        "grantsMcp": { "const": false },
+        "grantsTools": { "const": false },
+        "grantsAuthority": { "const": false }
+      }
+    },
+    "excludedClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "costMeasurement",
+        "behaviorMeasurement",
+        "skillsOverMcpLifecycle"
+      ],
+      "properties": {
+        "costMeasurement": { "$ref": "#/$defs/exclusion" },
+        "behaviorMeasurement": { "$ref": "#/$defs/exclusion" },
+        "skillsOverMcpLifecycle": { "$ref": "#/$defs/exclusion" }
+      }
+    },
+    "hostOperations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionConstruction",
+        "selectedEffectiveObservation",
+        "toolExecution",
+        "mcpExecution",
+        "skillExecution",
+        "modelExecution",
+        "externalSideEffect"
+      ],
+      "properties": {
+        "sessionConstruction": { "const": false },
+        "selectedEffectiveObservation": { "const": false },
+        "toolExecution": { "const": false },
+        "mcpExecution": { "const": false },
+        "skillExecution": { "const": false },
+        "modelExecution": { "const": false },
+        "externalSideEffect": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{3})?Z$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "digest"],
+      "properties": {
+        "kind": {
+          "enum": ["agent", "tool", "mcp", "skill", "model"]
+        },
+        "id": { "$ref": "#/$defs/id" },
+        "digest": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approvalId",
+        "target",
+        "operation",
+        "effect",
+        "scope",
+        "preconditions",
+        "expiresAt"
+      ],
+      "properties": {
+        "approvalId": { "$ref": "#/$defs/id" },
+        "target": { "$ref": "#/$defs/target" },
+        "operation": { "type": "string", "minLength": 1 },
+        "effect": { "enum": ["read-only", "side-effect", "compensate"] },
+        "scope": { "type": "string", "minLength": 1 },
+        "preconditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "expiresAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "approvalExpectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "effect",
+        "scope",
+        "satisfiedPreconditions"
+      ],
+      "properties": {
+        "operation": { "type": "string", "minLength": 1 },
+        "effect": { "enum": ["read-only", "side-effect", "compensate"] },
+        "scope": { "type": "string", "minLength": 1 },
+        "satisfiedPreconditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "approvalCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "approval",
+        "expectedCode",
+        "hostDecision"
+      ],
+      "properties": {
+        "caseId": { "$ref": "#/$defs/id" },
+        "approval": { "$ref": "#/$defs/approval" },
+        "expectedCode": {
+          "enum": [
+            "APPROVAL_CONTRACT_VALID",
+            "STALE_TARGET",
+            "STALE_DIGEST",
+            "EXPIRED",
+            "HOST_DENIED"
+          ]
+        },
+        "hostDecision": { "enum": ["allow", "deny"] }
+      }
+    },
+    "capabilityState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ids", "source"],
+      "properties": {
+        "ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "source": {
+          "enum": ["request", "declaration", "inventory", "host-observed", "none"]
+        }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "requested",
+        "available",
+        "selected",
+        "effective",
+        "permission"
+      ],
+      "properties": {
+        "kind": {
+          "enum": ["agent", "tool", "mcp", "skill", "model"]
+        },
+        "requested": { "$ref": "#/$defs/capabilityState" },
+        "available": { "$ref": "#/$defs/capabilityState" },
+        "selected": { "$ref": "#/$defs/capabilityState" },
+        "effective": { "$ref": "#/$defs/capabilityState" },
+        "permission": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "source"],
+          "properties": {
+            "state": { "enum": ["granted", "denied", "unknown"] },
+            "source": { "enum": ["host-observed", "none"] }
+          }
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "claimsPermitted",
+        "operationPermitted"
+      ],
+      "properties": {
+        "disposition": { "const": "Excluded" },
+        "claimsPermitted": { "const": false },
+        "operationPermitted": { "const": false }
+      }
+    }
+  }
+}

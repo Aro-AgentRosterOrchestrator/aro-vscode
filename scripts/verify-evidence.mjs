@@ -9,8 +9,8 @@ const repositoryRoot = path.resolve(
   "..",
 );
 const {
-  PHASE1_REQUIRED_TASKS,
-  PHASE1_TASK_COMMANDS,
+  HOST_OBSERVATION_REQUIRED_TASKS,
+  HOST_OBSERVATION_TASK_COMMANDS,
   canonicalJson,
   sha256Hex,
   validateEvidenceEnvelope,
@@ -50,10 +50,10 @@ function nonExecutingErrors(envelope) {
     operation.modelRequest !== false ||
     operation.toolInvocation !== false
   ) {
-    errors.push("Phase 1 evidence must not perform, mutate, request a model, or invoke a tool");
+    errors.push("Host observation evidence must not perform, mutate, request a model, or invoke a tool");
   }
   if (quota.consumed !== false || quota.units !== 0) {
-    errors.push("Phase 1 evidence must not consume quota");
+    errors.push("Host observation evidence must not consume quota");
   }
   if (
     envelope.identities?.model?.id !== "not-requested" ||
@@ -63,7 +63,7 @@ function nonExecutingErrors(envelope) {
     envelope.identities?.tool?.extensionId !==
       "aro-agent-roster-orchestrator.aro-vscode"
   ) {
-    errors.push("Phase 1 model and tool identities must record no request or invocation");
+    errors.push("Host observation model and tool identities must record no request or invocation");
   }
   if (
     !isRecord(envelope.rawResult) ||
@@ -123,11 +123,11 @@ export async function verifyEvidenceDirectory(directory) {
     }
 
     const task = value.task;
-    if (!Object.hasOwn(PHASE1_TASK_COMMANDS, task)) {
-      errors.push(`${file}: ${task} is not permitted in Phase 1 batch evidence`);
-    } else if (value.command !== PHASE1_TASK_COMMANDS[task]) {
+    if (!Object.hasOwn(HOST_OBSERVATION_TASK_COMMANDS, task)) {
+      errors.push(`${file}: ${task} is not permitted in Host observation batch evidence`);
+    } else if (value.command !== HOST_OBSERVATION_TASK_COMMANDS[task]) {
       errors.push(
-        `${file}: command must be exactly ${PHASE1_TASK_COMMANDS[task]} for ${task}`,
+        `${file}: command must be exactly ${HOST_OBSERVATION_TASK_COMMANDS[task]} for ${task}`,
       );
     }
     if (value.inputDigest !== expectedInputDigest) {
@@ -156,9 +156,9 @@ export async function verifyEvidenceDirectory(directory) {
     }
   }
 
-  for (const task of PHASE1_REQUIRED_TASKS) {
+  for (const task of HOST_OBSERVATION_REQUIRED_TASKS) {
     if (!tasks.has(task)) {
-      errors.push(`required Phase 1 task is missing: ${task}`);
+      errors.push(`required Host observation task is missing: ${task}`);
     }
   }
 
@@ -174,7 +174,7 @@ async function main() {
     path.join(
       root,
       "evidence",
-      "phase-1",
+      "host-observation",
       "packet-2-vscode-1.151.1-copilot-0.79.0",
     );
 
@@ -184,7 +184,7 @@ async function main() {
   }
 
   process.stdout.write(
-    `Verified ${result.artifacts} Phase 1 artifacts from ${directory}: ${result.tasks.join(", ")}\n`,
+    `Verified ${result.artifacts} Host observation artifacts from ${directory}: ${result.tasks.join(", ")}\n`,
   );
 }
 

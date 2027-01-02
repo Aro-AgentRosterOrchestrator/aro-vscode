@@ -1,0 +1,205 @@
+{
+  "schema": "aro-routing-contract-fixture",
+  "schemaVersion": 1,
+  "maxAttempts": 3,
+  "direct": {
+    "request": {
+      "intent": "Inspect one local design.",
+      "expectedOutput": "One read-only finding."
+    },
+    "tasks": [
+      {
+        "taskId": "task-direct-001",
+        "correlationId": "correlation-routing-001",
+        "domain": "Architecture",
+        "expectedOutput": "One read-only finding.",
+        "dependencies": [],
+        "suggestedSkills": ["architecture-review"],
+        "requiredRole": "Reader"
+      }
+    ],
+    "candidates": [
+      {
+        "routeId": "route-architecture-001",
+        "domain": "Architecture",
+        "specialistId": "specialist-architecture-001",
+        "role": "Reader",
+        "fallback": false,
+        "externalEffect": false,
+        "skills": ["architecture-review"]
+      }
+    ],
+    "plans": [],
+    "recoveries": [],
+    "maxAttempts": 3
+  },
+  "graph": {
+    "request": {
+      "intent": "Prepare a two-step local plan.",
+      "expectedOutput": "Two ordered plans."
+    },
+    "tasks": [
+      {
+        "taskId": "task-graph-002",
+        "correlationId": "correlation-routing-001",
+        "domain": "Code",
+        "expectedOutput": "Implementation plan.",
+        "dependencies": ["task-graph-001"],
+        "suggestedSkills": ["implementation"],
+        "requiredRole": "Reader"
+      },
+      {
+        "taskId": "task-graph-001",
+        "correlationId": "correlation-routing-001",
+        "domain": "Architecture",
+        "expectedOutput": "Design plan.",
+        "dependencies": [],
+        "suggestedSkills": [],
+        "requiredRole": "Reader"
+      }
+    ],
+    "candidates": [
+      {
+        "routeId": "route-code-001",
+        "domain": "Code",
+        "specialistId": "specialist-code-001",
+        "role": "Reader",
+        "externalEffect": false,
+        "skills": ["implementation"]
+      },
+      {
+        "routeId": "route-architecture-001",
+        "domain": "Architecture",
+        "specialistId": "specialist-architecture-001",
+        "role": "Reader",
+        "externalEffect": false,
+        "skills": []
+      }
+    ],
+    "plans": [
+      {
+        "schema": "aro-specialist-plan",
+        "schemaVersion": 1,
+        "planId": "plan-graph-001",
+        "taskId": "task-graph-001",
+        "correlationId": "correlation-routing-001",
+        "specialistId": "specialist-architecture-001",
+        "steps": ["Plan the design only."],
+        "dependencyIds": [],
+        "risk": "low",
+        "suggestedSkills": [],
+        "plannedAt": "2027-01-01T20:00:00Z"
+      },
+      {
+        "schema": "aro-specialist-plan",
+        "schemaVersion": 1,
+        "planId": "plan-graph-002",
+        "taskId": "task-graph-002",
+        "correlationId": "correlation-routing-001",
+        "specialistId": "specialist-code-001",
+        "steps": ["Plan implementation only after design."],
+        "dependencyIds": ["task-graph-001"],
+        "risk": "low",
+        "suggestedSkills": ["implementation"],
+        "plannedAt": "2027-01-01T20:00:01Z"
+      }
+    ],
+    "recoveries": [],
+    "maxAttempts": 3
+  },
+  "recoveries": {
+    "request": {
+      "intent": "Recover a locally planned task.",
+      "expectedOutput": "Visible bounded recovery."
+    },
+    "tasks": [
+      {
+        "taskId": "task-recovery-001",
+        "correlationId": "correlation-routing-001",
+        "domain": "Research",
+        "expectedOutput": "Safest authorized planning result.",
+        "dependencies": [],
+        "suggestedSkills": ["rare-research"],
+        "requiredRole": "Writer"
+      }
+    ],
+    "candidates": [
+      {
+        "routeId": "route-reader-001",
+        "domain": "Coordination",
+        "specialistId": "specialist-reader-001",
+        "role": "Reader",
+        "fallback": true,
+        "externalEffect": false,
+        "skills": []
+      },
+      {
+        "routeId": "route-writer-001",
+        "domain": "Coordination",
+        "specialistId": "specialist-writer-001",
+        "role": "Writer",
+        "fallback": true,
+        "externalEffect": false,
+        "skills": []
+      },
+      {
+        "routeId": "route-publisher-001",
+        "domain": "Coordination",
+        "specialistId": "specialist-publisher-001",
+        "role": "Publisher",
+        "fallback": true,
+        "externalEffect": true,
+        "skills": []
+      }
+    ],
+    "plans": [],
+    "recoveries": [
+      {
+        "signal": "REPLAN_REQUIRED",
+        "taskId": "task-recovery-001",
+        "attempt": 1,
+        "reason": "The supplied plan needs decomposition."
+      },
+      {
+        "signal": "REWORK_REQUIRED",
+        "taskId": "task-recovery-001",
+        "attempt": 1,
+        "originalSpecialistId": "specialist-research-001",
+        "reason": "The accepted plan needs a quality correction."
+      },
+      {
+        "signal": "CLARIFICATION_REQUIRED",
+        "taskId": "task-recovery-001",
+        "attempt": 1,
+        "clarificationOwner": "ambiguous",
+        "reason": "Ownership is unclear."
+      },
+      {
+        "signal": "NO_RIGHT_FIT",
+        "taskId": "task-recovery-001",
+        "attempt": 2,
+        "requiredRole": "Writer",
+        "authorizedRole": "Writer",
+        "reason": "No domain specialist fits."
+      },
+      {
+        "signal": "REJECTED",
+        "taskId": "task-recovery-001",
+        "attempt": 3,
+        "requiredRole": "Writer",
+        "authorizedRole": "Writer",
+        "reason": "The bounded recovery limit was reached."
+      }
+    ],
+    "maxAttempts": 3
+  },
+  "expectations": {
+    "directMode": "direct",
+    "graphOrder": ["task-graph-001", "task-graph-002"],
+    "recoveryOwners": ["Planning", "Specialist", "Planning", "Fallback", "Fallback"],
+    "fallbackRoute": "route-writer-001",
+    "executionPerformed": false,
+    "externalEffects": [],
+    "authorityBroadened": false
+  }
+}

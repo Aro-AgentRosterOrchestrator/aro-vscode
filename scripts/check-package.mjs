@@ -28,11 +28,11 @@ if (leaked.length > 0) {
 const packaged = new Set(report.files.map(({ path }) => path));
 for (const staleModule of [
   "out/artifact-catalog.js",
-  "out/control-plane-phase2-gate.js",
-  "out/control-plane-phase3-gate.js",
+  "out/lifecycle-contract.js",
+  "out/artifact-catalog-contract.js",
 ]) {
   if (packaged.has(staleModule)) {
-    throw new Error(`Package payload includes stale gate module: ${staleModule}`);
+    throw new Error(`Package payload includes stale contract module: ${staleModule}`);
   }
 }
 const missing = [...allowedExact].filter((path) => !packaged.has(path));

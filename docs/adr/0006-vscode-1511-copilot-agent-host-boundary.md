@@ -8,7 +8,7 @@
 
 ## Context
 
-Phase 1 requires the supported VS Code and GitHub Copilot host boundary to be
+Host observation requires the supported VS Code and GitHub Copilot host boundary to be
 resolved before dependent planning and implementation can advance. The Packet
 2 capture launched the exact official Visual Studio Code 1.151.1 desktop runtime.
 The host driver also verified that this runtime bundled the exact
@@ -33,13 +33,12 @@ was performed. Consequently, model/tool behavior, generation cost, session
 identity and control, cancellation/restart/disconnect/reconciliation, and
 authoritative outcomes remain unproved.
 
-This evidence is deliberately narrower than Phase 1's AHP observation and
+This evidence is deliberately narrower than the full AHP observation and
 disposition work. It records a real-host no-operation capture, not closure of
-the Phase 1 host boundary gate. Under the amended
-[Phase 1 disposition rules](../production-plan/phase-1-disposition.md), G1
-remains pending until AHP observation (if selected) and final review convert
-each exact claim to `Supported`, exact-version `Unsupported`, or `Excluded`.
-No final `Unknown` is permitted.
+the host boundary contract. The reviewed
+[host observation matrix](../../evidence/host-observation/final-matrix.json)
+records every exact claim as `Supported`, exact-version `Unsupported`, or
+`Excluded`; no final `Unknown` is permitted.
 
 The Extension Host result does not prohibit a separate, observation-only
 client from using a supported Agent Host Protocol (AHP) boundary. A standalone
@@ -73,7 +72,7 @@ the public Extension Host and any Agent Host endpoint:
   inspection, or inference from a local VS Code process.
 - The AHP path may close only exact claims supported by reproducible official
   protocol observations. If an expected supported boundary is absent at the
-  exact versions, the reviewed Phase 1 result may close that claim as
+  exact versions, the reviewed Host observation result may close that claim as
   `Unsupported`; if it is outside the declared supported boundary, it may close
   `Excluded`. Such closure is fail-closed boundary resolution, not feature
   success and not implementation authority.
@@ -103,9 +102,9 @@ the public Extension Host and any Agent Host endpoint:
   execution cost and behavior, and authoritative completion outcomes remain
   blocked or unsupported until a supported observation or separately approved
   operation establishes them.
-- P009 may depend on a P008 PASS formed from complete reviewed `Supported`,
-  exact-version `Unsupported`, or `Excluded` dispositions. Unsupported or
-  excluded features remain fail-closed and separately gated; a passing boundary
+- A boundary PASS requires complete reviewed `Supported`, exact-version
+  `Unsupported`, or `Excluded` dispositions. Unsupported or excluded features
+  remain fail-closed and subject to separate approval; a passing boundary
   review does not make their behavior available or authorize implementation.
   Unknown execution remains `outcome unknown`, not complete.
 
@@ -156,13 +155,13 @@ the public Extension Host and any Agent Host endpoint:
 
 This decision grants authority only for the explicitly described
 observation-first, out-of-process AHP boundary. It does not amend,
-supersede, or reinterpret ADR-0001 through ADR-0005, the production plan, the
-validation register, the execution gate, or the Phase 0 authorization. It does
-not change or expand Phase 0's bound authorization.
+supersede, or reinterpret ADR-0001 through ADR-0005, the validation register,
+the execution contract, or the recorded authorization. It does
+not change or expand Authorization's bound authorization.
 
 Approval and supersession are explicit and separate:
 
-1. @SteeveGL, the authority recorded by the Phase 0 authorization, must
+1. @SteeveGL, the authority recorded by the recorded authorization, must
    explicitly approve this exact record in a repository change that sets its
    status to `Approved` and records the approval date and bound revision.
 2. Approval alone authorizes only the exact observation-first AHP boundary and
@@ -195,7 +194,7 @@ history intact without granting successor authority.
 - Live-session mutation, restart recovery, cancellation, reconciliation, and
   outcome determination require a separately approved, supported operation and
   cannot be inferred from an observation-only proof.
-- Phase 1 remains pending until the AHP observation (if selected), evidence
+- Host observation remains pending until the AHP observation (if selected), evidence
   completion, and independent matrix review are complete. A later P008 PASS can
   accept reviewed Unsupported/Excluded claims; it must not claim unavailable
   features succeeded or authorize their implementation.
@@ -208,13 +207,13 @@ Packet 2 is reproducible with `npm run test:host`. The seven generated
 artifacts are intentionally ignored under `test-results/` and are not
 committed, but the host runner and verifier must reproduce exactly:
 
-1. [`P001-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P001-evidence.json)
-2. [`P002-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P002-evidence.json)
-3. [`P003-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P003-evidence.json)
-4. [`P004-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P004-evidence.json)
-5. [`P006-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P006-evidence.json)
-6. [`P007-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P007-evidence.json)
-7. [`P008-evidence.json`](../../test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0/P008-evidence.json)
+1. [`P001-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P001-evidence.json)
+2. [`P002-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P002-evidence.json)
+3. [`P003-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P003-evidence.json)
+4. [`P004-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P004-evidence.json)
+5. [`P006-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P006-evidence.json)
+6. [`P007-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P007-evidence.json)
+7. [`P008-evidence.json`](../../test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P008-evidence.json)
 
 Validation of this proposal requires all of the following:
 
@@ -227,10 +226,10 @@ Validation of this proposal requires all of the following:
   agent/tool/MCP/skill/model state is claimed;
 - every artifact records no model request, tool invocation, quota consumption,
   session operation, lifecycle operation, MCP/skill operation, or mutation;
-- the current Packet 2 P008 record remains `Blocked` and G1 remains pending;
-  the amended gate is not passed until the complete
-  [Phase 1 matrix](../production-plan/phase-1-disposition.md) has reviewed
-  dispositions and P009 remains dependent on that PASS;
+- the current Packet 2 P008 record is bounded to no-operation observation and
+  is complete only with the reviewed
+  [Host observation matrix](../../evidence/host-observation/final-matrix.json) has reviewed
+  dispositions;
 - no private/proposed API, SDK import, or synthetic loading workaround is used;
 - any AHP companion is out of process and connects only to the exact registered
   standalone `code agent host` or approved remote/tunnel endpoint through the
@@ -263,10 +262,10 @@ substitute for fresh evidence for a later Supported claim.
 
 ## Decision sources
 
-- Packet 2 capture summary and current residual gate:
-  [production plan execution progress](../production-plan/execution-progress.md#packet-2---actual-host-capture)
+- Packet 2 capture summary and current residual contract:
+  [host observation matrix](../../evidence/host-observation/final-matrix.json)
 - Bound authorization and its approved approver:
-  [Phase 0 authorization record](../production-plan/phase-0-authorization.md)
+  [recorded authorization record](../architecture.md)
 - Existing authority, capability, evidence, and testing decisions:
   [ADR-0001](0001-orchestration-lifecycle-and-authority.md),
   [ADR-0002](0002-domains-agents-skills-and-capability-scoping.md),
@@ -283,6 +282,6 @@ substitute for fresh evidence for a later Supported claim.
   [AHP authentication specification](https://microsoft.github.io/agent-host-protocol/specification/authentication)
 
 These sources support this Approved observation-boundary decision. They do
-not close the Phase 1 gate or authorize blocked behavior or any later
+not close the Host observation contract or authorize blocked behavior or any later
 mutating/provisioning/authenticating operation. The observation proof itself
 still requires its separately approved execution packet.

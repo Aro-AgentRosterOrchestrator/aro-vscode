@@ -1,0 +1,270 @@
+{
+  "schema": "aro-lifecycle-contract-fixture",
+  "schemaVersion": 1,
+  "contracts": {
+    "domainCatalog": {
+      "schema": "aro-domain-catalog",
+      "schemaVersion": 1,
+      "catalogId": "catalog-domains-001",
+      "domains": [
+        "Product",
+        "Experience",
+        "Architecture",
+        "Code",
+        "Infrastructure",
+        "Data",
+        "AI",
+        "Security",
+        "Research",
+        "Content",
+        "Coordination"
+      ],
+      "publishedAt": "2027-01-01T18:00:00Z"
+    },
+    "codeCatalog": {
+      "schema": "aro-control-plane-codes",
+      "schemaVersion": 1,
+      "errors": [
+        "INVALID_CONTRACT",
+        "VERSION_MISMATCH",
+        "UNAUTHORIZED_OWNER",
+        "HOST_PRIVATE_STATE_REJECTED",
+        "IDENTITY_MISMATCH",
+        "CORRELATION_MISMATCH",
+        "INVALID_PREDECESSOR",
+        "MISSING_OR_INVALID_APPROVAL",
+        "DUPLICATE_ID"
+      ],
+      "recovery": [
+        "RECOVERY_NOT_AUTHORIZED",
+        "RETURN_TO_PLANNER",
+        "RETURN_TO_ORIGINAL_SPECIALIST",
+        "RETURN_FOR_CLARIFICATION",
+        "EVALUATE_SAFE_FALLBACK",
+        "CONTINUE_APPROVED_ROUTE"
+      ],
+      "fallback": [
+        "FALLBACK_NOT_AUTHORIZED",
+        "LEAST_PRIVILEGED_REPLAN",
+        "REDUCED_SCOPE_FIT",
+        "NO_FALLBACK"
+      ],
+      "correlation": [
+        "CORRELATION_VALID",
+        "CORRELATION_MISMATCH",
+        "CORRELATION_MISSING"
+      ]
+    },
+    "request": {
+      "schema": "aro-request",
+      "schemaVersion": 1,
+      "requestId": "request-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "intent": "Validate the Lifecycle contracts control-plane contract boundary.",
+      "expectedOutput": "Versioned contract and transition evidence.",
+      "constraints": ["No dispatch", "No external effects"],
+      "submittedAt": "2027-01-01T18:00:00Z"
+    },
+    "task": {
+      "schema": "aro-task",
+      "schemaVersion": 1,
+      "taskId": "task-lifecycle-001",
+      "requestId": "request-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "domain": "Code",
+      "objective": "Validate the bounded Lifecycle contracts route.",
+      "expectedOutput": "Dispatch-ready boundary record.",
+      "constraints": ["Stop before dispatch"],
+      "dependencies": ["task-foundation-001"],
+      "risk": "low",
+      "suggestedSkills": ["contract-validation"]
+    },
+    "dependency": {
+      "schema": "aro-dependency",
+      "schemaVersion": 1,
+      "dependencyId": "dependency-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "dependsOnTaskId": "task-foundation-001",
+      "correlationId": "correlation-lifecycle-001",
+      "requiredCompletion": true
+    },
+    "specialistPlan": {
+      "schema": "aro-specialist-plan",
+      "schemaVersion": 1,
+      "planId": "plan-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "specialistId": "specialist-code-001",
+      "steps": ["Validate the route contract", "Return a bounded plan"],
+      "dependencyIds": ["dependency-lifecycle-001"],
+      "risk": "low",
+      "suggestedSkills": ["contract-validation"],
+      "plannedAt": "2027-01-01T18:00:01Z"
+    },
+    "route": {
+      "schema": "aro-route",
+      "schemaVersion": 1,
+      "routeId": "route-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "state": "DispatchReady",
+      "domain": "Code",
+      "specialistId": "specialist-code-001",
+      "approvalId": "approval-lifecycle-001",
+      "reason": "Exactly one fixture route matches."
+    },
+    "approval": {
+      "schema": "aro-approval",
+      "schemaVersion": 1,
+      "approvalId": "approval-lifecycle-001",
+      "routeId": "route-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "status": "granted",
+      "scope": "prepare-route-to-dispatch-ready",
+      "approvedBy": "fixture-approver",
+      "approvedAt": "2027-01-01T18:00:02Z"
+    },
+    "evidence": {
+      "schema": "aro-control-plane-evidence",
+      "schemaVersion": 1,
+      "evidenceId": "evidence-lifecycle-001",
+      "requestId": "request-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "kind": "routing",
+      "authority": "aro",
+      "summary": "Fixture route reached dispatch-ready only.",
+      "observedAt": "2027-01-01T18:00:03Z"
+    },
+    "outcome": {
+      "schema": "aro-control-plane-outcome",
+      "schemaVersion": 1,
+      "outcomeId": "outcome-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "outcome": "APPROVED",
+      "reason": "Fixture preflight is approved for the bounded route.",
+      "observedAt": "2027-01-01T18:00:03Z"
+    },
+    "judgeResult": {
+      "schema": "aro-judge-result",
+      "schemaVersion": 1,
+      "judgeResultId": "judge-result-lifecycle-001",
+      "taskId": "task-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "judgeKind": "preflight",
+      "judgeId": "judge-preflight-001",
+      "outcome": "APPROVED",
+      "criticalFailure": false,
+      "rubricScores": [
+        { "criterion": "objective", "score": 4 },
+        { "criterion": "constraints", "score": 4 },
+        { "criterion": "verifiability", "score": 4 },
+        { "criterion": "completeness", "score": 4 },
+        { "criterion": "risk", "score": 4 }
+      ],
+      "reason": "Fixture requirements are complete and bounded.",
+      "judgedAt": "2027-01-01T18:00:03Z"
+    },
+    "completion": {
+      "schema": "aro-completion",
+      "schemaVersion": 1,
+      "completionId": "completion-lifecycle-001",
+      "requestId": "request-lifecycle-001",
+      "correlationId": "correlation-lifecycle-001",
+      "taskIds": ["task-lifecycle-001"],
+      "executionEvidenceIds": ["evidence-execution-001"],
+      "qualityEvidenceIds": ["evidence-quality-001"],
+      "judgeResultId": "judge-result-lifecycle-001",
+      "synthesisRequired": false,
+      "status": "accepted",
+      "completedAt": "2027-01-01T18:00:04Z"
+    }
+  },
+  "ownedTransitions": [
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"aro-prepare-request","owner":"Aro","acceptedPredecessor":null,"successor":"Prepared","runtime":"dispatch-ready-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"planner-prepare-plan","owner":"Planner","acceptedPredecessor":"Prepared","successor":"PlanPrepared","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"specialist-prepare-plan","owner":"Specialist","acceptedPredecessor":"PlanPrepared","successor":"SpecialistPlanPrepared","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"aro-propose-direct-route","owner":"Aro","acceptedPredecessor":"Prepared","successor":"Proposed","runtime":"dispatch-ready-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"aro-route-planned-work","owner":"Aro","acceptedPredecessor":"SpecialistPlanPrepared","successor":"Proposed","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"judges-record-preflight","owner":"Judges","acceptedPredecessor":"Proposed","successor":"PreflightReviewed","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"human-grant-direct-approval","owner":"Human","acceptedPredecessor":"Proposed","successor":"Approved","runtime":"dispatch-ready-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"human-grant-approval","owner":"Human","acceptedPredecessor":"PreflightReviewed","successor":"Approved","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"aro-mark-dispatch-ready","owner":"Aro","acceptedPredecessor":"Approved","successor":"DispatchReady","runtime":"dispatch-ready-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"copilot-observe-execution","owner":"Copilot","acceptedPredecessor":"DispatchReady","successor":"ExecutionObserved","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"judges-record-quality","owner":"Judges","acceptedPredecessor":"ExecutionObserved","successor":"QualityReviewed","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"synthesis-combine-results","owner":"Synthesis","acceptedPredecessor":"QualityReviewed","successor":"Synthesized","runtime":"contract-only"},
+    {"schema":"aro-owned-transition","schemaVersion":1,"transitionId":"aro-record-completion","owner":"Aro","acceptedPredecessor":"Synthesized","successor":"Completed","runtime":"contract-only"}
+  ],
+  "preflightConsumers": [
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"APPROVED","consumer":"routing","predecessor":"PreflightResult","successor":"RouteApproved","owner":"Aro","recoveryCode":"CONTINUE_APPROVED_ROUTE","fallbackCode":"NO_FALLBACK","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REPLAN_REQUIRED","consumer":"routing","predecessor":"PreflightResult","successor":"PlannerReview","owner":"Aro","recoveryCode":"RETURN_TO_PLANNER","fallbackCode":"LEAST_PRIVILEGED_REPLAN","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"CLARIFICATION_REQUIRED","consumer":"routing","predecessor":"PreflightResult","successor":"Clarification","owner":"Aro","recoveryCode":"RETURN_FOR_CLARIFICATION","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"NO_RIGHT_FIT","consumer":"routing","predecessor":"PreflightResult","successor":"FallbackReview","owner":"Aro","recoveryCode":"EVALUATE_SAFE_FALLBACK","fallbackCode":"REDUCED_SCOPE_FIT","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REJECTED","consumer":"routing","predecessor":"PreflightResult","successor":"PlannerReview","owner":"Aro","recoveryCode":"RETURN_TO_PLANNER","fallbackCode":"LEAST_PRIVILEGED_REPLAN","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"APPROVED","consumer":"Judge","predecessor":"PreflightResult","successor":"JudgmentRecorded","owner":"Judges","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REPLAN_REQUIRED","consumer":"Judge","predecessor":"PreflightResult","successor":"JudgmentRecorded","owner":"Judges","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"CLARIFICATION_REQUIRED","consumer":"Judge","predecessor":"PreflightResult","successor":"JudgmentRecorded","owner":"Judges","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"NO_RIGHT_FIT","consumer":"Judge","predecessor":"PreflightResult","successor":"JudgmentRecorded","owner":"Judges","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REJECTED","consumer":"Judge","predecessor":"PreflightResult","successor":"JudgmentRecorded","owner":"Judges","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"APPROVED","consumer":"recovery","predecessor":"PreflightResult","successor":"NotApplicable","owner":"Aro","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REPLAN_REQUIRED","consumer":"recovery","predecessor":"PreflightResult","successor":"PlannerReview","owner":"Aro","recoveryCode":"RETURN_TO_PLANNER","fallbackCode":"LEAST_PRIVILEGED_REPLAN","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"CLARIFICATION_REQUIRED","consumer":"recovery","predecessor":"PreflightResult","successor":"Clarification","owner":"Aro","recoveryCode":"RETURN_FOR_CLARIFICATION","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"NO_RIGHT_FIT","consumer":"recovery","predecessor":"PreflightResult","successor":"FallbackReview","owner":"Aro","recoveryCode":"EVALUATE_SAFE_FALLBACK","fallbackCode":"REDUCED_SCOPE_FIT","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REJECTED","consumer":"recovery","predecessor":"PreflightResult","successor":"PlannerReview","owner":"Aro","recoveryCode":"RETURN_TO_PLANNER","fallbackCode":"LEAST_PRIVILEGED_REPLAN","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"APPROVED","consumer":"Synthesis","predecessor":"PreflightResult","successor":"NotApplicable","owner":"Synthesis","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REPLAN_REQUIRED","consumer":"Synthesis","predecessor":"PreflightResult","successor":"NotApplicable","owner":"Synthesis","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"CLARIFICATION_REQUIRED","consumer":"Synthesis","predecessor":"PreflightResult","successor":"NotApplicable","owner":"Synthesis","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"NO_RIGHT_FIT","consumer":"Synthesis","predecessor":"PreflightResult","successor":"NotApplicable","owner":"Synthesis","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"},
+    {"schema":"aro-preflight-consumer-transition","schemaVersion":1,"outcome":"REJECTED","consumer":"Synthesis","predecessor":"PreflightResult","successor":"NotApplicable","owner":"Synthesis","recoveryCode":"RECOVERY_NOT_AUTHORIZED","fallbackCode":"FALLBACK_NOT_AUTHORIZED","correlationCode":"CORRELATION_VALID"}
+  ],
+  "versionCases": [
+    { "generation": 1, "expectedCode": null },
+    { "generation": 2, "expectedCode": "VERSION_MISMATCH" },
+    { "generation": "2", "expectedCode": "VERSION_MISMATCH" },
+    { "generation": "unknown", "expectedCode": "VERSION_MISMATCH" }
+  ],
+  "dryRunInput": {
+    "request": {
+      "schema": "aro-request",
+      "schemaVersion": 1,
+      "requestId": "request-efficiency-001",
+      "correlationId": "correlation-efficiency-001",
+      "intent": "Prepare a fixture-only control-plane route.",
+      "expectedOutput": "A dispatch-ready route calculation with no external effect.",
+      "constraints": ["No dispatch", "No persistence"],
+      "submittedAt": "2027-01-01T17:00:00Z"
+    },
+    "task": {
+      "schema": "aro-task",
+      "schemaVersion": 1,
+      "taskId": "task-efficiency-001",
+      "requestId": "request-efficiency-001",
+      "correlationId": "correlation-efficiency-001",
+      "domain": "Code",
+      "objective": "Identify the sole exact-domain route.",
+      "expectedOutput": "Dispatch-ready boundary record.",
+      "constraints": ["Stop before dispatch"],
+      "dependencies": [],
+      "risk": "low",
+      "suggestedSkills": []
+    },
+    "candidates": [
+      {"routeId":"route-code-001","domain":"Code","specialistId":"specialist-code-001","externalEffect":false},
+      {"routeId":"route-security-001","domain":"Security","specialistId":"specialist-security-001","externalEffect":false}
+    ],
+    "approval": {
+      "schema": "aro-approval",
+      "schemaVersion": 1,
+      "approvalId": "approval-efficiency-001",
+      "routeId": "route-code-001",
+      "taskId": "task-efficiency-001",
+      "correlationId": "correlation-efficiency-001",
+      "status": "granted",
+      "scope": "prepare-route-to-dispatch-ready",
+      "approvedBy": "fixture-approver",
+      "approvedAt": "2027-01-01T17:00:01Z"
+    }
+  }
+}

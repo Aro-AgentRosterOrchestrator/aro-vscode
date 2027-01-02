@@ -143,7 +143,7 @@ test("ledger instances sharing one workspace storage serialize concurrent append
   );
 });
 
-test("fractional-second Phase 2 timestamps persist without precision loss", async () => {
+test("fractional-second Lifecycle contracts timestamps persist without precision loss", async () => {
   const input = structuredClone(fixture.input);
   input.request.submittedAt = "2027-01-01T20:00:00.123Z";
   input.approval.approvedAt = "2027-01-01T20:00:01.456Z";

@@ -31,7 +31,7 @@ The Quality Judge reports separate scores for objective completion,
 constraint compliance, verifiability, completeness, and unresolved risk.
 Critical constraint or safety failures override numeric totals.
 
-A normalized aggregate may support metrics only; it is never the authoritative
+A normalized combined may support metrics only; it is never the authoritative
 decision. Comparisons remain limited to equivalent output type, domain, role,
 and task class.
 

@@ -10,9 +10,9 @@ import type {
   CostObservation,
   CostProbeInput,
   CostSample,
-  HostBoundaryGate,
+  HostBoundaryObservation,
   LifecycleNoOperationDecision,
-  LifecyclePhase,
+  LifecycleStage,
   NonModelCapabilityKind,
   ModelObservation,
   MutationObservation,
@@ -23,20 +23,20 @@ import type {
 } from "./probe-contract";
 import {
   canonicalJson,
-  PHASE1_REQUIRED_TASKS,
-  PHASE1_TASK_COMMANDS,
+  HOST_OBSERVATION_REQUIRED_TASKS,
+  HOST_OBSERVATION_TASK_COMMANDS,
   sha256Hex,
   validateEvidenceEnvelope,
   validateVersionIdentities,
 } from "./evidence";
 import type {
   EvidenceEnvelope,
-  Phase1Task,
+  HostObservationTask,
   ProbeTask,
   RedactionClass,
 } from "./evidence";
 import {
-  OperationalHardeningGate,
+  OperationalGuard,
   runDispatchReadyDryRun,
   validateSupportedHostVersion,
   type DispatchReadyDryRunResult,
@@ -468,7 +468,7 @@ async function observeBoundary(
         status: "Unknown",
         api: `${manifest.apiTypes.package} ${manifest.apiTypes.version}`,
         reason:
-          "The declarations cover the approved older-compatible public subset; they do not establish or negate 1.151.1-only behavior.",
+          "The declarations cover the approved older-compatible public subset; they do not establish or disprove 1.151.1-only behavior.",
       },
       {
         capability: "agent.inventory",
@@ -1175,7 +1175,7 @@ async function recordLifecycleDecision(
   context: vscode.ExtensionContext,
 ): Promise<LifecycleNoOperationDecision> {
   const identity = await observeIdentity(context);
-  const phases: readonly LifecyclePhase[] = [
+  const stages: readonly LifecycleStage[] = [
     "cancellation",
     "timeout",
     "restart",
@@ -1218,8 +1218,8 @@ async function recordLifecycleDecision(
           "No operation ran, so no completion or outcome evidence was produced.",
       },
     ],
-    scenarios: phases.map((phase) => ({
-      phase,
+    scenarios: stages.map((stage) => ({
+      stage,
       status: "Blocked",
       operationAttempted: false,
       authoritativeCorrelationId: null,
@@ -1277,14 +1277,14 @@ async function observeSkillsMcp(
   };
 }
 
-async function observeHostGate(
+async function observeHostBoundary(
   context: vscode.ExtensionContext,
-): Promise<HostBoundaryGate> {
+): Promise<HostBoundaryObservation> {
   const identity = await observeIdentity(context);
   const manifest = await readVersionManifest(context);
 
   return {
-    recordKind: "p008-host-boundary-gate",
+    recordKind: "p008-host-boundary",
     schemaVersion: 1,
     task: "P008",
     observedAt: new Date().toISOString(),
@@ -1297,8 +1297,10 @@ async function observeHostGate(
       exactTargetMatch: false,
     },
     status: "PASS",
-    stopTheLine: false,
-    permittedNextPlanTask: "P009",
+    closure: {
+      status: "COMPLETE",
+      scope: "NO_OPERATION_OBSERVATION",
+    },
     evidence: [
       {
         task: "P001",
@@ -1385,7 +1387,7 @@ async function observeHostGate(
       unknownConvertedToSupported: false,
     },
     reason:
-      "G1 PASS: the complete attributed Phase 1 matrix resolves every scoped claim as Supported, exact-version Unsupported, or Excluded. P009 is the permitted next plan task; no blocked behavior or Phase 2 implementation is authorized by this pass.",
+      "The complete attributed host observation matrix resolves every scoped claim as Supported, exact-version Unsupported, or Excluded. This closure authorizes no blocked behavior or downstream implementation.",
   };
 }
 
@@ -1509,7 +1511,7 @@ async function createEvidenceEnvelope(
   return envelope;
 }
 
-interface Phase1BatchCaptureInput {
+interface HostObservationBatchInput {
   readonly evidenceDirectory: string;
   readonly runId: string;
   readonly runtimePackage: Extract<
@@ -1518,9 +1520,9 @@ interface Phase1BatchCaptureInput {
   >;
 }
 
-function isPhase1BatchCaptureInput(
+function isHostObservationBatchInput(
   value: unknown,
-): value is Phase1BatchCaptureInput {
+): value is HostObservationBatchInput {
   return (
     isRecord(value) &&
     typeof value.evidenceDirectory === "string" &&
@@ -1536,31 +1538,31 @@ function isPhase1BatchCaptureInput(
   );
 }
 
-async function capturePhase1Batch(
+async function captureHostObservationBatch(
   context: vscode.ExtensionContext,
-  input: Phase1BatchCaptureInput,
+  input: HostObservationBatchInput,
 ): Promise<readonly EvidenceEnvelope[]> {
   const baseUri = vscode.Uri.file(input.evidenceDirectory);
   const runUri = vscode.Uri.joinPath(
     baseUri,
-    "phase-1",
+    "host-observation",
     input.runId,
   );
   const pending: Array<{
     readonly artifactUri: vscode.Uri;
     readonly envelope: EvidenceEnvelope;
   }> = [];
-  const commandOutputs = new Map<Phase1Task, unknown>();
+  const commandOutputs = new Map<HostObservationTask, unknown>();
   const manifest = await readVersionManifest(context);
   runtimePackageIdentity = input.runtimePackage;
 
   try {
-    for (const task of PHASE1_REQUIRED_TASKS) {
-      const command = PHASE1_TASK_COMMANDS[task];
+    for (const task of HOST_OBSERVATION_REQUIRED_TASKS) {
+      const command = HOST_OBSERVATION_TASK_COMMANDS[task];
       const output = await vscode.commands.executeCommand(command);
 
       if (output === undefined) {
-        throw new Error(`Phase 1 command returned no evidence: ${command}`);
+        throw new Error(`Host observation command returned no evidence: ${command}`);
       }
 
       commandOutputs.set(
@@ -1577,8 +1579,8 @@ async function capturePhase1Batch(
       );
     }
 
-    for (const task of PHASE1_REQUIRED_TASKS) {
-      const command = PHASE1_TASK_COMMANDS[task];
+    for (const task of HOST_OBSERVATION_REQUIRED_TASKS) {
+      const command = HOST_OBSERVATION_TASK_COMMANDS[task];
       const rawResult = commandOutputs.get(task);
       const observedAt =
         isRecord(rawResult) && typeof rawResult.observedAt === "string"
@@ -1637,14 +1639,14 @@ async function capturePhase1Batch(
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-  const startupGate = validateSupportedHostVersion(vscode.version);
-  if (!startupGate.ok) {
+  const startupCheck = validateSupportedHostVersion(vscode.version);
+  if (!startupCheck.ok) {
     throw new Error(
       `Aro activation is blocked: VS Code ${vscode.version} is unsupported; exactly 1.151.1 is required`,
     );
   }
   const output = vscode.window.createOutputChannel("Aro Host Probe");
-  const hardeningGate = new OperationalHardeningGate(vscode.version);
+  const operationalGuard = new OperationalGuard(vscode.version);
   const durableLifecycleLedger = new DurableLifecycleLedger(
     context.workspaceState,
   );
@@ -1706,7 +1708,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }
       }
 
-      const guarded = await hardeningGate.execute((signal) => {
+      const guarded = await operationalGuard.execute((signal) => {
         if (signal.aborted) throw new Error("Operation cancelled");
         return runDispatchReadyDryRun(commandInput);
       });
@@ -1871,10 +1873,10 @@ export function activate(context: vscode.ExtensionContext): void {
       return observation;
     },
   );
-  const hostGateDisposable = vscode.commands.registerCommand(
-    "aro.probe.host-gate",
-    async (): Promise<HostBoundaryGate> => {
-      const observation = await observeHostGate(context);
+  const hostBoundaryDisposable = vscode.commands.registerCommand(
+    "aro.probe.host-boundary",
+    async (): Promise<HostBoundaryObservation> => {
+      const observation = await observeHostBoundary(context);
 
       output.appendLine(JSON.stringify(observation, null, 2));
       output.show(true);
@@ -1894,18 +1896,18 @@ export function activate(context: vscode.ExtensionContext): void {
       return captureEvidenceToFile(context, input);
     },
   );
-  const phase1CaptureDisposable = vscode.commands.registerCommand(
-    "aro.probe.capture-phase1-evidence",
+  const hostObservationCaptureDisposable = vscode.commands.registerCommand(
+    "aro.probe.capture-host-observation-evidence",
     async (
       input?: unknown,
     ): Promise<readonly EvidenceEnvelope[]> => {
-      if (!isPhase1BatchCaptureInput(input)) {
+      if (!isHostObservationBatchInput(input)) {
         throw new Error(
-          "Invalid Phase 1 batch input: provide an absolute evidenceDirectory, safe runId, and exact driver-observed bundled Copilot package identity.",
+          "Invalid Host observation batch input: provide an absolute evidenceDirectory, safe runId, and exact driver-observed bundled Copilot package identity.",
         );
       }
 
-      return capturePhase1Batch(context, input);
+      return captureHostObservationBatch(context, input);
     },
   );
 
@@ -1919,8 +1921,8 @@ export function activate(context: vscode.ExtensionContext): void {
     costDisposable,
     lifecycleDisposable,
     skillsMcpDisposable,
-    hostGateDisposable,
+    hostBoundaryDisposable,
     captureDisposable,
-    phase1CaptureDisposable,
+    hostObservationCaptureDisposable,
   );
 }

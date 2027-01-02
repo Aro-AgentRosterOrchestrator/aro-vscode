@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".task-temp/contract-out",
+    "types": []
+  },
+  "include": [
+    "src/control-plane-lifecycle.ts",
+    "src/routing-planner.ts",
+    "src/durable-lifecycle-ledger.ts",
+    "src/evidence.ts",
+    "test/contracts/**/*.ts"
+  ]
+}

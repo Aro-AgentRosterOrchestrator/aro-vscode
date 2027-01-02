@@ -1,0 +1,194 @@
+{
+  "schema": "aro-evidence",
+  "schemaVersion": 1,
+  "task": "P008",
+  "command": "aro.probe.host-boundary",
+  "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "identities": {
+    "host": {
+      "product": "Visual Studio Code",
+      "version": "1.151.1",
+      "kind": "desktop"
+    },
+    "probe": {
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "version": "0.8.0"
+    },
+    "copilot": {
+      "configured": {
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0"
+      },
+      "runtimePackage": {
+        "presence": "present",
+        "extensionId": "GitHub.copilot-chat",
+        "version": "0.79.0",
+        "observedBy": "host-test-driver",
+        "source": "official-vscode-bundled-package"
+      },
+      "publicExtension": {
+        "visibility": "not-visible",
+        "extensionId": null,
+        "version": null,
+        "isActive": null,
+        "activationState": "unobservable",
+        "activationAttempted": false
+      }
+    },
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "coverage": "OlderCompatibleSubset"
+    },
+    "model": {
+      "id": "not-requested",
+      "vendor": "none",
+      "version": "not-applicable"
+    },
+    "tool": {
+      "name": "not-invoked",
+      "extensionId": "aro-agent-roster-orchestrator.aro-vscode"
+    }
+  },
+  "observedAt": "2027-01-02T13:55:52.228Z",
+  "operation": {
+    "performed": false,
+    "mutating": false,
+    "modelRequest": false,
+    "toolInvocation": false
+  },
+  "quota": {
+    "consumed": false,
+    "units": 0
+  },
+  "rawResult": {
+    "recordKind": "p008-host-boundary",
+    "schemaVersion": 1,
+    "task": "P008",
+    "observedAt": "2027-01-02T13:55:52.228Z",
+    "identity": {
+      "probeExtensionId": "aro-agent-roster-orchestrator.aro-vscode",
+      "probeVersion": "0.8.0",
+      "vscodeProduct": "Visual Studio Code",
+      "vscodeVersion": "1.151.1",
+      "copilot": {
+        "configured": {
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0"
+        },
+        "runtimePackage": {
+          "presence": "present",
+          "extensionId": "GitHub.copilot-chat",
+          "version": "0.79.0",
+          "observedBy": "host-test-driver",
+          "source": "official-vscode-bundled-package"
+        },
+        "publicExtension": {
+          "visibility": "not-visible",
+          "extensionId": null,
+          "version": null,
+          "isActive": null,
+          "activationState": "unobservable",
+          "activationAttempted": false
+        }
+      },
+      "extensionHostKind": "desktop"
+    },
+    "probeVersion": "0.8.0",
+    "apiTypes": {
+      "package": "@types/vscode",
+      "version": "1.150.0",
+      "typeCoverage": "OlderCompatibleSubset",
+      "exactTargetMatch": false
+    },
+    "status": "PASS",
+    "closure": {
+      "status": "COMPLETE",
+      "scope": "NO_OPERATION_OBSERVATION"
+    },
+    "evidence": [
+      {
+        "task": "P001",
+        "recordKind": "probe-version",
+        "validationId": null,
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "Supported: the driver verified the exact official VS Code bundled package identity; this does not establish public visibility or activation."
+      },
+      {
+        "task": "P002",
+        "recordKind": "boundary-observation",
+        "validationId": "VAL-001",
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "Exact-version Unsupported in the public Extension Host; fail closed to the separately verified, observation-only AHP 1.0.0 localhost boundary."
+      },
+      {
+        "task": "P003",
+        "recordKind": "capability-observation",
+        "validationId": "VAL-003",
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "Requested and selected/effective/permission state are Excluded; only Extension Host registered tools and an empty model inventory are Supported."
+      },
+      {
+        "task": "P004",
+        "recordKind": "mutation-decision",
+        "validationId": "VAL-002",
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "Live capability mutation is Excluded; no mutation was attempted."
+      },
+      {
+        "task": "P005",
+        "recordKind": "cost-observation",
+        "validationId": "VAL-004",
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "P005 cost and behavior are Excluded by the final static no-operation record; no model request, tool call, or quota was used."
+      },
+      {
+        "task": "P006",
+        "recordKind": "p006-no-operation-decision",
+        "validationId": "VAL-005",
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "Same-generation AHP disconnect/reconnect observation is narrowly Supported; cancellation, recovery, reconciliation, and authoritative outcome are Excluded."
+      },
+      {
+        "task": "P007",
+        "recordKind": "p007-no-operation-support-decision",
+        "validationId": "VAL-016",
+        "status": "Resolved",
+        "artifactUri": null,
+        "artifactDigest": null,
+        "operationPerformed": false,
+        "result": "The complete Skills-over-MCP lifecycle is Excluded; no shim, skill, MCP, or lifecycle operation was performed."
+      }
+    ],
+    "blockers": [],
+    "safety": {
+      "mocksUsed": false,
+      "privateApisUsed": false,
+      "unknownConvertedToSupported": false
+    },
+    "reason": "The complete attributed host observation matrix resolves every scoped claim as Supported, exact-version Unsupported, or Excluded. This closure authorizes no blocked behavior or downstream implementation."
+  },
+  "rawDigest": "a34e9347bd08e37f6c154f7f3be1d8849a58bc90c7b120304191264724838dc1",
+  "redaction": {
+    "class": "none"
+  },
+  "artifactUri": "file:./evidence/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0/P008-evidence.json"
+}

@@ -7,11 +7,11 @@ const {
   ArtifactCatalogRuntime,
   identityIdForArtifact,
   validateArtifactIdentity,
-} = require("../.task-temp/gate-out/test/gates/artifact-catalog");
+} = require("../.task-temp/contract-out/test/contracts/artifact-catalog");
 
 const fixture = JSON.parse(
   fs.readFileSync(
-    path.join(__dirname, "fixtures", "phase-3-gate.json"),
+    path.join(__dirname, "fixtures", "catalog-contract.json"),
     "utf8",
   ),
 );

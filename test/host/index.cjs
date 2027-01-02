@@ -42,7 +42,7 @@ exports.run = async function run() {
   assert.equal(runtimePackageVersion, COPILOT_VERSION);
 
   const evidence = await vscode.commands.executeCommand(
-    "aro.probe.capture-phase1-evidence",
+    "aro.probe.capture-host-observation-evidence",
     {
       evidenceDirectory,
       runId,
@@ -102,7 +102,7 @@ exports.run = async function run() {
       fs.existsSync(
         path.join(
           evidenceDirectory,
-          "phase-1",
+          "host-observation",
           runId,
           `${item.task}-evidence.json`,
         ),

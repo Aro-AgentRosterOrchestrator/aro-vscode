@@ -4,7 +4,7 @@ await rm(new URL("../out", import.meta.url), {
   recursive: true,
   force: true,
 });
-await rm(new URL("../.task-temp/gate-out", import.meta.url), {
+await rm(new URL("../.task-temp/contract-out", import.meta.url), {
   recursive: true,
   force: true,
 });

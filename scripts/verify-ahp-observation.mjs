@@ -9,7 +9,7 @@ async function main() {
       path.join(
         root,
         "evidence",
-        "phase-1",
+        "host-observation",
         "ahp-observation-vscode-1.151.1",
         "AHP-01-observation.json",
       ),

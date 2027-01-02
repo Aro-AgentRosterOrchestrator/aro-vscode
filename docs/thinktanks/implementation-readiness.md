@@ -66,5 +66,5 @@ exit/evidence criterion. The readiness categories do not imply acceptance.
 - Permission precedence and runtime authority remain Copilot-owned.
 - Per-agent tools, selected MCP tools, opt-in skills, and session agent
   selection are documented by Copilot. Runtime token impact and live-session
-  reconfiguration remain evidence gates, not P0 blockers.
+  reconfiguration remain evidence contracts, not P0 blockers.
 

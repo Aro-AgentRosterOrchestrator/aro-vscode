@@ -25,20 +25,20 @@ export type ProbeTask =
   | "P007"
   | "P008";
 
-export const PHASE1_TASK_COMMANDS = {
+export const HOST_OBSERVATION_TASK_COMMANDS = {
   P001: "aro.probe.identity",
   P002: "aro.probe.boundary",
   P003: "aro.probe.capabilities",
   P004: "aro.probe.mutation",
   P006: "aro.probe.lifecycle-decision",
   P007: "aro.probe.skills-mcp-support-decision",
-  P008: "aro.probe.host-gate",
+  P008: "aro.probe.host-boundary",
 } as const;
 
-export type Phase1Task = keyof typeof PHASE1_TASK_COMMANDS;
+export type HostObservationTask = keyof typeof HOST_OBSERVATION_TASK_COMMANDS;
 
-export const PHASE1_REQUIRED_TASKS = Object.freeze(
-  Object.keys(PHASE1_TASK_COMMANDS) as Phase1Task[],
+export const HOST_OBSERVATION_REQUIRED_TASKS = Object.freeze(
+  Object.keys(HOST_OBSERVATION_TASK_COMMANDS) as HostObservationTask[],
 );
 
 export type BoundaryStatus = "Supported" | "Unknown" | "Unsupported";
@@ -520,7 +520,7 @@ export async function validateEvidenceEnvelope(
           );
         }
         if (publicExtension.activationAttempted !== false) {
-          errors.push("Copilot activation must not be attempted during Phase 1 capture");
+          errors.push("Copilot activation must not be attempted during Host observation capture");
         }
       }
     }

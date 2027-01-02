@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "aro-control-plane/routing-planning/v1",
-  "title": "Aro Phase 6 routing and planning gate",
+  "title": "Aro Routing routing and planning contract",
   "$defs": {
     "id": {
       "type": "string",
@@ -179,7 +179,7 @@
     "expectations"
   ],
   "properties": {
-    "schema": { "const": "aro-phase-6-gate-fixture" },
+    "schema": { "const": "aro-routing-contract-fixture" },
     "schemaVersion": { "const": 1 },
     "maxAttempts": { "const": 3 },
     "direct": { "$ref": "#/$defs/scenario" },

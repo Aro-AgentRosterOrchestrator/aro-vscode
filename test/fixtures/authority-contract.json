@@ -1,0 +1,218 @@
+{
+  "schema": "aro-authority-contract-fixture",
+  "schemaVersion": 1,
+  "minimumAuthority": {
+    "declarationPromotesSelection": false,
+    "inventoryPromotesSelection": false,
+    "broaderThanRequestPermitted": false,
+    "authorityDisposition": "blocked-until-exact-future-approval"
+  },
+  "capabilities": [
+    {
+      "kind": "agent",
+      "requested": { "ids": ["agent-minimum"], "source": "request" },
+      "available": { "ids": ["agent-minimum"], "source": "inventory" },
+      "selected": { "ids": [], "source": "none" },
+      "effective": { "ids": [], "source": "none" },
+      "permission": { "state": "unknown", "source": "none" }
+    },
+    {
+      "kind": "tool",
+      "requested": { "ids": ["tool-inspect-contract"], "source": "request" },
+      "available": { "ids": ["tool-inspect-contract"], "source": "inventory" },
+      "selected": { "ids": [], "source": "none" },
+      "effective": { "ids": [], "source": "none" },
+      "permission": { "state": "unknown", "source": "none" }
+    },
+    {
+      "kind": "mcp",
+      "requested": { "ids": [], "source": "request" },
+      "available": { "ids": [], "source": "inventory" },
+      "selected": { "ids": [], "source": "none" },
+      "effective": { "ids": [], "source": "none" },
+      "permission": { "state": "unknown", "source": "none" }
+    },
+    {
+      "kind": "skill",
+      "requested": { "ids": ["skill-authority-review"], "source": "request" },
+      "available": { "ids": ["skill-authority-review"], "source": "inventory" },
+      "selected": { "ids": [], "source": "none" },
+      "effective": { "ids": [], "source": "none" },
+      "permission": { "state": "unknown", "source": "none" }
+    },
+    {
+      "kind": "model",
+      "requested": { "ids": ["model-minimum"], "source": "request" },
+      "available": { "ids": ["model-minimum"], "source": "inventory" },
+      "selected": { "ids": [], "source": "none" },
+      "effective": { "ids": [], "source": "none" },
+      "permission": { "state": "unknown", "source": "none" }
+    }
+  ],
+  "currentTarget": {
+    "kind": "tool",
+    "id": "tool-inspect-contract",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expectedApproval": {
+    "operation": "inspect-authority-contract",
+    "effect": "read-only",
+    "scope": "authority-contract-fixture-only",
+    "satisfiedPreconditions": ["schema-v1-valid", "review-record-present"]
+  },
+  "evaluatedAt": "2027-01-01T20:00:00Z",
+  "approvalCases": [
+    {
+      "caseId": "exact-current",
+      "approval": {
+        "approvalId": "approval-exact-current",
+        "target": {
+          "kind": "tool",
+          "id": "tool-inspect-contract",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "operation": "inspect-authority-contract",
+        "effect": "read-only",
+        "scope": "authority-contract-fixture-only",
+        "preconditions": ["schema-v1-valid", "review-record-present"],
+        "expiresAt": "2027-01-01T21:00:00Z"
+      },
+      "expectedCode": "APPROVAL_CONTRACT_VALID",
+      "hostDecision": "allow"
+    },
+    {
+      "caseId": "stale-target",
+      "approval": {
+        "approvalId": "approval-stale-target",
+        "target": {
+          "kind": "tool",
+          "id": "tool-other",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "operation": "inspect-authority-contract",
+        "effect": "read-only",
+        "scope": "authority-contract-fixture-only",
+        "preconditions": ["schema-v1-valid"],
+        "expiresAt": "2027-01-01T21:00:00Z"
+      },
+      "expectedCode": "STALE_TARGET",
+      "hostDecision": "allow"
+    },
+    {
+      "caseId": "changed-digest",
+      "approval": {
+        "approvalId": "approval-stale-digest",
+        "target": {
+          "kind": "tool",
+          "id": "tool-inspect-contract",
+          "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "operation": "inspect-authority-contract",
+        "effect": "read-only",
+        "scope": "authority-contract-fixture-only",
+        "preconditions": ["schema-v1-valid"],
+        "expiresAt": "2027-01-01T21:00:00Z"
+      },
+      "expectedCode": "STALE_DIGEST",
+      "hostDecision": "allow"
+    },
+    {
+      "caseId": "expired",
+      "approval": {
+        "approvalId": "approval-expired",
+        "target": {
+          "kind": "tool",
+          "id": "tool-inspect-contract",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "operation": "inspect-authority-contract",
+        "effect": "read-only",
+        "scope": "authority-contract-fixture-only",
+        "preconditions": ["schema-v1-valid", "review-record-present"],
+        "expiresAt": "2027-01-01T19:59:59Z"
+      },
+      "expectedCode": "EXPIRED",
+      "hostDecision": "allow"
+    },
+    {
+      "caseId": "host-denied",
+      "approval": {
+        "approvalId": "approval-host-denied",
+        "target": {
+          "kind": "tool",
+          "id": "tool-inspect-contract",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "operation": "inspect-authority-contract",
+        "effect": "read-only",
+        "scope": "authority-contract-fixture-only",
+        "preconditions": ["schema-v1-valid", "review-record-present"],
+        "expiresAt": "2027-01-01T21:00:00Z"
+      },
+      "expectedCode": "HOST_DENIED",
+      "hostDecision": "deny"
+    }
+  ],
+  "compensation": {
+    "primaryApprovalId": "approval-exact-current",
+    "approval": {
+      "approvalId": "approval-compensate-contract",
+      "target": {
+        "kind": "tool",
+        "id": "tool-inspect-contract",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "operation": "compensate",
+      "effect": "compensate",
+      "scope": "separate-contract-only-compensation-scope",
+      "preconditions": ["separate-compensation-review"],
+      "expiresAt": "2027-01-01T21:00:00Z"
+    },
+    "currentTarget": {
+      "kind": "tool",
+      "id": "tool-inspect-contract",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "expectedApproval": {
+      "operation": "compensate",
+      "effect": "compensate",
+      "scope": "separate-contract-only-compensation-scope",
+      "satisfiedPreconditions": ["separate-compensation-review"]
+    },
+    "evaluatedAt": "2027-01-01T20:00:00Z",
+    "hostDecision": "allow",
+    "separateScope": "separate-contract-only-compensation-scope",
+    "impliesRollback": false
+  },
+  "skillAuthority": {
+    "grantsMcp": false,
+    "grantsTools": false,
+    "grantsAuthority": false
+  },
+  "excludedClaims": {
+    "costMeasurement": {
+      "disposition": "Excluded",
+      "claimsPermitted": false,
+      "operationPermitted": false
+    },
+    "behaviorMeasurement": {
+      "disposition": "Excluded",
+      "claimsPermitted": false,
+      "operationPermitted": false
+    },
+    "skillsOverMcpLifecycle": {
+      "disposition": "Excluded",
+      "claimsPermitted": false,
+      "operationPermitted": false
+    }
+  },
+  "hostOperations": {
+    "sessionConstruction": false,
+    "selectedEffectiveObservation": false,
+    "toolExecution": false,
+    "mcpExecution": false,
+    "skillExecution": false,
+    "modelExecution": false,
+    "externalSideEffect": false
+  }
+}

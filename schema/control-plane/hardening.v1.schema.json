@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aro.invalid/schema/control-plane/hardening.v1.schema.json",
+  "title": "Aro Operational hardening Production Hardening Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "verdict",
+    "host",
+    "items",
+    "limits",
+    "backup",
+    "hardeningEvidence",
+    "releaseAudits",
+    "runbooks",
+    "telemetry",
+    "prohibitions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "verdict": {
+      "const": "LOCAL-SUPPORTED-SCOPE / P1-P2-OPEN / RELEASE-FORBIDDEN"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vscodeVersion",
+        "versionMatchPolicy",
+        "driftDisposition"
+      ],
+      "properties": {
+        "vscodeVersion": {
+          "const": "1.151.1"
+        },
+        "versionMatchPolicy": {
+          "const": "exact"
+        },
+        "driftDisposition": {
+          "const": "BLOCK_BEFORE_RUNTIME"
+        }
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "P054",
+        "P055",
+        "P056",
+        "P057",
+        "P058",
+        "P059",
+        "P060",
+        "P061"
+      ],
+      "properties": {
+        "P054": {
+          "const": "LOCAL-IMPLEMENTED / PRODUCTION-OPEN"
+        },
+        "P055": {
+          "const": "LOCAL-IMPLEMENTED / PRODUCTION-OPEN"
+        },
+        "P056": {
+          "const": "LOCAL-LOAD-SOAK-COMPLETE / ROLLBACK-DOWNGRADE-OPEN"
+        },
+        "P057": {
+          "const": "DRAFT-OPEN"
+        },
+        "P058": {
+          "const": "P1-OPEN"
+        },
+        "P059": {
+          "const": "P2-OPEN"
+        },
+        "P060": {
+          "const": "P1-OPEN"
+        },
+        "P061": {
+          "const": "RELEASE-FORBIDDEN / P1-P2-OPEN"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeoutMs",
+        "maxConcurrency",
+        "maxQueue",
+        "maxCostUnits",
+        "maxQuotaUnits",
+        "maxRetries"
+      ],
+      "properties": {
+        "timeoutMs": {
+          "const": 1000
+        },
+        "maxConcurrency": {
+          "const": 1
+        },
+        "maxQueue": {
+          "const": 4
+        },
+        "maxCostUnits": {
+          "const": 0
+        },
+        "maxQuotaUnits": {
+          "const": 0
+        },
+        "maxRetries": {
+          "const": 0
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "algorithm",
+        "exportContract",
+        "restorePolicy",
+        "corruptionDisposition",
+        "laterStateDisposition",
+        "restoreEvidence"
+      ],
+      "properties": {
+        "source": {
+          "const": "verified-durable-memento-ledger"
+        },
+        "algorithm": {
+          "const": "sha256"
+        },
+        "exportContract": {
+          "const": "CHECKSUM_BOUND"
+        },
+        "restorePolicy": {
+          "const": "EMPTY_OR_CONTIGUOUS_FORWARD_ONLY"
+        },
+        "corruptionDisposition": {
+          "const": "FAIL_CLOSED"
+        },
+        "laterStateDisposition": {
+          "const": "NO_OVERWRITE"
+        },
+        "restoreEvidence": {
+          "const": "LOCAL-PASS"
+        }
+      }
+    },
+    "hardeningEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fault",
+        "timeout",
+        "corruption",
+        "drift",
+        "adversarial",
+        "load",
+        "soak",
+        "rollback",
+        "downgrade"
+      ],
+      "properties": {
+        "fault": {
+          "const": "LOCAL-PASS"
+        },
+        "timeout": {
+          "const": "LOCAL-PASS"
+        },
+        "corruption": {
+          "const": "LOCAL-PASS"
+        },
+        "drift": {
+          "const": "LOCAL-PASS"
+        },
+        "adversarial": {
+          "const": "LOCAL-PASS"
+        },
+        "load": {
+          "const": "LOCAL-PASS"
+        },
+        "soak": {
+          "const": "LOCAL-PASS"
+        },
+        "rollback": {
+          "const": "NOT_EVIDENCED"
+        },
+        "downgrade": {
+          "const": "NOT_EVIDENCED"
+        }
+      }
+    },
+    "releaseAudits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "P058",
+        "P059",
+        "P060",
+        "P061"
+      ],
+      "properties": {
+        "P058": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "openValidations",
+            "disposition"
+          ],
+          "properties": {
+            "classification": {
+              "const": "P1-OPEN"
+            },
+            "openValidations": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "VAL-001",
+                  "VAL-002",
+                  "VAL-003",
+                  "VAL-004",
+                  "VAL-005",
+                  "VAL-006",
+                  "VAL-007",
+                  "VAL-008",
+                  "VAL-009",
+                  "VAL-010",
+                  "VAL-011",
+                  "VAL-012",
+                  "VAL-013",
+                  "VAL-014",
+                  "VAL-015",
+                  "VAL-026"
+                ]
+              },
+              "minItems": 16,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "disposition": {
+              "const": "NOT PASS"
+            }
+          }
+        },
+        "P059": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "openValidations",
+            "disposition"
+          ],
+          "properties": {
+            "classification": {
+              "const": "P2-OPEN"
+            },
+            "openValidations": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "VAL-016",
+                  "VAL-017",
+                  "VAL-018",
+                  "VAL-019",
+                  "VAL-020",
+                  "VAL-021",
+                  "VAL-022",
+                  "VAL-023",
+                  "VAL-024",
+                  "VAL-025"
+                ]
+              },
+              "minItems": 10,
+              "maxItems": 10,
+              "uniqueItems": true
+            },
+            "disposition": {
+              "const": "NOT PASS"
+            }
+          }
+        },
+        "P060": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "disposition"
+          ],
+          "properties": {
+            "classification": {
+              "const": "P1-OPEN"
+            },
+            "disposition": {
+              "const": "NOT PASS"
+            }
+          }
+        },
+        "P061": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "disposition"
+          ],
+          "properties": {
+            "classification": {
+              "const": "RELEASE-FORBIDDEN"
+            },
+            "disposition": {
+              "const": "NOT PASS"
+            }
+          }
+        }
+      }
+    },
+    "runbooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident",
+        "disclosure",
+        "vulnerabilityResponse",
+        "escalation",
+        "support",
+        "serviceObjectives",
+        "rollbackNotice",
+        "downgradeNotice"
+      ],
+      "properties": {
+        "incident": {
+          "const": "DRAFT-OPEN"
+        },
+        "disclosure": {
+          "const": "DRAFT-OPEN"
+        },
+        "vulnerabilityResponse": {
+          "const": "DRAFT-OPEN"
+        },
+        "escalation": {
+          "const": "DRAFT-OPEN"
+        },
+        "support": {
+          "const": "DRAFT-OPEN"
+        },
+        "serviceObjectives": {
+          "const": "DRAFT-OPEN"
+        },
+        "rollbackNotice": {
+          "const": "DRAFT-OPEN"
+        },
+        "downgradeNotice": {
+          "const": "DRAFT-OPEN"
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "productionCollection",
+        "contract",
+        "mayChangePolicy",
+        "mayIncludeProtectedData"
+      ],
+      "properties": {
+        "productionCollection": {
+          "const": false
+        },
+        "contract": {
+          "const": "SAFE-REDACTED-LOCAL-ONLY"
+        },
+        "mayChangePolicy": {
+          "const": false
+        },
+        "mayIncludeProtectedData": {
+          "const": false
+        }
+      }
+    },
+    "prohibitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release",
+        "publication",
+        "externalEffects",
+        "productionTelemetry",
+        "costOrQuotaUse",
+        "retries"
+      ],
+      "properties": {
+        "release": {
+          "const": true
+        },
+        "publication": {
+          "const": true
+        },
+        "externalEffects": {
+          "const": true
+        },
+        "productionTelemetry": {
+          "const": true
+        },
+        "costOrQuotaUse": {
+          "const": true
+        },
+        "retries": {
+          "const": true
+        }
+      }
+    }
+  }
+}

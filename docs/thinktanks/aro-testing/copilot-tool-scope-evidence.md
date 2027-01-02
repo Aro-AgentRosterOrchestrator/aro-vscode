@@ -80,7 +80,7 @@ Until those checks pass:
 | Discoverable MCP identities before session creation | [VAL-003](../../adr/validation-register.md#val-003-effective-capability-observation) | TBD — Copilot integration owner | Target-version fixtures show discoverable identities with timestamps or preserve each unavailable field as unknown. |
 | Effective tool and MCP availability for audit | [VAL-003](../../adr/validation-register.md#val-003-effective-capability-observation) | TBD — Copilot integration owner | Samples attribute requested, available, selected, and effective values without inferred host facts. |
 | Restart and reconciliation behavior | [VAL-005](../../adr/validation-register.md#val-005-restart-reconciliation) | TBD — Recovery owner | Disconnect and restart fixtures prove correlation, recovery action, and `outcome unknown` behavior without blind replay. |
-| Discovery-to-approved-to-eligible MCP lifecycle | [VAL-017](../../adr/validation-register.md#val-017-native-signature-verification) plus the capability governance path in ADR-0002 | TBD — Artifact trust owner | Fixtures prove classification, verification, approval, digest binding, and eligibility while failing closed on each missing gate. |
+| Discovery-to-approved-to-eligible MCP lifecycle | [VAL-017](../../adr/validation-register.md#val-017-native-signature-verification) plus the capability governance path in ADR-0002 | TBD — Artifact trust owner | Fixtures prove classification, verification, approval, digest binding, and eligibility while failing closed on each missing contract. |
 
 ## Sources
 

@@ -1,7 +1,7 @@
 {
   "name": "aro-vscode",
   "displayName": "Aro VS Code Prototype",
-  "description": "Verified host-observation extension with an in-memory dispatch-ready prototype for the Aro production plan.",
+  "description": "Verified host observation with a local, pre-dispatch control-plane prototype.",
   "version": "0.8.0",
   "publisher": "aro-agent-roster-orchestrator",
   "license": "UNLICENSED",
@@ -22,9 +22,9 @@
     "onCommand:aro.probe.cost",
     "onCommand:aro.probe.lifecycle-decision",
     "onCommand:aro.probe.skills-mcp-support-decision",
-    "onCommand:aro.probe.host-gate",
+    "onCommand:aro.probe.host-boundary",
     "onCommand:aro.probe.capture-evidence",
-    "onCommand:aro.probe.capture-phase1-evidence"
+    "onCommand:aro.probe.capture-host-observation-evidence"
   ],
   "main": "./out/extension.js",
   "files": [
@@ -73,45 +73,45 @@
         "title": "Aro: Record Skills/MCP Support"
       },
       {
-        "command": "aro.probe.host-gate",
-        "title": "Aro: Check Host Gate"
+        "command": "aro.probe.host-boundary",
+        "title": "Aro: Check Host Boundary"
       },
       {
         "command": "aro.probe.capture-evidence",
         "title": "Aro: Capture Validated Evidence"
       },
       {
-        "command": "aro.probe.capture-phase1-evidence",
-        "title": "Aro: Capture Phase 1 Batch Evidence"
+        "command": "aro.probe.capture-host-observation-evidence",
+        "title": "Aro: Capture Host Observations"
       }
     ]
   },
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.json",
-    "build:gates": "tsc -p tsconfig.gates.json",
+    "build:contracts": "tsc -p tsconfig.contracts.json",
     "clean": "node ./scripts/clean.mjs",
     "prepack": "npm run build",
-    "test": "npm run build && npm run build:gates && node --test test/*.test.cjs",
-    "test:host": "npm run build && node ./scripts/run-host-tests.mjs && node ./scripts/verify-phase1-closure.mjs ./test-results/phase-1/packet-2-vscode-1.151.1-copilot-0.79.0 ./evidence/phase-1/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
+    "test": "npm run build && npm run build:contracts && node --test test/*.test.cjs",
+    "test:host": "npm run build && node ./scripts/run-host-tests.mjs && node ./scripts/verify-host-observation.mjs ./test-results/host-observation/packet-2-vscode-1.151.1-copilot-0.79.0 ./evidence/host-observation/ahp-observation-vscode-1.151.1/AHP-01-observation.json",
     "test:ahp-observation": "node ./scripts/run-ahp-observation.mjs",
     "lint": "tsc -p tsconfig.json --noEmit",
     "evidence:verify": "npm run build && node ./scripts/verify-evidence.mjs",
     "ahp:evidence:verify": "node ./scripts/verify-ahp-observation.mjs",
-    "closure:verify": "npm run build && node ./scripts/verify-phase1-closure.mjs",
-    "phase2:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase2-gate.mjs",
-    "phase3:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase3-gate.mjs",
-    "phase4:verify": "npm run build && npm run build:gates && node --test test/durable-lifecycle-ledger.test.cjs && node ./scripts/verify-phase4-gate.mjs",
-    "phase5:verify": "npm run build && npm run build:gates && node --test test/phase5-gate.test.cjs && node ./scripts/verify-phase5-gate.mjs",
-    "phase6:verify": "npm run build && npm run build:gates && node --test test/phase6-*.test.cjs && node ./scripts/verify-phase6-gate.mjs",
-    "phase7:verify": "npm run build && npm run build:gates && node --test test/phase7-gate.test.cjs && node ./scripts/verify-phase7-gate.mjs",
-    "phase8:verify": "npm run build && npm run build:gates && node --test test/phase8-gate.test.cjs && node ./scripts/verify-phase8-gate.mjs",
-    "phase9:verify": "npm run build && npm run build:gates && node --test test/phase9-gate.test.cjs && node ./scripts/verify-phase9-gate.mjs",
-    "phase10:verify": "npm run build && npm run build:gates && node --test test/phase10-gate.test.cjs && node ./scripts/verify-phase10-gate.mjs",
-    "phase11:verify": "npm run build && npm run build:gates && node --test test/phase11-gate.test.cjs && node ./scripts/verify-phase11-gate.mjs",
-    "phase12:verify": "npm run build && npm run build:gates && node --test test/phase12-gate.test.cjs && node ./scripts/verify-phase12-gate.mjs",
-    "phase13:verify": "npm run build && npm run build:gates && node ./scripts/verify-phase13-gate.mjs",
+    "host:verify": "npm run build && node ./scripts/verify-host-observation.mjs",
+    "lifecycle:verify": "npm run build && npm run build:contracts && node ./scripts/verify-lifecycle-contracts.mjs",
+    "catalog:verify": "npm run build && npm run build:contracts && node ./scripts/verify-artifact-catalog.mjs",
+    "ledger:verify": "npm run build && npm run build:contracts && node --test test/durable-lifecycle-ledger.test.cjs && node ./scripts/verify-durable-lifecycle.mjs",
+    "authority:verify": "npm run build && npm run build:contracts && node --test test/authority-contract.test.cjs && node ./scripts/verify-authority-contracts.mjs",
+    "routing:verify": "npm run build && npm run build:contracts && node --test test/routing-*.test.cjs && node ./scripts/verify-routing-contracts.mjs",
+    "policy:verify": "npm run build && npm run build:contracts && node --test test/model-policy-contract.test.cjs && node ./scripts/verify-model-policy.mjs",
+    "quality:verify": "npm run build && npm run build:contracts && node --test test/quality-contract.test.cjs && node ./scripts/verify-quality-contracts.mjs",
+    "evolution:verify": "npm run build && npm run build:contracts && node --test test/evolution-contract.test.cjs && node ./scripts/verify-evolution-contracts.mjs",
+    "trust:verify": "npm run build && npm run build:contracts && node --test test/trust-contract.test.cjs && node ./scripts/verify-trust-contracts.mjs",
+    "regression:verify": "npm run build && npm run build:contracts && node --test test/regression-contract.test.cjs && node ./scripts/verify-regression-contracts.mjs",
+    "distribution:verify": "npm run build && npm run build:contracts && node --test test/distribution-contract.test.cjs && node ./scripts/verify-distribution.mjs",
+    "hardening:verify": "npm run build && npm run build:contracts && node ./scripts/verify-hardening.mjs",
     "package:check": "node ./scripts/check-package.mjs",
-    "package:vsix": "node ./scripts/phase12/build-package.mjs"
+    "package:vsix": "node ./scripts/package/build-package.mjs"
   },
   "devDependencies": {
     "@microsoft/agent-host-protocol": "1.1.0",

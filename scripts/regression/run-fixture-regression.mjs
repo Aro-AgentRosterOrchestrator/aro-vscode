@@ -9,17 +9,17 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import {
   authorizeRegressionOperation,
-  evaluatePhase11Scenario,
-  validatePhase11GateFixture,
-} from "../../.task-temp/gate-out/test/gates/control-plane-phase11-gate.js";
+  evaluateRegressionScenario,
+  validateRegressionContract,
+} from "../../.task-temp/contract-out/test/contracts/regression-contract.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtureRoot = path.join(root, "test", "fixtures");
-const fixturePath = path.join(fixtureRoot, "phase-11-gate.json");
+const fixturePath = path.join(fixtureRoot, "regression-contract.json");
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 const schema = JSON.parse(
   fs.readFileSync(
-    path.join(root, "schema", "control-plane", "regression-gate.v1.schema.json"),
+    path.join(root, "schema", "control-plane", "regression.v1.schema.json"),
     "utf8",
   ),
 );
@@ -65,11 +65,11 @@ function statistics(runs) {
   };
 }
 
-function runWorkerValidation(phase, source, timeoutMs) {
+function runWorkerValidation(contract, source, timeoutMs) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(
-      new URL("./phase-validator-worker.mjs", import.meta.url),
-      { workerData: { phase, source: structuredClone(source) } },
+      new URL("./contract-validator-worker.mjs", import.meta.url),
+      { workerData: { contract, source: structuredClone(source) } },
     );
     let settled = false;
     const finish = (action) => {
@@ -97,11 +97,11 @@ function runWorkerValidation(phase, source, timeoutMs) {
   });
 }
 
-async function runValidation(run, phase, source) {
+async function runValidation(run, contract, source) {
   const started = performance.now();
   try {
     const result = await runWorkerValidation(
-      phase,
+      contract,
       source,
       fixture.limits.timeoutMs,
     );
@@ -112,7 +112,7 @@ async function runValidation(run, phase, source) {
       latencyMs: round(performance.now() - started),
       costUnits: 0,
       quotaUnits: 0,
-      phase,
+      contract,
     };
   } catch (error) {
     return {
@@ -122,7 +122,7 @@ async function runValidation(run, phase, source) {
       latencyMs: round(performance.now() - started),
       costUnits: 0,
       quotaUnits: 0,
-      phase,
+      contract,
     };
   }
 }
@@ -130,7 +130,7 @@ async function runValidation(run, phase, source) {
 function scenarioRun(run, scenario, sources) {
   const started = performance.now();
   try {
-    const result = evaluatePhase11Scenario(scenario, structuredClone(sources));
+    const result = evaluateRegressionScenario(scenario, structuredClone(sources));
     return {
       run,
       verdict: result.ok ? "PASS" : "FAIL",
@@ -153,9 +153,9 @@ function scenarioRun(run, scenario, sources) {
   }
 }
 
-if (!validateSchema(fixture) || !validatePhase11GateFixture(fixture).ok) {
+if (!validateSchema(fixture) || !validateRegressionContract(fixture).ok) {
   throw new Error(
-    `Phase 11 strict fixture validation failed: ${JSON.stringify(validateSchema.errors)}`,
+    `Regression strict fixture validation failed: ${JSON.stringify(validateSchema.errors)}`,
   );
 }
 
@@ -180,23 +180,23 @@ await fsp.mkdir(runRoot, { recursive: true });
 let evidence;
 try {
   const sources = {};
-  const gateRuns = new Map(fixture.requiredGates.map((phase) => [phase, []]));
+  const contractRuns = new Map(fixture.requiredContracts.map((contract) => [contract, []]));
   const scenarioRuns = new Map(
     fixture.scenarios.map((scenario) => [scenario.id, []]),
   );
 
   for (let run = 1; run <= fixture.repetitions; run += 1) {
-    for (const phase of fixture.requiredGates) {
-      const sourcePath = path.join(fixtureRoot, `phase-${phase}-gate.json`);
+    for (const contract of fixture.requiredContracts) {
+      const sourcePath = path.join(fixtureRoot, `${contract}-contract.json`);
       const isolatedPath = path.join(
         runRoot,
-        `run-${run}-phase-${phase}.json`,
+        `run-${run}-${contract}.json`,
       );
       await fsp.copyFile(sourcePath, isolatedPath);
       const source = JSON.parse(await fsp.readFile(isolatedPath, "utf8"));
-      sources[`phase-${phase}`] = source;
-      gateRuns.get(phase).push(
-        await runValidation(run, phase, source),
+      sources[contract] = source;
+      contractRuns.get(contract).push(
+        await runValidation(run, contract, source),
       );
     }
     for (const scenario of fixture.scenarios) {
@@ -206,11 +206,11 @@ try {
     }
   }
 
-  const gates = fixture.requiredGates.map((phase) => {
-    const runs = gateRuns.get(phase);
+  const contracts = fixture.requiredContracts.map((contract) => {
+    const runs = contractRuns.get(contract);
     return {
-      phase,
-      fixture: `test/fixtures/phase-${phase}-gate.json`,
+      contract,
+      fixture: `test/fixtures/${contract}-contract.json`,
       statistics: statistics(runs),
       runs,
     };
@@ -240,14 +240,13 @@ try {
     };
   });
   const allStatistics = [
-    ...gates.map((gate) => gate.statistics),
+    ...contracts.map((contract) => contract.statistics),
     ...scenarios.map((scenario) => scenario.statistics),
   ];
   const intermittent = allStatistics.some((value) => value.intermittent);
   const failed = allStatistics.some((value) => value.passRate !== 1);
   const runDigest = createHash("sha256")
     .update(JSON.stringify({
-      baseRevision: fixture.baseRevision,
       evaluatedAt: fixture.evaluatedAt,
       repetitions: fixture.repetitions,
       scenarios: fixture.scenarios.map((scenario) => scenario.id),
@@ -255,13 +254,12 @@ try {
     .digest("hex")
     .slice(0, 16);
   evidence = {
-    schema: "aro-phase-11-regression-evidence",
+    schema: "aro-regression-regression-evidence",
     schemaVersion: 1,
-    baseRevision: fixture.baseRevision,
     generatedAt: new Date().toISOString(),
     mode: fixture.mode,
     verdict: intermittent ? "INTERMITTENT" : failed ? "FAIL" : "PASS-CONTRACT",
-    releaseGate: fixture.hostMatrix.matrixDisposition,
+    releaseReadiness: fixture.hostMatrix.matrixDisposition,
     redaction: {
       redacted: true,
       absolutePaths: false,
@@ -270,14 +268,14 @@ try {
       realData: false,
     },
     run: {
-      id: `phase11-${runDigest}`,
+      id: `regression-${runDigest}`,
       repetitions: fixture.repetitions,
       concurrency: fixture.limits.maxConcurrency,
       timeoutMs: fixture.limits.timeoutMs,
       workspace: "<repository>/.task-temp/regression/workspace-redacted",
       disposed: true,
     },
-    gates,
+    contracts,
     scenarios,
     blockedProhibitions,
     budgets: {
@@ -316,6 +314,6 @@ if (evidence.verdict !== "PASS-CONTRACT") {
   process.exitCode = 1;
 }
 console.log(
-  `Phase 11 fixture regression ${evidence.verdict}: ${evidence.gates.length} phase validators, ${evidence.scenarios.length} scenarios, ${evidence.run.repetitions} repeated runs; real-host matrix remains ${evidence.releaseGate}.`,
+  `Regression fixture regression ${evidence.verdict}: ${evidence.contracts.length} contract validators, ${evidence.scenarios.length} scenarios, ${evidence.run.repetitions} repeated runs; real-host matrix remains ${evidence.releaseReadiness}.`,
 );
 console.log(`Redacted machine evidence: ${path.relative(root, outputPath)}`);
